@@ -1,0 +1,306 @@
+@tailwind base;
+@tailwind components;
+
+body {
+	@apply font-sans antialiased flex flex-col overflow-x-hidden;
+	font-family: "Open Sans";
+}
+
+.header-background::after {
+	background: linear-gradient(hsla(0, 0%, 100%, 0), #fff);
+	position: absolute;
+	width: 100%;
+	height: 100vh;
+}
+
+.header-background {
+	background-image: url(/public/images/bg-lines.svg);
+}
+
+.tag {
+	@apply px-3 py-1 
+		text-xs 
+		bg-gray-200 
+		rounded-full;
+}
+
+.tag-violet {
+	@apply bg-violet-600 text-violet-50;
+}
+
+.tag-slate {
+	@apply bg-slate-600 text-slate-50;
+}
+
+.tag-yellow {
+	@apply bg-yellow-600 text-yellow-50;
+}
+
+a.tag-subtle {
+	@apply opacity-90 hover:opacity-100 
+		transition duration-200;
+}
+
+.btn {
+	@apply inline-block px-4 py-2  
+		bg-gray-500 text-gray-50 
+		font-semibold text-lg
+		rounded-md shadow
+		cursor-pointer;
+}
+
+.btn-block {
+	@apply block text-center hover-scale;
+}
+
+.btn-violet {
+	@apply bg-violet-500 text-violet-50;
+}
+
+.btn-slate {
+	@apply bg-slate-500 text-slate-50;
+}
+
+.btn-yellow {
+	@apply bg-yellow-700 text-yellow-100;
+}
+
+.btn-yellow-inverted {
+	@apply bg-yellow-200 text-yellow-900;
+}
+
+.clip-wave {
+	margin-top: -40px;
+	clip-path: polygon(
+		100% 100%,
+		0% 100%,
+		0% 5%,
+		1% 5%,
+		2% 4.99%,
+		3% 4.97%,
+		4% 4.95%,
+		5% 4.93%,
+		6% 4.9%,
+		7% 4.86%,
+		8% 4.82%,
+		9% 4.77%,
+		10% 4.72%,
+		11% 4.66%,
+		12% 4.6%,
+		13% 4.54%,
+		14% 4.46%,
+		15% 4.39%,
+		16% 4.31%,
+		17% 4.22%,
+		18% 4.14%,
+		19% 4.04%,
+		20% 3.95%,
+		21% 3.85%,
+		22% 3.75%,
+		23% 3.64%,
+		24% 3.54%,
+		25% 3.43%,
+		26% 3.32%,
+		27% 3.2%,
+		28% 3.09%,
+		29% 2.97%,
+		30% 2.85%,
+		31% 2.74%,
+		32% 2.62%,
+		33% 2.5%,
+		34% 2.38%,
+		35% 2.26%,
+		36% 2.14%,
+		37% 2.03%,
+		38% 1.91%,
+		39% 1.79%,
+		40% 1.68%,
+		41% 1.57%,
+		42% 1.46%,
+		43% 1.35%,
+		44% 1.25%,
+		45% 1.15%,
+		46% 1.05%,
+		47% 0.95%,
+		48% 0.86%,
+		49% 0.77%,
+		50% 0.69%,
+		51% 0.61%,
+		52% 0.53%,
+		53% 0.46%,
+		54% 0.4%,
+		55% 0.33%,
+		56% 0.28%,
+		57% 0.22%,
+		58% 0.18%,
+		59% 0.14%,
+		60% 0.1%,
+		61% 0.07%,
+		62% 0.04%,
+		63% 0.03%,
+		64% 0.01%,
+		65% 0%,
+		66% 0%,
+		67% 0%,
+		68% 0.01%,
+		69% 0.03%,
+		70% 0.05%,
+		71% 0.07%,
+		72% 0.1%,
+		73% 0.14%,
+		74% 0.18%,
+		75% 0.23%,
+		76% 0.28%,
+		77% 0.34%,
+		78% 0.4%,
+		79% 0.47%,
+		80% 0.54%,
+		81% 0.61%,
+		82% 0.69%,
+		83% 0.78%,
+		84% 0.87%,
+		85% 0.96%,
+		86% 1.05%,
+		87% 1.15%,
+		88% 1.25%,
+		89% 1.36%,
+		90% 1.47%,
+		91% 1.57%,
+		92% 1.69%,
+		93% 1.8%,
+		94% 1.91%,
+		95% 2.03%,
+		96% 2.15%,
+		97% 2.27%,
+		98% 2.39%,
+		99% 2.5%,
+		100% 2.62%
+	);
+}
+
+.content {
+	@apply leading-8;
+}
+
+.content h1 {
+	@apply text-4xl font-bold mb-5;
+}
+
+.content h2 {
+	@apply text-3xl font-semibold mt-8 mb-5;
+}
+
+.content h3 {
+	@apply text-2xl font-semibold mt-8 mb-5;
+}
+
+.content h4 {
+	@apply text-xl font-semibold mt-8 mb-5;
+}
+
+.content p {
+	@apply mb-5 leading-8;
+}
+
+.content a {
+	@apply text-slate-800 dark:text-slate-300 hover:text-slate-700
+		transition-colors duration-200
+		underline underline-offset-2 decoration-dotted;
+}
+
+.content figure {
+	@apply block w-full py-4;
+}
+
+.content figure a {
+	@apply no-underline;
+}
+
+.content figure p {
+	@apply mt-2 
+		text-teal-900 dark:text-slate-100
+		text-xs text-center
+		opacity-70;
+}
+
+.content figure img {
+	@apply w-full rounded hover-scale ;
+}
+
+/*
+	MULTI COLOR
+ */
+
+.section-bg {
+	@apply absolute inset-0 
+		bg-transparent bg-top 
+		transform 
+		transition-opacity duration-[2500ms] ease-out;
+}
+
+.section-yellow {
+	@apply bg-yellow-400 text-yellow-900;
+}
+
+.section-bg-yellow {
+	@apply bg-yellow-900;
+	filter: hue-rotate(138deg) brightness(5) saturate(0.8) blur(30px);
+}
+
+.content-yellow a {
+	@apply text-yellow-700 dark:text-yellow-300 hover:text-yellow-600;
+}
+
+.section-teal {
+	@apply bg-teal-900 text-teal-50;
+}
+
+.section-bg-teal {
+	filter: hue-rotate(273deg) blur(30px);
+}
+
+.content-teal a {
+	@apply text-teal-800 dark:text-teal-300 hover:text-teal-700;
+}
+
+/* START: blue */
+.section-blue {
+	@apply bg-blue-900 text-blue-50;
+}
+
+.section-bg-blue {
+	filter: hue-rotate(302deg) blur(30px);
+}
+
+.content-blue a {
+	@apply text-blue-900 dark:text-blue-300 hover:text-blue-800;
+}
+/* END: blue */
+
+
+.section-violet {
+	@apply bg-violet-900 text-violet-50;
+}
+
+.section-bg-violet {
+	filter: blur(30px);
+}
+
+.content-violet a {
+	@apply text-violet-800 dark:text-violet-300 hover:text-violet-700;
+}
+
+@tailwind utilities;
+
+.hover-scale {
+	@apply transition-transform transform hover:scale-[103%] active:scale-100;
+	will-change: transform;
+}
+
+.js-disabled .no-js\:hidden {
+	display: none;
+}
+
+.js-disabled .no-js\:opacity-0 {
+	@apply opacity-0;
+}
