@@ -4,10 +4,9 @@ export default function Document() {
 	//  className={typeof window === undefined ? 'no-js' : ''}
 	return (
 		<Html>
-			<Head>
-			</Head>
-			<body>
-				<noscript 
+			<Head></Head>
+			<body className="flex flex-col bg-slate-50">
+				<noscript
 					dangerouslySetInnerHTML={{
 						__html: `
 							<style type="text/css">
@@ -19,7 +18,7 @@ export default function Document() {
 									opacity: 0;
 								}
 							</style>
-						`
+						`,
 					}}
 				/>
 

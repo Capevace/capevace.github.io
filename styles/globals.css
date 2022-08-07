@@ -20,12 +20,23 @@ body {
 .tag {
 	@apply px-3 py-1 
 		text-xs 
-		bg-gray-200 
 		rounded-full;
+}
+
+.tag-lg {
+	@apply px-5 py-1 text-lg rounded-2xl;
 }
 
 .tag-violet {
 	@apply bg-violet-600 text-violet-50;
+}
+
+.tag-red {
+	@apply bg-red-600 text-red-50;
+}
+
+.tag-teal {
+	@apply bg-teal-600 text-teal-50;
 }
 
 .tag-slate {
@@ -55,6 +66,10 @@ a.tag-subtle {
 
 .btn-violet {
 	@apply bg-violet-500 text-violet-50;
+}
+
+.btn-red {
+	@apply bg-red-500 text-red-50;
 }
 
 .btn-slate {
@@ -187,7 +202,7 @@ a.tag-subtle {
 }
 
 .content h2 {
-	@apply text-3xl font-semibold mt-8 mb-5;
+	@apply text-3xl font-semibold mt-10 mb-5;
 }
 
 .content h3 {
@@ -219,7 +234,7 @@ a.tag-subtle {
 .content figure p {
 	@apply mt-2 
 		text-teal-900 dark:text-slate-100
-		text-xs text-center
+		text-sm text-center
 		opacity-70;
 }
 
@@ -238,56 +253,81 @@ a.tag-subtle {
 		transition-opacity duration-[2500ms] ease-out;
 }
 
-.section-yellow {
-	@apply bg-yellow-400 text-yellow-900;
-}
-
+/* START: yellow */
 .section-bg-yellow {
 	@apply bg-yellow-900;
 	filter: hue-rotate(138deg) brightness(5) saturate(0.8) blur(30px);
 }
 
 .content-yellow a {
-	@apply text-yellow-700 dark:text-yellow-300 hover:text-yellow-600;
+	@apply text-yellow-700 hover:text-yellow-600;
 }
+/* END: yellow */
 
-.section-teal {
-	@apply bg-teal-900 text-teal-50;
-}
-
+/* START: teal */
 .section-bg-teal {
 	filter: hue-rotate(273deg) blur(30px);
 }
 
 .content-teal a {
-	@apply text-teal-800 dark:text-teal-300 hover:text-teal-700;
+	@apply text-teal-800 hover:text-teal-700;
 }
+/* END: teal */
 
 /* START: blue */
-.section-blue {
-	@apply bg-blue-900 text-blue-50;
-}
-
 .section-bg-blue {
 	filter: hue-rotate(302deg) blur(30px);
 }
 
 .content-blue a {
-	@apply text-blue-900 dark:text-blue-300 hover:text-blue-800;
+	@apply text-blue-900 hover:text-blue-800;
 }
 /* END: blue */
 
-
-.section-violet {
-	@apply bg-violet-900 text-violet-50;
-}
-
+/* START: violet */
 .section-bg-violet {
 	filter: blur(30px);
 }
 
 .content-violet a {
-	@apply text-violet-800 dark:text-violet-300 hover:text-violet-700;
+	@apply text-violet-800 hover:text-violet-700;
+}
+/* END: violet */
+
+/* START: red */
+.section-bg-red {
+	filter: hue-rotate(80deg) blur(30px);
+}
+
+.content-red a {
+	@apply text-red-800 hover:text-red-700;
+}
+/* END: red */
+
+/* START: slate */
+.section-bg-slate {
+	filter: hue-rotate(302deg) grayscale(0.7) blur(30px);
+}
+
+.content-slate a {
+	@apply text-slate-800 hover:text-slate-700;
+}
+
+/* END: violet */
+
+
+.screen-content {
+
+
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: 35.6%;
+	height: 33%;
+	/*font-size: 18px /* 12px */;
+	
 }
 
 @tailwind utilities;

@@ -1,10 +1,9 @@
-import { getColorClasses } from '@/lib/colors';
+import { getColorClasses, getTheme } from '@/lib/colors';
+import useTheme from '@/lib/hooks/use-theme';
 
-export function BlurredBackground({
-	color,
-	src,
-}) {
-	const colorClass = getColorClasses(color).bg;
+export function BlurredBackground({ color, src }) {
+	const theme = useTheme(color);
+	const colorClass = theme.classes.bg;
 
 	return (
 		<div
@@ -17,13 +16,18 @@ export function BlurredBackground({
 }
 
 export default function Section(props) {
-	const colorClass = getColorClasses(props.color).section;
+	const theme = useTheme(props.color);
+	const colorClass = theme.classes.section.all;
+	const SectionTag = props.tag ?? 'section';
 
 	return (
-		<section {...props} className={`w-full relative ${colorClass} ${props.className}`}>
-			<BlurredBackground color={props.color} src={props.backgroundSrc} />
+		<SectionTag
+			{...props}
+			className={`w-full relative ${colorClass} ${props.className}`}
+		>
+			<BlurredBackground color={theme.color} src={props.backgroundSrc} />
 
 			{props.children}
-		</section>
+		</SectionTag>
 	);
 }

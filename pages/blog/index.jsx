@@ -1,23 +1,57 @@
 import PageLayout from '@/components/layouts/PageLayout';
 import { getAllPosts } from '@/lib/posts';
+import { formatDate } from '@/lib/dates';
+
+import Link from 'next/link';
+import TextContent from '@/components/layouts/TextContent';
+
+function BlogPost({ meta }) {
+	const date = meta.date ? formatDate(new Date(meta.date)) : null;
+
+	return (
+		<Link href="/blog/hello-world">
+			<a className="transition-opacity duration-200 hover:opacity-70">
+				<h2 className="text-3xl font-semibold mb-3 leading-tight">
+					{meta.title}
+				</h2>
+				<div className="flex w-full items-center justify-between mb-6 gap-4">
+					<date className="font-semibold text-slate-500">{date}</date>
+					<tags>
+						<tag className="tag bg-slate-200 font-mono text-xs rounded-lg py-px px-2">
+							Open-Source
+						</tag>
+					</tags>
+				</div>
+			</a>
+		</Link>
+	);
+}
 
 export default function BlogIndex({ posts }) {
-	const meta = {
+	const pageMeta = {
 		title: 'Blog',
-		subtitle: 'Things I\'ve been thinking about'
+		subtitle: "Things I've been thinking about",
 	};
-	console.log('posts', posts);
-	return <PageLayout meta={meta}>
-		{posts.map(post => (<p>{JSON.stringify(post)}</p>))}
-	</PageLayout>;
+
+	return (
+		<PageLayout meta={pageMeta} customContent>
+			<TextContent customContent>
+				<div className="flex flex-col gap-8">
+					{posts.map((postMeta) => (
+						<BlogPost meta={postMeta} key={postMeta.title} />
+					))}
+				</div>
+			</TextContent>
+		</PageLayout>
+	);
 }
 
 export async function getStaticProps({ params }) {
 	const posts = await getAllPosts();
-	
+
 	return {
 		props: {
-			posts: posts.map(post => post.frontMatter)
+			posts: posts.map((post) => post.frontMatter),
 		},
 	};
 }
