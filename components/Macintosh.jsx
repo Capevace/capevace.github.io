@@ -50,8 +50,11 @@ export default function Macintosh({ animation }) {
 			>
 				<g>
 					<text x="0" y="0">
-						{text.split('\n').map((textPart) => (
-							<TextPart text={textPart} />
+						{text.split('\n').map((textPart, i) => (
+							<TextPart
+								key={textPart + String(i)}
+								text={textPart}
+							/>
 						))}
 					</text>
 				</g>

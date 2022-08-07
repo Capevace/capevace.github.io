@@ -7,7 +7,7 @@ function NavLink({ href, className, activeClass, inactiveClass, children }) {
 	const isActive = useActiveRoute(href);
 
 	const linkClass = `
-		${className ?? 'font-semibold transition duration-100'}
+		${className ?? 'font-semibold transition duration-100 block text-no-wrap'}
 		${
 			isActive
 				? activeClass ?? 'opacity-100'
@@ -33,7 +33,7 @@ export default function Navbar() {
 			>
 				Mat_
 			</NavLink>
-			<nav className="flex gap-8 ">
+			<nav className="flex gap-8 md:text-base">
 				<NavLink href="/about">About me</NavLink>
 				<NavLink href="/projects">Projects</NavLink>
 				<NavLink href="/open-source">Open Source</NavLink>
