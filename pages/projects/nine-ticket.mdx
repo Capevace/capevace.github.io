@@ -1,0 +1,184 @@
+---
+title: 'NineTicket'
+subtitle: 'Web-based software to collect, manage and export 9-Euro-Ticket related refunds'
+icon: 'icon.png'
+color: 'yellow'
+---
+
+import NormalProjectHeader, {
+	Features
+} from '@/components/headers/NormalProjectHeader';
+import ButtonGroup from '@/components/common/ButtonGroup';
+import Button from '@/components/common/Button';
+import FeatureBox from '@/components/common/FeatureBox';
+import Gallery from '@/components/common/Gallery';
+import ProjectLayout from '@/components/layouts/ProjectLayout';
+
+import headerScreenshot from '@/public/images/projects/nine-ticket/nine-ticket_header.png';
+import screenshot1 from '@/public/images/projects/nine-ticket/screenshots/screenshot_1.png';
+import screenshot2 from '@/public/images/projects/nine-ticket/screenshots/screenshot_2.png';
+import screenshot3 from '@/public/images/projects/nine-ticket/screenshots/screenshot_3.png';
+
+import {
+	Github,
+	JournalCode,
+	CardList,
+	FileEarmarkSpreadsheet,
+	PersonCheck,
+	EnvelopeFill
+} from 'react-bootstrap-icons';
+
+export const header = (
+	<NormalProjectHeader meta={meta} imageSrc={headerScreenshot.src}>
+		<Features title="With NineTicket you can...">
+			<p className="text-xl font-semibold">
+				<span className="">Refund semestertickets</span> for{' '}
+				<span className="font-semibold">thousands of students</span>{' '}
+				without a hassle
+			</p>
+		</Features>
+		<Features title="NineTicket takes care of...">
+			<ul className="list-disc list-inside text-xl pl-4">
+				<li className="text-primary-400">
+					<p className="inline text-primary-200">
+						<span className="font-semibold text-primary-100">
+							verifying
+						</span>{' '}
+						that students are eligble
+					</p>
+				</li>
+				<li className="text-primary-400">
+					<p className="inline text-primary-200">
+						<span className="font-semibold text-primary-100">
+							collecting
+						</span>{' '}
+						their refunds
+					</p>
+				</li>
+				<li className="text-primary-400">
+					<p className="inline text-primary-200">
+						<span className="font-semibold text-primary-100">
+							exporting
+						</span>{' '}
+						them as SEPA-XML and Excel
+					</p>
+				</li>
+			</ul>
+		</Features>
+		<ButtonGroup className="mb-5">
+			<Button
+				href="https://bildschirm.dev"
+				block
+				inverted
+				newTab
+				rightIcon={<JournalCode className="opacity-80" />}
+			>
+				Documentation
+			</Button>
+			<Button
+				href="https://bildschirm.dev"
+				block
+				inverted
+				newTab
+				rightIcon={<Github className="opacity-80" />}
+			>
+				View source
+			</Button>
+		</ButtonGroup>
+		<Button
+			href="https://bildschirm.dev"
+			block
+			className="bg-slate-800s"
+			newTab
+			rightIcon={<EnvelopeFill size={26} className="opacity-80" />}
+		>
+			Contact me for customization or setup
+		</Button>
+	</NormalProjectHeader>
+);
+
+export const HotspotBypassFeatures = () => (
+	<div className="flex flex-col md:flex-row w-full space-y-10 md:space-y-0 md:space-x-5 lg:space-x-10 mb-20 mx-auto max-w-6xl justify-center">
+		<FeatureBox
+			title="Verify students are eligble for a refund and only submit once"
+			icon={<PersonCheck size={70} />}
+		>
+			NineTicket can verify eligbility based on a pre-defined list of
+			students or by using university email suffixes. Each student will
+			then be limited to one refund application.
+		</FeatureBox>
+		<FeatureBox
+			title="Collect refunds and ensure validity of bank account information"
+			icon={<CardList size={70} />}
+		>
+			Once verified, students can submit their refund by entering their
+			bank account information. IBAN's are validated to make sure
+			transactions can be processed.
+		</FeatureBox>
+		<FeatureBox
+			title="Export your students refunds as SEPA-XML and Excel"
+			icon={<FileEarmarkSpreadsheet size={70} />}
+		>
+			NineTicket tracks exports to make sure they are only exported once.
+			You can export to Excel tables or to SEPA-XML, which your bank can
+			use to process transactions.
+		</FeatureBox>
+	</div>
+);
+
+export default ({ children }) => (
+	<ProjectLayout
+		meta={meta}
+		header={header}
+		beforeContent={<HotspotBypassFeatures />}
+		afterSection={
+			<Gallery
+				images={[
+					headerScreenshot,
+					screenshot1,
+					screenshot2,
+					screenshot3
+				]}
+			/>
+		}
+	>
+		{children}
+	</ProjectLayout>
+);
+
+<br />
+
+**NineTicket is software to accept and process requests for semester ticket refunds that became required due to the 9€ ticket.**
+
+It helps you avoid labour-intensive manual processing of refund requests and automates verification, submission and export.
+NineTicket is free to used and released as open source under the MIT license.
+
+<br />
+
+## Why does NineTicket exist?
+
+In 2022, the German government released plans for the nation-wide implementation of the 9€ ticket for 3 months.
+For student unions, this meant refunding some money to their students, as they had now overpaid for their semester tickets.
+
+However, no thought or support was given to them, and they were left two options:
+
+1. Process thousands of refund requests manually
+2. Purchase expensive software to do it for them
+
+While it may be fine for some companies, student unions do not have the budget to pay over 20 thousand euros for software.
+So, being the webmaster for Leuphana's student union ([AStA Universität Lüneburg](https://asta-lueneburg.de)),
+I decided to create a solution to this problem and make it free for others to use.
+
+<br />
+
+## How do I use NineTicket?
+
+You can download the software from it's [GitHub repository](https://github.com/AStA-Luneburg/asta-ticket-refund).
+
+Installation instructions are available in the [README](https://github.com/AStA-Luneburg/asta-ticket-refund#readme) and with detailed instructions in the [project's wiki](https://github.com/AStA-Luneburg/asta-ticket-refund/wiki).
+
+<br />
+
+## Screenshots
+
+Here are some screenshots of both the refund submission interface, as well as the admin user interface. You can see it in action at [9-euro.asta-lueneburg.de](https://9-euro.asta-lueneburg.de).

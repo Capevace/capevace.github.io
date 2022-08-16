@@ -17,18 +17,18 @@ function TextPart({ text }) {
 			dy="1.2em"
 			className={isBold ? 'font-bold' : ''}
 			dangerouslySetInnerHTML={{
-				__html: fixedText === '' ? SPACE : fixedText,
+				__html: fixedText === '' ? SPACE : fixedText
 			}}
 		></tspan>
 	);
 }
 
-export default function Macintosh({ animation }) {
+export default function Macintosh({ animation, className }) {
 	const [text, image] = useFakeTerminal(animation);
 
 	return (
 		<figure
-			className="max-w-3xl relative -ml-64"
+			className={`${className ?? ''} relative`}
 			style={{ perspective: '2580px' }}
 		>
 			{/* Macintosh image */}
@@ -45,7 +45,7 @@ export default function Macintosh({ animation }) {
 					width: '36.6%',
 					height: '33%',
 					transform:
-						'translate(164%, 45%) rotateY(40deg) rotateZ(-6deg) rotateX(0deg)',
+						'translate(164%, 45%) rotateY(40deg) rotateZ(-6deg) rotateX(0deg)'
 				}}
 			>
 				<g>
@@ -65,7 +65,7 @@ export default function Macintosh({ animation }) {
 				className="absolute inset-0 w-[28.6%]"
 				style={{
 					transform: 'translate(219%, 35%)',
-					opacity: image === 'profile-pic' ? 1 : 0,
+					opacity: image === 'profile-pic' ? 1 : 0
 				}}
 			/>
 		</figure>

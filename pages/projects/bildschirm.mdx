@@ -1,0 +1,106 @@
+---
+title: 'Bildschirm'
+subtitle: 'Opinionated JavaScript framework for building real-time dashboard'
+date: '2022-02-02'
+
+icon: 'icon.png'
+color: 'violet'
+excerpt: "Long gone are the days of the personal media library. Burning CDs and syncing your tunes onto your freshly-replaced iPod are (mostly) things of the past. Streaming services like Spotify and Netflix have revolutionized the media market by offering access to vast collections of content for a few dollars a month.
+"
+---
+
+import NormalProjectHeader, {
+	Features
+} from '@/components/headers/NormalProjectHeader';
+import ButtonGroup from '@/components/common/ButtonGroup';
+import Button from '@/components/common/Button';
+import FeatureBox from '@/components/common/FeatureBox';
+import ProjectLayout from '@/components/layouts/ProjectLayout';
+import screenshot from '@/public/images/projects/bildschirm/bildschirm-screenshot.png';
+import {
+	CodeSlash,
+	BoxArrowUpRight,
+	ArrowRepeat,
+	PeopleFill,
+	Boxes
+} from 'react-bootstrap-icons';
+
+export const header = (
+	<NormalProjectHeader
+		meta={{
+			...meta,
+			subtitle: (
+				<>
+					Opinionated JavaScript framework for building{' '}
+					<span className="font-semibold">real-time dashboards</span>
+				</>
+			)
+		}}
+		imageSrc={screenshot.src}
+	>
+		<Features title="Focus on">
+			<span className="font-semibold">building widgets</span> and
+			connecting your{' '}
+			<span className="font-semibold">APIs and services</span>
+		</Features>
+		<Features title="and let Bildschirm handle">Hello</Features>
+		<ButtonGroup>
+			<Button
+				href="https://bildschirm.dev"
+				block
+				inverted
+				newTab
+				rightIcon={<BoxArrowUpRight className="opacity-80" />}
+			>
+				Go to Bildschirm's Website
+			</Button>
+		</ButtonGroup>
+	</NormalProjectHeader>
+);
+
+export const BildschirmFeatures = () => (
+	<div className="flex flex-col md:flex-row w-full space-y-10 md:space-y-0 md:space-x-5 lg:space-x-10 mb-16 mx-auto max-w-6xl justify-center">
+		<FeatureBox
+			title="Common features provided out-of-the-box with easy-to-use SDK"
+			icon={<Boxes size={70} />}
+		>
+			Bildschirm has common features already built-in so you don’t have
+			do. It also provides an intuitive and easy to use SDK that you can
+			use to build your own features or connect to external services to
+			fetch data.
+		</FeatureBox>
+		<FeatureBox
+			title="Real-time state synchronization with React-like state updates"
+			icon={<ArrowRepeat size={70} />}
+		>
+			Create data services that automatically synchronize data changes to
+			connected clients (opened dashboards). Data endpoints are
+			automatically available via HTTP and WebSocket, with the latter
+			supporting push updates.
+		</FeatureBox>
+		<FeatureBox
+			title="User management & role-based permissions"
+			icon={<PeopleFill size={70} />}
+		>
+			Don’t worry about managing user passwords or admin accounts. Secure
+			your dashboard with built-in permissions & user management. Support
+			of external auth providers in the pipeline (SAML & OpenID).
+		</FeatureBox>
+	</div>
+);
+
+export default ({ children }) => (
+	<ProjectLayout
+		meta={meta}
+		header={header}
+		beforeContent={<BildschirmFeatures />}
+	>
+		{children}
+	</ProjectLayout>
+);
+
+Beginning a real-time web project, like building your own home dashboard, can be a tedious and time-consuming process.
+
+Coding lots of boilerplate for authentication, authorization and data communication isn’t fun at all. By the time you get to building the thing you wanted you got bored and moved on to the next.
+
+**Bildschirm aims to provide all those features out-of-the-box so you can get to creating what matters right away.**

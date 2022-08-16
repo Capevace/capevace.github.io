@@ -1,29 +1,45 @@
 import { formatDate } from '@/lib/dates';
 import Navbar from '@/components/Navbar';
-import Section from '@/components/Section';
+import BaseHeader from '@/components/headers/BaseHeader';
+import { CalendarWeek, ClockHistory } from 'react-bootstrap-icons';
 
-export default function BlogHeader(props) {
-	const { title, subtitle, date, readingDuration } = props;
-
+function PostStat({ icon, value, children }) {
 	return (
-		<Section className="px-6 md:px-14 pt-8 pb-20 md:pb-36">
-			<Navbar />
+		<div className="flex items-center space-x-3">
+			<figure>{icon}</figure>
+			<p>{value ?? children}</p>
+		</div>
+	);
+}
 
-			<div className="mx-auto w-full max-w-4xl relative md:text-center md:px-10 pt-5 md:pt-20">
+export default function BlogHeader({ title, subtitle, date, readingDuration }) {
+	return (
+		<BaseHeader className="pb-20 md:pb-36">
+			<div className="mx-auto w-full max-w-4xl relative md:text-left pt-5 md:pt-20">
 				<h1 className="font-bold text-3xl md:text-5xl mb-4 !leading-tight">
 					{title}
 				</h1>
 				{subtitle && (
-					<h2 className="font-bold text-2xl md:text-3xl opacity-60 mb-12">
+					<h2 className="font-bold text-2xl md:text-3xl text-violet-300 mb-12">
 						{subtitle}
 					</h2>
 				)}
-				<div className="flex gap-3 md:justify-center opacity-60 font-semibold">
-					{date && <p>{formatDate(date)}</p>}
+				<div className="flex space-x-8 text-violet-300 font-semibold">
+					{date && (
+						<PostStat
+							icon={<CalendarWeek size={20} />}
+							value={formatDate(date)}
+						/>
+					)}
 
-					{readingDuration && <p>{readingDuration}</p>}
+					{readingDuration && (
+						<PostStat
+							icon={<ClockHistory size={20} />}
+							value={readingDuration}
+						/>
+					)}
 				</div>
 			</div>
-		</Section>
+		</BaseHeader>
 	);
 }

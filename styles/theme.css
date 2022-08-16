@@ -1,0 +1,224 @@
+
+.theme-teal {
+	--primary-50: #f0fdfa;
+	--primary-100: #ccfbf1;
+	--primary-200: #99f6e4;
+	--primary-300: #5eead4;
+	--primary-400: #2dd4bf;
+	--primary-500: #14b8a6;
+	--primary-600: #0d9488;
+	--primary-700: #0f766e;
+	--primary-800: #115e59;
+	--primary-900: #134e4a;
+
+	--bg-section: #004349;
+	--text-section: var(--primary-50);
+	--text-section-alt: var(--primary-300);
+	--filter-section-bg: hue-rotate(273deg) blur(30px);
+	--bg-button-default: var(--primary-700);
+	--text-button-default: var(--primary-100);
+	--bg-button-inverted: var(--primary-300);
+	--text-button-inverted: var(--primary-900);
+	--bg-tag-default: var(--primary-600);
+	--text-tag-default: var(--primary-50);
+	--bg-tag-inverted: var(--primary-200);
+	--text-tag-inverted: var(--primary-900);
+	--text-content-link: var(--primary-800);
+	--text-content-link-hover: var(--primary-700);
+	--bg-code-block-marker: rgba(204, 251, 241, 0.4);
+	--bg-code-block-marker-border: var(--primary-300);
+	--border-indicator: var(--primary-400);
+
+}
+
+.theme-blue {
+	--primary-50: #eff6ff;
+	--primary-100: #dbeafe;
+	--primary-200: #bfdbfe;
+	--primary-300: #93c5fd;
+	--primary-400: #60a5fa;
+	--primary-500: #3b82f6;
+	--primary-600: #2563eb;
+	--primary-700: #1d4ed8;
+	--primary-800: #1e40af;
+	--primary-900: #1e3a8a;
+
+	--bg-section: var(--primary-900);
+	--text-section: var(--primary-50);
+	--text-section-alt: var(--primary-300);
+	--filter-section-bg: hue-rotate(302deg) blur(30px);
+	--bg-button-default: var(--primary-600);
+	--text-button-default: var(--primary-100);
+	--bg-button-inverted: var(--primary-300);
+	--text-button-inverted: var(--primary-900);
+	--bg-tag-default: var(--primary-600);
+	--text-tag-default: var(--primary-50);
+	--bg-tag-inverted: var(--primary-200);
+	--text-tag-inverted: var(--primary-900);
+	--text-content-link: var(--primary-900);
+	--text-content-link-hover: var(--primary-800);
+	--bg-code-block-marker: rgba(219, 234, 254, 0.5);
+	--bg-code-block-marker-border: var(--primary-300);
+	--border-indicator: var(--primary-400);
+
+}
+
+.theme-red {
+	--primary-50: #fef2f2;
+	--primary-100: #fee2e2;
+	--primary-200: #fecaca;
+	--primary-300: #fca5a5;
+	--primary-400: #f87171;
+	--primary-500: #ef4444;
+	--primary-600: #dc2626;
+	--primary-700: #b91c1c;
+	--primary-800: #991b1b;
+	--primary-900: #7f1d1d;
+
+	--bg-section: var(--primary-900);
+	--text-section: var(--primary-50);
+	--text-section-alt: var(--primary-300);
+	--filter-section-bg: hue-rotate(80deg) blur(30px);
+	--bg-button-default: var(--primary-600);
+	--text-button-default: var(--primary-100);
+	--bg-button-inverted: var(--primary-300);
+	--text-button-inverted: var(--primary-900);
+	--bg-tag-default: var(--primary-600);
+	--text-tag-default: var(--primary-50);
+	--bg-tag-inverted: var(--primary-200);
+	--text-tag-inverted: var(--primary-900);
+	--text-content-link: var(--primary-800);
+	--text-content-link-hover: var(--primary-700);
+	--bg-code-block-marker: rgba(254, 226, 226, 0.4);
+	--bg-code-block-marker-border: var(--primary-400);
+	--border-indicator: var(--primary-400);
+
+}
+
+.theme-violet {
+	--primary-50: #f5f3ff;
+	--primary-100: #ede9fe;
+	--primary-200: #ddd6fe;
+	--primary-300: #c4b5fd;
+	--primary-400: #a78bfa;
+	--primary-500: #8b5cf6;
+	--primary-600: #7c3aed;
+	--primary-700: #6d28d9;
+	--primary-800: #5b21b6;
+	--primary-900: #4c1d95;
+
+	--bg-section: var(--primary-900);
+	--text-section: var(--primary-50);
+	--text-section-alt: var(--primary-300);
+	--filter-section-bg: blur(30px);
+	--bg-button-default: var(--primary-700);
+	--text-button-default: var(--primary-100);
+	--bg-button-inverted: var(--primary-300);
+	--text-button-inverted: var(--primary-900);
+	--bg-tag-default: var(--primary-600);
+	--text-tag-default: var(--primary-50);
+	--bg-tag-inverted: var(--primary-200);
+	--text-tag-inverted: var(--primary-900);
+	--text-content-link: var(--primary-800);
+	--text-content-link-hover: var(--primary-700);
+	--bg-code-block-marker: rgba(237, 233, 254, 0.6);
+	--bg-code-block-marker-border: var(--primary-400);
+	--border-indicator: var(--primary-400);
+
+}
+
+.theme-indigo {
+	--primary-50: #eef2ff;
+	--primary-100: #e0e7ff;
+	--primary-200: #c7d2fe;
+	--primary-300: #a5b4fc;
+	--primary-400: #818cf8;
+	--primary-500: #6366f1;
+	--primary-600: #4f46e5;
+	--primary-700: #4338ca;
+	--primary-800: #3730a3;
+	--primary-900: #312e81;
+
+	--bg-section: var(--primary-900);
+	--text-section: var(--primary-50);
+	--text-section-alt: var(--primary-300);
+	--filter-section-bg: hue-rotate(349deg) blur(20px);
+	--bg-button-default: var(--primary-700);
+	--text-button-default: var(--primary-100);
+	--bg-button-inverted: var(--primary-300);
+	--text-button-inverted: var(--primary-900);
+	--bg-tag-default: var(--primary-600);
+	--text-tag-default: var(--primary-50);
+	--bg-tag-inverted: var(--primary-200);
+	--text-tag-inverted: var(--primary-900);
+	--text-content-link: var(--primary-800);
+	--text-content-link-hover: var(--primary-700);
+	--bg-code-block-marker: rgba(226, 232, 240, 0.5);
+	--bg-code-block-marker-border: var(--primary-400);
+	--border-indicator: var(--primary-400);
+
+}
+
+.theme-yellow {
+	--primary-50: #fefce8;
+	--primary-100: #fef9c3;
+	--primary-200: #fef08a;
+	--primary-300: #fde047;
+	--primary-400: #facc15;
+	--primary-500: #eab308;
+	--primary-600: #ca8a04;
+	--primary-700: #a16207;
+	--primary-800: #854d0e;
+	--primary-900: #713f12;
+
+	--bg-section: var(--primary-400);
+	--text-section: var(--primary-900);
+	--text-section-alt: var(--primary-700);
+	--filter-section-bg: hue-rotate(138deg) brightness(5) saturate(0.8) blur(30px);
+	--bg-button-default: var(--primary-700);
+	--text-button-default: var(--primary-100);
+	--bg-button-inverted: var(--primary-200);
+	--text-button-inverted: var(--primary-800);
+	--bg-tag-default: var(--primary-600);
+	--text-tag-default: var(--primary-50);
+	--bg-tag-inverted: var(--primary-200);
+	--text-tag-inverted: var(--primary-900);
+	--text-content-link: var(--primary-700);
+	--text-content-link-hover: var(--primary-600);
+	--bg-code-block-marker: rgba(254, 249, 195, 0.4);
+	--bg-code-block-marker-border: var(--primary-300);
+	--border-indicator: var(--primary-700);
+
+}
+
+.theme-slate {
+	--primary-50: #f8fafc;
+	--primary-100: #f1f5f9;
+	--primary-200: #e2e8f0;
+	--primary-300: #cbd5e1;
+	--primary-400: #94a3b8;
+	--primary-500: #64748b;
+	--primary-600: #475569;
+	--primary-700: #334155;
+	--primary-800: #1e293b;
+	--primary-900: #0f172a;
+
+	--bg-section: var(--primary-800);
+	--text-section: var(--primary-50);
+	--text-section-alt: var(--primary-300);
+	--filter-section-bg: hue-rotate(302deg) grayscale(0.7) blur(30px);
+	--bg-button-default: var(--primary-600);
+	--text-button-default: var(--primary-100);
+	--bg-button-inverted: var(--primary-300);
+	--text-button-inverted: var(--primary-900);
+	--bg-tag-default: var(--primary-600);
+	--text-tag-default: var(--primary-50);
+	--bg-tag-inverted: var(--primary-200);
+	--text-tag-inverted: var(--primary-900);
+	--text-content-link: var(--primary-800);
+	--text-content-link-hover: var(--primary-700);
+	--bg-code-block-marker: rgba(226, 232, 240, 0.5);
+	--bg-code-block-marker-border: var(--primary-400);
+	--border-indicator: var(--primary-400);
+
+}

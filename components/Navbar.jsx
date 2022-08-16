@@ -36,7 +36,7 @@ export default function Navbar() {
 			<nav className="flex gap-8 md:text-base">
 				<NavLink href="/about">About me</NavLink>
 				<NavLink href="/projects">Projects</NavLink>
-				<NavLink href="/open-source">Open Source</NavLink>
+				{/* <NavLink href="/open-source">Open Source</NavLink> */}
 				<NavLink href="/music">Music</NavLink>
 				<NavLink href="/blog">Blog</NavLink>
 			</nav>

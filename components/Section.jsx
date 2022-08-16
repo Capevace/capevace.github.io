@@ -1,15 +1,12 @@
-import { getColorClasses, getTheme } from '@/lib/colors';
+import { getColorClasses, getTheme, ThemeContext } from '@/lib/colors';
 import useTheme from '@/lib/hooks/use-theme';
 
-export function BlurredBackground({ color, src }) {
-	const theme = useTheme(color);
-	const colorClass = theme.classes.bg;
-
+export function BlurredBackground({ src, className = '' }) {
 	return (
 		<div
-			className={`section-bg ${colorClass}`}
+			className={`absolute inset-0 bg-transparent bg-top transform transition-opacity duration-[2500ms] ease-out filter-section-bg ${className}`}
 			style={{
-				backgroundImage: `url(${src ?? '/images/bildschirm-bg.jpg'})`,
+				backgroundImage: `url(${src ?? '/images/bildschirm-bg.jpg'})`
 			}}
 		/>
 	);
@@ -17,17 +14,18 @@ export function BlurredBackground({ color, src }) {
 
 export default function Section(props) {
 	const theme = useTheme(props.color);
-	const colorClass = theme.classes.section.all;
 	const SectionTag = props.tag ?? 'section';
 
 	return (
-		<SectionTag
-			{...props}
-			className={`w-full relative ${colorClass} ${props.className}`}
-		>
-			<BlurredBackground color={theme.color} src={props.backgroundSrc} />
+		<ThemeContext.Provider value={theme}>
+			<SectionTag
+				{...props}
+				className={`w-full relative bg-section text-section theme-${theme.color} ${props.className}`}
+			>
+				<BlurredBackground src={props.backgroundSrc} />
 
-			{props.children}
-		</SectionTag>
+				{props.children}
+			</SectionTag>
+		</ThemeContext.Provider>
 	);
 }

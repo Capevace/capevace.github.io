@@ -2,9 +2,11 @@
 	"compilerOptions": {
 		"baseUrl": ".",
 		"paths": {
+			"@/images/": ["public/images/*"],
 			"@/components/*": ["components/*"],
 			"@/lib/*": ["lib/*"],
+			"@/public/*": ["public/*"],
+			"@/*": ["*"]
 		}
-	},
-
+	}
 }

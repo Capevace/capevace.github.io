@@ -1,0 +1,96 @@
+---
+title: 'HotspotBypass'
+subtitle: 'Change your MAC address and break networks'
+
+icon: 'icon.png'
+color: 'teal'
+---
+
+import NormalProjectHeader, {
+	Features
+} from '@/components/headers/NormalProjectHeader';
+import ButtonGroup from '@/components/common/ButtonGroup';
+import Button from '@/components/common/Button';
+import FeatureBox from '@/components/common/FeatureBox';
+import ProjectLayout from '@/components/layouts/ProjectLayout';
+import screenshot from '@/public/images/projects/hotspot-bypass/hotspot-bypass_screenshot.png';
+
+import {
+	Github,
+	Apple,
+	InputCursorText,
+	CardList,
+	Stopwatch
+} from 'react-bootstrap-icons';
+
+export const header = (
+	<NormalProjectHeader meta={meta} imageSrc={screenshot.src}>
+		<Features title="Why HotspotBypass?">
+			<span className="font-semibold">Test networks</span> or stay
+			connected to{' '}
+			<span className="font-semibold">
+				shitty, data-capped hotel WiFi
+			</span>
+		</Features>
+		<ButtonGroup>
+			<Button
+				href="https://bildschirm.dev"
+				block
+				inverted
+				newTab
+				rightIcon={<Apple className="opacity-80" />}
+			>
+				Download
+			</Button>
+			<Button
+				href="https://bildschirm.dev"
+				block
+				inverted
+				newTab
+				rightIcon={<Github className="opacity-80" />}
+			>
+				View source
+			</Button>
+		</ButtonGroup>
+	</NormalProjectHeader>
+);
+
+export const HotspotBypassFeatures = () => (
+	<div className="flex flex-col md:flex-row w-full space-y-10 md:space-y-0 md:space-x-5 lg:space-x-10 mb-20 mx-auto max-w-6xl justify-center">
+		<FeatureBox
+			title="Change your MAC address with a clean user interface"
+			icon={<InputCursorText size={70} />}
+		>
+			Use a simple UI to change your network card's MAC address. No more
+			using <code className="font-mono">ifconfig</code>!
+		</FeatureBox>
+		<FeatureBox
+			title="See other MAC addresses in your current network"
+			icon={<CardList size={70} />}
+		>
+			See other devices in your network in a table. You can also
+			impersonate them with their MAC addresses using one click!
+		</FeatureBox>
+		<FeatureBox
+			title="Use timers to change your MAC address on a schedule"
+			icon={<Stopwatch size={70} />}
+		>
+			Your hotel has a daily WiFi limit of an hour? Randomize your MAC
+			address every 60 minutes to stay online!
+		</FeatureBox>
+	</div>
+);
+
+export default ({ children }) => (
+	<ProjectLayout
+		meta={meta}
+		header={header}
+		beforeContent={<HotspotBypassFeatures />}
+	>
+		{children}
+	</ProjectLayout>
+);
+
+**HotspotBypass offers an easy way to change your MAC address on macOS.**
+
+Get unlimited access to data-capped WiFi by randomizing your address everytime you run out of data or impersonate other network users and take theirs.

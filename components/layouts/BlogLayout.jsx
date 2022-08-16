@@ -1,29 +1,34 @@
 import Head from '@/components/layouts/Head';
-import Footer from '@/components/Footer';
 import BlogHeader from '@/components/headers/BlogHeader';
-import TextContent from '@/components/layouts/TextContent';
-
-import { ThemeContext, getTheme } from '@/lib/colors';
-import PageLayout from './PageLayout';
+import TextContent from '@/components/common/TextContent';
+import PageLayout from '@/components/layouts/PageLayout';
+import BlankSection from '@/components/sections/BlankSection';
 
 export default function BlogLayout({ meta, children }) {
-	const color = meta.color ?? 'teal';
-	const theme = getTheme(color);
+	const metadata = {
+		color: 'teal',
+		...meta
+	};
 
 	const header = (
 		<BlogHeader
-			title={meta.title}
-			subtitle={meta.subtitle}
-			date={meta.date ? new Date(meta.date) : null}
-			readingDuration={meta.timeToRead}
+			title={metadata.title}
+			subtitle={metadata.subtitle}
+			date={metadata.date ? new Date(metadata.date) : null}
+			readingDuration={metadata.timeToRead}
 		/>
 	);
 
 	return (
-		<PageLayout meta={meta} header={header}>
-			<Head title={meta.title + " – Mateffy's Blog"} useRawTitle />
+		<PageLayout meta={metadata} header={header}>
+			<Head
+				title={metadata.title + " – Lukas Mateffy's Blog"}
+				useRawTitle
+			/>
 
-			<TextContent>{children}</TextContent>
+			<BlankSection>
+				<TextContent>{children}</TextContent>
+			</BlankSection>
 		</PageLayout>
 	);
 }

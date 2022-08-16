@@ -1,9 +1,56 @@
 @tailwind base;
-@tailwind components;
+
+@font-face {
+	font-family: 'Open Sans';
+	src: local('Open Sans Bold'), local('OpenSans-Bold'),
+		url('../public/fonts/subset-OpenSans-Bold.woff2') format('woff2'),
+		url('../public/fonts/subset-OpenSans-Bold.woff') format('woff');
+	font-weight: bold;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Open Sans';
+	src: local('Open Sans SemiBold'), local('OpenSans-SemiBold'),
+		url('../public/fonts/subset-OpenSans-SemiBold.woff2') format('woff2'),
+		url('../public/fonts/subset-OpenSans-SemiBold.woff') format('woff');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Open Sans';
+	src: local('Open Sans Regular'), local('OpenSans-Regular'),
+		url('../public/fonts/subset-OpenSans-Regular.woff2') format('woff2'),
+		url('../public/fonts/subset-OpenSans-Regular.woff') format('woff');
+	font-weight: normal;
+	font-style: normal;
+	font-display: swap;
+}
 
 body {
 	@apply font-sans antialiased flex flex-col overflow-x-hidden;
-	font-family: "Open Sans";
+	font-family: "Open Sans", 
+		ui-sans-serif,
+		system-ui,
+		-apple-system,
+		BlinkMacSystemFont,
+		"Segoe UI",
+		Roboto,
+		"Helvetica Neue",
+		Arial,
+		"Noto Sans",
+		sans-serif,
+		"Apple Color Emoji",
+		"Segoe UI Emoji",
+		"Segoe UI Symbol",
+		"Noto Color Emoji";
+}
+
+#__next {
+	@apply min-h-screen flex flex-col;
 }
 
 .header-background::after {
@@ -17,43 +64,8 @@ body {
 	background-image: url(/public/images/bg-lines.svg);
 }
 
-.tag {
-	@apply px-3 py-1 
-		text-xs 
-		rounded-full;
-}
-
-.tag-lg {
-	@apply px-5 py-1 text-lg rounded-2xl;
-}
-
-.tag-violet {
-	@apply bg-violet-600 text-violet-50;
-}
-
-.tag-red {
-	@apply bg-red-600 text-red-50;
-}
-
-.tag-teal {
-	@apply bg-teal-600 text-teal-50;
-}
-
-.tag-slate {
-	@apply bg-slate-600 text-slate-50;
-}
-
-.tag-yellow {
-	@apply bg-yellow-600 text-yellow-50;
-}
-
-a.tag-subtle {
-	@apply opacity-90 hover:opacity-100 
-		transition duration-200;
-}
-
 .btn {
-	@apply inline-block px-4 py-2  
+	@apply inline-flex px-4 py-2  
 		bg-gray-500 text-gray-50 
 		font-semibold text-lg
 		rounded-md shadow
@@ -61,28 +73,9 @@ a.tag-subtle {
 }
 
 .btn-block {
-	@apply block text-center hover-scale;
+	@apply flex justify-between items-center w-full text-center hover-scale;
 }
 
-.btn-violet {
-	@apply bg-violet-500 text-violet-50;
-}
-
-.btn-red {
-	@apply bg-red-500 text-red-50;
-}
-
-.btn-slate {
-	@apply bg-slate-500 text-slate-50;
-}
-
-.btn-yellow {
-	@apply bg-yellow-700 text-yellow-100;
-}
-
-.btn-yellow-inverted {
-	@apply bg-yellow-200 text-yellow-900;
-}
 
 .clip-wave {
 	margin-top: -40px;
@@ -194,131 +187,131 @@ a.tag-subtle {
 }
 
 .content {
-	@apply leading-8;
+	@apply leading-8 text-lg;
 }
 
-.content h1 {
+.content :where(h1):not(:where([class~="not-content"] *)) {
 	@apply text-4xl font-bold mb-5;
 }
 
-.content h2 {
+.content :where(h2):not(:where([class~="not-content"] *)) {
 	@apply text-3xl font-semibold mt-10 mb-5;
 }
 
-.content h3 {
+.content :where(h3):not(:where([class~="not-content"] *)) {
 	@apply text-2xl font-semibold mt-8 mb-5;
 }
 
-.content h4 {
+.content :where(h4):not(:where([class~="not-content"] *)) {
 	@apply text-xl font-semibold mt-8 mb-5;
 }
 
-.content p {
+.content :where(p):not(:where([class~="not-content"] *))  {
 	@apply mb-5 leading-8;
 }
 
-.content a {
-	@apply text-slate-800 dark:text-slate-300 hover:text-slate-700
+.content :where(a):not(:where([class~="not-content"] *)) {
+	@apply text-content-link hover:text-content-link-hover
 		transition-colors duration-200
-		underline underline-offset-2 decoration-dotted;
+		 underline-offset-4 decoration-dashed;
 }
 
-.content figure {
-	@apply block w-full py-4;
+.content :where(figure):not(:where([class~="not-content"] *)) {
+	@apply block w-full py-5;
 }
 
-.content figure a {
+.content :where(figure):not(:where([class~="not-content"] *)) a {
 	@apply no-underline;
 }
 
-.content figure p {
+.content :where(figure):not(:where([class~="not-content"] *)) p {
 	@apply mt-2 
 		text-teal-900 dark:text-slate-100
 		text-sm text-center
 		opacity-70;
 }
 
-.content figure img {
+.content :where(figure):not(:where([class~="not-content"] *)) img {
 	@apply w-full rounded hover-scale ;
 }
 
+.content :where(hr):not(:where([class~="not-content"] *)) {
+	@apply my-14;
+}
+
+.content :where(blockquote):not(:where([class~="not-content"] *)) {
+	@apply border-l-4 border-slate-400 my-14 px-5 py-3 bg-slate-200 bg-opacity-40 rounded-md;
+}
+
+.content :where(blockquote):not(:where([class~="not-content"] *)) p:last-child {
+	@apply mb-0;
+}
+
+.content .carousel-root {
+	@apply p-8 my-10;
+}
+
 /*
-	MULTI COLOR
+ * START: slideshow
+ */
+.carousel-root .carousel:first-of-type {
+	@apply mb-10;
+}
+
+.content .slide {
+	@apply md:px-12 lg:px-36;
+}
+
+.carousel .carousel-status {
+	@apply !text-primary-200;
+	text-shadow: none !important;
+}
+
+.carousel .control-arrow {
+	@apply md:!w-32 hover:!bg-transparent hover:!opacity-100 rounded-lg;
+}
+
+.carousel .control-arrow::before {
+	@apply !border-[20px];
+}
+
+.carousel .control-arrow.control-next::before {
+	@apply !border-indicator !border-r-0 !border-r-transparent !border-y-transparent
+}
+
+.carousel .control-arrow.control-prev::before {
+	@apply !border-indicator !border-l-0 !border-l-transparent !border-y-transparent;
+}
+
+.carousel .thumb {
+	@apply rounded-lg !border-transparent align-top w-20 sm:w-40 lg:w-48;
+}
+
+.carousel .thumb img {
+	@apply rounded;
+}
+
+.carousel .thumb.selected, .carousel .thumb:hover {
+	@apply !border-indicator;
+}
+
+.carousel .control-dots {
+	@apply !drop-shadow;
+}
+
+.carousel .control-dots .dot {
+	@apply !shadow-none !bg-button-default;
+}
+
+.carousel .slide {
+	@apply md:px-36;
+}
+
+/*
+ * END: slideshow
  */
 
-.section-bg {
-	@apply absolute inset-0 
-		bg-transparent bg-top 
-		transform 
-		transition-opacity duration-[2500ms] ease-out;
-}
-
-/* START: yellow */
-.section-bg-yellow {
-	@apply bg-yellow-900;
-	filter: hue-rotate(138deg) brightness(5) saturate(0.8) blur(30px);
-}
-
-.content-yellow a {
-	@apply text-yellow-700 hover:text-yellow-600;
-}
-/* END: yellow */
-
-/* START: teal */
-.section-bg-teal {
-	filter: hue-rotate(273deg) blur(30px);
-}
-
-.content-teal a {
-	@apply text-teal-800 hover:text-teal-700;
-}
-/* END: teal */
-
-/* START: blue */
-.section-bg-blue {
-	filter: hue-rotate(302deg) blur(30px);
-}
-
-.content-blue a {
-	@apply text-blue-900 hover:text-blue-800;
-}
-/* END: blue */
-
-/* START: violet */
-.section-bg-violet {
-	filter: blur(30px);
-}
-
-.content-violet a {
-	@apply text-violet-800 hover:text-violet-700;
-}
-/* END: violet */
-
-/* START: red */
-.section-bg-red {
-	filter: hue-rotate(80deg) blur(30px);
-}
-
-.content-red a {
-	@apply text-red-800 hover:text-red-700;
-}
-/* END: red */
-
-/* START: slate */
-.section-bg-slate {
-	filter: hue-rotate(302deg) grayscale(0.7) blur(30px);
-}
-
-.content-slate a {
-	@apply text-slate-800 hover:text-slate-700;
-}
-
-/* END: violet */
-
-
 .screen-content {
-
-
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -326,15 +319,26 @@ a.tag-subtle {
 	bottom: 0;
 	width: 35.6%;
 	height: 33%;
-	/*font-size: 18px /* 12px */;
-	
 }
 
+@tailwind components;
 @tailwind utilities;
 
 .hover-scale {
 	@apply transition-transform transform hover:scale-[103%] active:scale-100;
 	will-change: transform;
+}
+
+.hyphens-auto {
+	hyphens: auto;
+}
+
+.hyphens-manual {
+	hyphens: manual;
+}
+
+.hyphens-none {
+	hyphens: none;
 }
 
 .js-disabled .no-js\:hidden {

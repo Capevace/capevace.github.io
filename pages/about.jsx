@@ -3,8 +3,8 @@ import { getAllPosts } from '@/lib/posts';
 import { formatDate } from '@/lib/dates';
 
 import Link from 'next/link';
-import TextContent from '@/components/layouts/TextContent';
-import ListmateSection from '@/components/sections/Listmate';
+import TextContent from '@/components/common/TextContent';
+import ListmateSection from '@/components/sections/ListmateSection';
 
 function Software({ meta }) {
 	const date = meta.date ? formatDate(new Date(meta.date)) : null;
@@ -32,7 +32,7 @@ export default function ProjectsIndex({ posts }) {
 	const pageMeta = {
 		title: 'Projects',
 		subtitle: "Things I've made",
-		color: 'slate',
+		color: 'slate'
 	};
 
 	return (
@@ -48,7 +48,7 @@ export async function getStaticProps({ params }) {
 
 	return {
 		props: {
-			posts: posts.map((post) => post.frontMatter),
-		},
+			posts: posts.map((post) => post.frontMatter)
+		}
 	};
 }

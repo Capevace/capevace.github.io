@@ -1,9 +1,9 @@
-import PageLayout from '@/components/layouts/PageLayout';
 import { getAllPosts } from '@/lib/posts';
 import { formatDate } from '@/lib/dates';
 
 import Link from 'next/link';
-import TextContent from '@/components/layouts/TextContent';
+import PageLayout from '@/components/layouts/PageLayout';
+import BlankSection from '@/components/sections/BlankSection';
 
 function BlogPost({ meta }) {
 	const date = meta.date ? formatDate(new Date(meta.date)) : null;
@@ -30,18 +30,18 @@ function BlogPost({ meta }) {
 export default function BlogIndex({ posts }) {
 	const pageMeta = {
 		title: 'Blog',
-		subtitle: "Things I've been thinking about",
+		subtitle: "Things I've been thinking about"
 	};
 
 	return (
 		<PageLayout meta={pageMeta} customContent>
-			<TextContent customContent>
-				<div className="flex flex-col gap-8">
+			<BlankSection>
+				<div className="flex flex-col gap-8 mx-auto max-w-3xl">
 					{posts.map((postMeta) => (
 						<BlogPost meta={postMeta} key={postMeta.title} />
 					))}
 				</div>
-			</TextContent>
+			</BlankSection>
 		</PageLayout>
 	);
 }
@@ -51,7 +51,7 @@ export async function getStaticProps({ params }) {
 
 	return {
 		props: {
-			posts: posts.map((post) => post.frontMatter),
-		},
+			posts: posts.map((post) => post.frontMatter)
+		}
 	};
 }
