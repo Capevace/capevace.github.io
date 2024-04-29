@@ -6,8 +6,8 @@ function getTagClass({ size, subtle, inverted }, customClassName) {
 			tagClass += `px-5 py-1 text-lg rounded-2xl `;
 		case 'base':
 		default:
-			tagClass += `px-3 py-1 
-				text-xs 
+			tagClass += `px-2 py-1 
+				text-sm 
 				rounded-full 
 			`;
 	}

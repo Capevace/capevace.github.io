@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require('tailwindcss/plugin');
+const defaultFontFamily = require('tailwindcss/defaultTheme').fontFamily;
 const generateThemeCSS = require('./styles/dynamic-variables');
 
 module.exports = {
@@ -11,6 +12,9 @@ module.exports = {
 	],
 	theme: {
 		extend: {
+			fontFamily: {
+				handwriting: ['Caveat', ...defaultFontFamily.sans],
+			},
 			dropShadow: {
 				border: '0px 0px 1px var(--border-indicator)'
 			},
@@ -30,5 +34,5 @@ module.exports = {
 			}
 		}
 	},
-	plugins: [plugin(generateThemeCSS)]
+	plugins: [plugin(generateThemeCSS), require('tailwindcss-hyphens')]
 };

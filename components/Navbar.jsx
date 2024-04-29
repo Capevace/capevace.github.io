@@ -34,11 +34,11 @@ export default function Navbar() {
 				Mat_
 			</NavLink>
 			<nav className="flex gap-8 md:text-base">
-				<NavLink href="/about">About me</NavLink>
+				{/* <NavLink href="/about">About me</NavLink> */}
 				<NavLink href="/projects">Projects</NavLink>
 				{/* <NavLink href="/open-source">Open Source</NavLink> */}
-				<NavLink href="/music">Music</NavLink>
-				<NavLink href="/blog">Blog</NavLink>
+				{/* <NavLink href="/music">Music</NavLink> */}
+				{/* <NavLink href="/blog">Blog</NavLink> */}
 			</nav>
 		</header>
 	);

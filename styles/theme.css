@@ -23,7 +23,7 @@
 	--text-tag-default: var(--primary-50);
 	--bg-tag-inverted: var(--primary-200);
 	--text-tag-inverted: var(--primary-900);
-	--text-content-link: var(--primary-800);
+	--text-content-link: var(--primary-600);
 	--text-content-link-hover: var(--primary-700);
 	--bg-code-block-marker: rgba(204, 251, 241, 0.4);
 	--bg-code-block-marker-border: var(--primary-300);
@@ -87,7 +87,7 @@
 	--text-tag-default: var(--primary-50);
 	--bg-tag-inverted: var(--primary-200);
 	--text-tag-inverted: var(--primary-900);
-	--text-content-link: var(--primary-800);
+	--text-content-link: var(--primary-600);
 	--text-content-link-hover: var(--primary-700);
 	--bg-code-block-marker: rgba(254, 226, 226, 0.4);
 	--bg-code-block-marker-border: var(--primary-400);
@@ -119,7 +119,7 @@
 	--text-tag-default: var(--primary-50);
 	--bg-tag-inverted: var(--primary-200);
 	--text-tag-inverted: var(--primary-900);
-	--text-content-link: var(--primary-800);
+	--text-content-link: var(--primary-600);
 	--text-content-link-hover: var(--primary-700);
 	--bg-code-block-marker: rgba(237, 233, 254, 0.6);
 	--bg-code-block-marker-border: var(--primary-400);
@@ -151,7 +151,7 @@
 	--text-tag-default: var(--primary-50);
 	--bg-tag-inverted: var(--primary-200);
 	--text-tag-inverted: var(--primary-900);
-	--text-content-link: var(--primary-800);
+	--text-content-link: var(--primary-600);
 	--text-content-link-hover: var(--primary-700);
 	--bg-code-block-marker: rgba(226, 232, 240, 0.5);
 	--bg-code-block-marker-border: var(--primary-400);
@@ -215,7 +215,7 @@
 	--text-tag-default: var(--primary-50);
 	--bg-tag-inverted: var(--primary-200);
 	--text-tag-inverted: var(--primary-900);
-	--text-content-link: var(--primary-800);
+	--text-content-link: var(--primary-600);
 	--text-content-link-hover: var(--primary-700);
 	--bg-code-block-marker: rgba(226, 232, 240, 0.5);
 	--bg-code-block-marker-border: var(--primary-400);

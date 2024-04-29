@@ -37,11 +37,11 @@ function Software({ meta }) {
 						{meta.title}
 					</h2>
 					<p className="mb-3 text-slate-600">{meta.subtitle}</p>
-					<div className="flex w-full items-center justify-between mb-6 gap-4 ">
+					{/* <div className="flex w-full items-center justify-between mb-6 gap-4 ">
 						<tags>
 							<Tag inverted>Open-Source</Tag>
 						</tags>
-					</div>
+					</div> */}
 				</div>
 			</a>
 		</Link>
@@ -87,7 +87,7 @@ export default function ProjectsIndex({ projects }) {
 						</select>
 					</form>
 
-					<section className="grid md:grid-cols-2 gap-5">
+					<section className="grid md:grid-cols-2 gap-10">
 						{filteredProjects.map((project, index) => (
 							<Software
 								key={project.slug + index}

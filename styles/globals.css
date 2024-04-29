@@ -1,310 +1,327 @@
 @tailwind base;
 
 @font-face {
-	font-family: 'Open Sans';
-	src: local('Open Sans Bold'), local('OpenSans-Bold'),
-		url('../public/fonts/subset-OpenSans-Bold.woff2') format('woff2'),
-		url('../public/fonts/subset-OpenSans-Bold.woff') format('woff');
-	font-weight: bold;
-	font-style: normal;
-	font-display: swap;
+    font-family: "Open Sans";
+    src:
+        local("Open Sans Bold"),
+        local("OpenSans-Bold"),
+        url("../public/fonts/subset-OpenSans-Bold.woff2") format("woff2"),
+        url("../public/fonts/subset-OpenSans-Bold.woff") format("woff");
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
-	font-family: 'Open Sans';
-	src: local('Open Sans SemiBold'), local('OpenSans-SemiBold'),
-		url('../public/fonts/subset-OpenSans-SemiBold.woff2') format('woff2'),
-		url('../public/fonts/subset-OpenSans-SemiBold.woff') format('woff');
-	font-weight: 600;
-	font-style: normal;
-	font-display: swap;
+    font-family: "Open Sans";
+    src:
+        local("Open Sans SemiBold"),
+        local("OpenSans-SemiBold"),
+        url("../public/fonts/subset-OpenSans-SemiBold.woff2") format("woff2"),
+        url("../public/fonts/subset-OpenSans-SemiBold.woff") format("woff");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
-	font-family: 'Open Sans';
-	src: local('Open Sans Regular'), local('OpenSans-Regular'),
-		url('../public/fonts/subset-OpenSans-Regular.woff2') format('woff2'),
-		url('../public/fonts/subset-OpenSans-Regular.woff') format('woff');
-	font-weight: normal;
-	font-style: normal;
-	font-display: swap;
+    font-family: "Open Sans";
+    src:
+        local("Open Sans Regular"),
+        local("OpenSans-Regular"),
+        url("../public/fonts/subset-OpenSans-Regular.woff2") format("woff2"),
+        url("../public/fonts/subset-OpenSans-Regular.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Caveat";
+    src:
+        local("Caveat"),
+        url("../public/fonts/caveat-variable.ttf") format("ttf");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
 }
 
 body {
-	@apply font-sans antialiased flex flex-col overflow-x-hidden;
-	font-family: "Open Sans", 
-		ui-sans-serif,
-		system-ui,
-		-apple-system,
-		BlinkMacSystemFont,
-		"Segoe UI",
-		Roboto,
-		"Helvetica Neue",
-		Arial,
-		"Noto Sans",
-		sans-serif,
-		"Apple Color Emoji",
-		"Segoe UI Emoji",
-		"Segoe UI Symbol",
-		"Noto Color Emoji";
+    @apply font-sans antialiased flex flex-col overflow-x-hidden;
+    font-family:
+        "Open Sans",
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        "Helvetica Neue",
+        Arial,
+        "Noto Sans",
+        sans-serif,
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji";
 }
 
 #__next {
-	@apply min-h-screen flex flex-col;
+    @apply min-h-screen flex flex-col;
 }
 
 .header-background::after {
-	background: linear-gradient(hsla(0, 0%, 100%, 0), #fff);
-	position: absolute;
-	width: 100%;
-	height: 100vh;
+    background: linear-gradient(hsla(0, 0%, 100%, 0), #fff);
+    position: absolute;
+    width: 100%;
+    height: 100vh;
 }
 
 .header-background {
-	background-image: url(/public/images/bg-lines.svg);
+    background-image: url(/public/images/bg-lines.svg);
 }
 
 .btn {
-	@apply inline-flex px-4 py-2  
-		bg-gray-500 text-gray-50 
+    @apply inline-flex px-4 py-2
+		bg-gray-500 text-gray-50
 		font-semibold text-lg
 		rounded-md shadow
 		cursor-pointer;
 }
 
 .btn-block {
-	@apply flex justify-between items-center w-full text-center hover-scale;
+    @apply flex justify-between items-center w-full text-center hover-scale;
 }
 
-
 .clip-wave {
-	margin-top: -40px;
-	clip-path: polygon(
-		100% 100%,
-		0% 100%,
-		0% 5%,
-		1% 5%,
-		2% 4.99%,
-		3% 4.97%,
-		4% 4.95%,
-		5% 4.93%,
-		6% 4.9%,
-		7% 4.86%,
-		8% 4.82%,
-		9% 4.77%,
-		10% 4.72%,
-		11% 4.66%,
-		12% 4.6%,
-		13% 4.54%,
-		14% 4.46%,
-		15% 4.39%,
-		16% 4.31%,
-		17% 4.22%,
-		18% 4.14%,
-		19% 4.04%,
-		20% 3.95%,
-		21% 3.85%,
-		22% 3.75%,
-		23% 3.64%,
-		24% 3.54%,
-		25% 3.43%,
-		26% 3.32%,
-		27% 3.2%,
-		28% 3.09%,
-		29% 2.97%,
-		30% 2.85%,
-		31% 2.74%,
-		32% 2.62%,
-		33% 2.5%,
-		34% 2.38%,
-		35% 2.26%,
-		36% 2.14%,
-		37% 2.03%,
-		38% 1.91%,
-		39% 1.79%,
-		40% 1.68%,
-		41% 1.57%,
-		42% 1.46%,
-		43% 1.35%,
-		44% 1.25%,
-		45% 1.15%,
-		46% 1.05%,
-		47% 0.95%,
-		48% 0.86%,
-		49% 0.77%,
-		50% 0.69%,
-		51% 0.61%,
-		52% 0.53%,
-		53% 0.46%,
-		54% 0.4%,
-		55% 0.33%,
-		56% 0.28%,
-		57% 0.22%,
-		58% 0.18%,
-		59% 0.14%,
-		60% 0.1%,
-		61% 0.07%,
-		62% 0.04%,
-		63% 0.03%,
-		64% 0.01%,
-		65% 0%,
-		66% 0%,
-		67% 0%,
-		68% 0.01%,
-		69% 0.03%,
-		70% 0.05%,
-		71% 0.07%,
-		72% 0.1%,
-		73% 0.14%,
-		74% 0.18%,
-		75% 0.23%,
-		76% 0.28%,
-		77% 0.34%,
-		78% 0.4%,
-		79% 0.47%,
-		80% 0.54%,
-		81% 0.61%,
-		82% 0.69%,
-		83% 0.78%,
-		84% 0.87%,
-		85% 0.96%,
-		86% 1.05%,
-		87% 1.15%,
-		88% 1.25%,
-		89% 1.36%,
-		90% 1.47%,
-		91% 1.57%,
-		92% 1.69%,
-		93% 1.8%,
-		94% 1.91%,
-		95% 2.03%,
-		96% 2.15%,
-		97% 2.27%,
-		98% 2.39%,
-		99% 2.5%,
-		100% 2.62%
-	);
+    margin-top: -40px;
+    clip-path: polygon(
+        100% 100%,
+        0% 100%,
+        0% 5%,
+        1% 5%,
+        2% 4.99%,
+        3% 4.97%,
+        4% 4.95%,
+        5% 4.93%,
+        6% 4.9%,
+        7% 4.86%,
+        8% 4.82%,
+        9% 4.77%,
+        10% 4.72%,
+        11% 4.66%,
+        12% 4.6%,
+        13% 4.54%,
+        14% 4.46%,
+        15% 4.39%,
+        16% 4.31%,
+        17% 4.22%,
+        18% 4.14%,
+        19% 4.04%,
+        20% 3.95%,
+        21% 3.85%,
+        22% 3.75%,
+        23% 3.64%,
+        24% 3.54%,
+        25% 3.43%,
+        26% 3.32%,
+        27% 3.2%,
+        28% 3.09%,
+        29% 2.97%,
+        30% 2.85%,
+        31% 2.74%,
+        32% 2.62%,
+        33% 2.5%,
+        34% 2.38%,
+        35% 2.26%,
+        36% 2.14%,
+        37% 2.03%,
+        38% 1.91%,
+        39% 1.79%,
+        40% 1.68%,
+        41% 1.57%,
+        42% 1.46%,
+        43% 1.35%,
+        44% 1.25%,
+        45% 1.15%,
+        46% 1.05%,
+        47% 0.95%,
+        48% 0.86%,
+        49% 0.77%,
+        50% 0.69%,
+        51% 0.61%,
+        52% 0.53%,
+        53% 0.46%,
+        54% 0.4%,
+        55% 0.33%,
+        56% 0.28%,
+        57% 0.22%,
+        58% 0.18%,
+        59% 0.14%,
+        60% 0.1%,
+        61% 0.07%,
+        62% 0.04%,
+        63% 0.03%,
+        64% 0.01%,
+        65% 0%,
+        66% 0%,
+        67% 0%,
+        68% 0.01%,
+        69% 0.03%,
+        70% 0.05%,
+        71% 0.07%,
+        72% 0.1%,
+        73% 0.14%,
+        74% 0.18%,
+        75% 0.23%,
+        76% 0.28%,
+        77% 0.34%,
+        78% 0.4%,
+        79% 0.47%,
+        80% 0.54%,
+        81% 0.61%,
+        82% 0.69%,
+        83% 0.78%,
+        84% 0.87%,
+        85% 0.96%,
+        86% 1.05%,
+        87% 1.15%,
+        88% 1.25%,
+        89% 1.36%,
+        90% 1.47%,
+        91% 1.57%,
+        92% 1.69%,
+        93% 1.8%,
+        94% 1.91%,
+        95% 2.03%,
+        96% 2.15%,
+        97% 2.27%,
+        98% 2.39%,
+        99% 2.5%,
+        100% 2.62%
+    );
 }
 
 .content {
-	@apply leading-8 text-lg;
+    @apply leading-8 text-lg;
 }
 
 .content :where(h1):not(:where([class~="not-content"] *)) {
-	@apply text-4xl font-bold mb-5;
+    @apply text-4xl font-bold mb-5;
 }
 
 .content :where(h2):not(:where([class~="not-content"] *)) {
-	@apply text-3xl font-semibold mt-10 mb-5;
+    @apply text-3xl font-semibold mt-10 mb-5;
 }
 
 .content :where(h3):not(:where([class~="not-content"] *)) {
-	@apply text-2xl font-semibold mt-8 mb-5;
+    @apply text-2xl font-semibold mt-8 mb-5;
 }
 
 .content :where(h4):not(:where([class~="not-content"] *)) {
-	@apply text-xl font-semibold mt-8 mb-5;
+    @apply text-xl font-semibold mt-8 mb-5;
 }
 
-.content :where(p):not(:where([class~="not-content"] *))  {
-	@apply mb-5 leading-8;
+.content :where(p):not(:where([class~="not-content"] *)) {
+    @apply mb-5 leading-8;
 }
 
 .content :where(a):not(:where([class~="not-content"] *)) {
-	@apply text-content-link hover:text-content-link-hover
-		transition-colors duration-200
+    @apply text-content-link hover:text-content-link-hover
+		transition-colors duration-200 font-semibold
 		 underline-offset-4 decoration-dashed;
 }
 
 .content :where(figure):not(:where([class~="not-content"] *)) {
-	@apply block w-full py-5;
+    @apply block w-full py-5;
 }
 
 .content :where(figure):not(:where([class~="not-content"] *)) a {
-	@apply no-underline;
+    @apply no-underline;
 }
 
 .content :where(figure):not(:where([class~="not-content"] *)) p {
-	@apply mt-2 
+    @apply mt-2
 		text-teal-900 dark:text-slate-100
 		text-sm text-center
 		opacity-70;
 }
 
 .content :where(figure):not(:where([class~="not-content"] *)) img {
-	@apply w-full rounded hover-scale ;
+    @apply w-full rounded hover-scale;
 }
 
 .content :where(hr):not(:where([class~="not-content"] *)) {
-	@apply my-14;
+    @apply my-14;
 }
 
 .content :where(blockquote):not(:where([class~="not-content"] *)) {
-	@apply border-l-4 border-slate-400 my-14 px-5 py-3 bg-slate-200 bg-opacity-40 rounded-md;
+    @apply border-l-4 border-slate-400 my-14 px-5 py-3 bg-slate-200 bg-opacity-40 rounded-md;
 }
 
 .content :where(blockquote):not(:where([class~="not-content"] *)) p:last-child {
-	@apply mb-0;
+    @apply mb-0;
 }
 
 .content .carousel-root {
-	@apply p-8 my-10;
+    @apply p-8 my-10;
 }
 
 /*
  * START: slideshow
  */
 .carousel-root .carousel:first-of-type {
-	@apply mb-10;
+    @apply mb-10;
 }
 
 .content .slide {
-	@apply md:px-12 lg:px-36;
+    @apply md:px-12 lg:px-36;
 }
 
 .carousel .carousel-status {
-	@apply !text-primary-200;
-	text-shadow: none !important;
+    @apply !text-primary-200;
+    text-shadow: none !important;
 }
 
 .carousel .control-arrow {
-	@apply md:!w-32 hover:!bg-transparent hover:!opacity-100 rounded-lg;
+    @apply md:!w-32 hover:!bg-transparent hover:!opacity-100 rounded-lg;
 }
 
 .carousel .control-arrow::before {
-	@apply !border-[20px];
+    @apply !border-[20px];
 }
 
 .carousel .control-arrow.control-next::before {
-	@apply !border-indicator !border-r-0 !border-r-transparent !border-y-transparent
+    @apply !border-indicator !border-r-0 !border-r-transparent !border-y-transparent;
 }
 
 .carousel .control-arrow.control-prev::before {
-	@apply !border-indicator !border-l-0 !border-l-transparent !border-y-transparent;
+    @apply !border-indicator !border-l-0 !border-l-transparent !border-y-transparent;
 }
 
 .carousel .thumb {
-	@apply rounded-lg !border-transparent align-top w-20 sm:w-40 lg:w-48;
+    @apply rounded-lg !border-transparent align-top w-20 sm:w-40 lg:w-48;
 }
 
 .carousel .thumb img {
-	@apply rounded;
+    @apply rounded;
 }
 
-.carousel .thumb.selected, .carousel .thumb:hover {
-	@apply !border-indicator;
+.carousel .thumb.selected,
+.carousel .thumb:hover {
+    @apply !border-indicator;
 }
 
 .carousel .control-dots {
-	@apply !drop-shadow;
+    @apply !drop-shadow;
 }
 
 .carousel .control-dots .dot {
-	@apply !shadow-none !bg-button-default;
+    @apply !shadow-none !bg-button-default;
 }
 
 .carousel .slide {
-	@apply md:px-36;
+    @apply md:px-36;
 }
 
 /*
@@ -312,39 +329,39 @@ body {
  */
 
 .screen-content {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	width: 35.6%;
-	height: 33%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 35.6%;
+    height: 33%;
 }
 
 @tailwind components;
 @tailwind utilities;
 
 .hover-scale {
-	@apply transition-transform transform hover:scale-[103%] active:scale-100;
-	will-change: transform;
+    @apply transition-transform transform hover:scale-[103%] active:scale-100;
+    will-change: transform;
 }
 
 .hyphens-auto {
-	hyphens: auto;
+    hyphens: auto;
 }
 
 .hyphens-manual {
-	hyphens: manual;
+    hyphens: manual;
 }
 
 .hyphens-none {
-	hyphens: none;
+    hyphens: none;
 }
 
 .js-disabled .no-js\:hidden {
-	display: none;
+    display: none;
 }
 
 .js-disabled .no-js\:opacity-0 {
-	@apply opacity-0;
+    @apply opacity-0;
 }

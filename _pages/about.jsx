@@ -5,6 +5,7 @@ import { formatDate } from '@/lib/dates';
 import Link from 'next/link';
 import TextContent from '@/components/common/TextContent';
 import ListmateSection from '@/components/sections/ListmateSection';
+import BlankSection from '@/components/sections/BlankSection';
 
 function Software({ meta }) {
 	const date = meta.date ? formatDate(new Date(meta.date)) : null;
@@ -37,7 +38,11 @@ export default function ProjectsIndex({ posts }) {
 
 	return (
 		<PageLayout meta={pageMeta}>
-			<TextContent>In my time as bla</TextContent>
+			<BlankSection>
+				<TextContent>
+					An inventory system for sound engineers that helps them keep track of their equipment
+				</TextContent>
+			</BlankSection>
 			<ListmateSection />
 		</PageLayout>
 	);

@@ -6,7 +6,7 @@ export function BlurredBackground({ src, className = '' }) {
 		<div
 			className={`absolute inset-0 bg-transparent bg-top transform transition-opacity duration-[2500ms] ease-out filter-section-bg ${className}`}
 			style={{
-				backgroundImage: `url(${src ?? '/images/bildschirm-bg.jpg'})`
+				backgroundImage: `url(${src ?? '/images/blur.png'})`
 			}}
 		/>
 	);
