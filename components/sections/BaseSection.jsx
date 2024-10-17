@@ -12,7 +12,7 @@ export default function BaseSection({
     const Image =
         typeof image === "string" ? (
             <div className="flex-1 overflow-visible pt-0">
-                <img className="lg:absolute lg:w-full" src={image} />
+                <img className="lg:absolute lg:w-full" src={image} loading="lazy"/>
             </div>
         ) : (
             image

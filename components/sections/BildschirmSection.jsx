@@ -14,6 +14,7 @@ export default function BildschirmSection() {
                     <img
                         className="w-full lg:absolute max-w-4xl lg:px-8"
                         src="/images/bildschirm-screenshot.png"
+						loading="lazy"
                     />
                 </div>
             }

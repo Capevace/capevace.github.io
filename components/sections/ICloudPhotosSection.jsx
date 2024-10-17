@@ -11,7 +11,7 @@ export default function ICloudPhotosSection() {
             tags={["Software", "Self-Hosted"]}
             image={
                 <div className="flex-1 flex items-center justify-center overflow-visible">
-                    <img className="max-w-sm" src="/images/icloud-backup.png" />
+                    <img className="max-w-sm" src="/images/icloud-backup.png" loading="lazy"/>
                 </div>
             }
             color="blue"

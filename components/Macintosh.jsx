@@ -33,7 +33,7 @@ export default function Macintosh({ animation, className }) {
 		>
 			{/* Macintosh image */}
 			<img
-				src="/images/macintosh.png"
+				src="/images/macintosh.webp"
 				className="w-full filter grayscale-[0.6]"
 			/>
 

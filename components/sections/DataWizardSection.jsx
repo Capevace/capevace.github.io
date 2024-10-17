@@ -14,6 +14,7 @@ export default function DomosSection() {
                     <img
                         className="lg:absolute w-full max-w-4xl rounded-lg shadow-lg"
                         src="/images/projects/data-wizard/screenshot.jpeg"
+						loading="lazy"
                     />
                 </div>
             }

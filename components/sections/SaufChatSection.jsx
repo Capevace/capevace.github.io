@@ -14,6 +14,7 @@ export default function SaufChatSection() {
                     <img
                         className="lg:w-[700px] lg:absolute transition duration-2500 ease-out rounded-lg"
                         src="/images/saufchat-screenshot.png"
+						loading="lazy"
                     />
                 </div>
             }

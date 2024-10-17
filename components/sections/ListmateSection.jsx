@@ -12,6 +12,7 @@ export default function ListmateSection() {
             image={
                 <div className="flex-1 overflow-visible pt-0">
                     <img
+						loading="lazy"
                         className="lg:absolute w-full max-w-4xl"
                         src="/images/listmate-screenshot.png"
                     />
