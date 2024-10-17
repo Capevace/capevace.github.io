@@ -39,7 +39,7 @@ export default [
     "landingPage": null,
     "technology": "PHP, Machine Learning",
     "takenOffline": "FALSE",
-    "hidden": "FALSE",
+    "hidden": 0,
     "description": "A sophisticated and model-agnostic LLM SDK for PHP. A developer-friendly interface allows for quick creation of complex LLM workflows and data extraction pipelines.",
     "license": null,
     "stars": null,
@@ -983,12 +983,28 @@ export default [
     "landingPage": null,
     "technology": "JavaScript, Vue, WebSockets",
     "takenOffline": "TRUE",
-    "hidden": "FALSE",
+    "hidden": 0,
     "description": "Open-Source JavaScript framework for building real-time dashboards.",
     "license": "MIT",
     "stars": 2,
     "size": null,
     "archived": "FALSE",
     "type": "Library"
+  },
+  {
+    "name": "NineTicket",
+    "githubUrl": "https://github.com/AStA-Luneburg/asta-ticket-refund",
+    "date": "2022-08",
+    "publicUrl": "/projects/nine-ticket",
+    "landingPage": "/projects/nine-ticket",
+    "technology": "PHP, Laravel, Livewire",
+    "takenOffline": "TRUE",
+    "hidden": 0,
+    "description": "Software to mass-collect refund applications from students at Leuphana university. The German 9€ ticket was included in university fees but still had to be purchased seperately, so over 10 000 refunds needed to be collected and processed efficiently.",
+    "license": null,
+    "stars": null,
+    "size": null,
+    "archived": "FALSE",
+    "type": "App"
   }
 ]

@@ -185,7 +185,7 @@ function HeaderTag({ children }) {
 
 function HomeHeader() {
     return (
-        <section className="w-full bg-teal-600 text-teal-50 px-14 py-8 pb-16 relative">
+        <section className="w-full bg-teal-600 text-teal-50 px-5 md:px-14 py-8 pb-16 relative">
             <div className="absolute inset-0 bg-teal-900 bg-opacity-50 bg-top transform transition duration-2500 ease-out bg-screenshot filter blur-[30px] hue-rotate-[273deg] bg-[url('/images/blur.png')]"></div>
             <div className="absolute inset-0 header-background"></div>
 
@@ -196,7 +196,7 @@ function HomeHeader() {
                     animation={MACINTOSH_ANIMATION}
                     className="max-w-lg md:max-w-3xl -ml-64 md:-ml-[30rem] transform xl:translate-x-20"
                 />
-                <div className="text-center px-10 pt-12 md:pt-20">
+                <div className="text-center pt-12 md:pt-20">
                     <h1 className="font-bold text-teal-100 text-4xl md:text-6xl mb-2 md:mb-5">
                         Lukas Mateffy
                     </h1>

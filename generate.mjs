@@ -20,9 +20,13 @@ export async function getAllProjectsFromDB() {
 export async function saveProjectsToFile() {
 	try {
 		const projects = await getAllProjectsFromDB();
-		const projectsPath = path.resolve(__dirname, 'repos.json');
-		fs.writeFileSync(projectsPath, JSON.stringify(projects, null, 2));
-		console.log('Projects saved to repos.json');
+
+		const json = JSON.stringify(projects, null, 2);
+		const contents = `export default ${json}`;
+
+		const projectsPath = path.resolve(__dirname, 'repos.js');
+		fs.writeFileSync(projectsPath, contents);
+		console.log('Projects saved to repos.js');
 	} catch (error) {
 		console.error('Error saving projects to file:', error);
 	}

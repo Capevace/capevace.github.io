@@ -24,7 +24,7 @@ function NavLink({ href, className, activeClass, inactiveClass, children }) {
 
 export default function Navbar() {
 	return (
-		<header className="w-full flex flex-col md:flex-row gap-4 justify-between items-center mb-14 relative">
+		<header className="w-full flex px-5 flex-row gap-4 justify-between items-center mb-14 relative">
 			<NavLink
 				href="/"
 				className="block text-4xl font-bold"
