@@ -1,11 +1,13 @@
 {
 	"compilerOptions": {
+		"jsx": "react",
 		"baseUrl": ".",
 		"paths": {
 			"@/images/": ["public/images/*"],
 			"@/components/*": ["components/*"],
 			"@/lib/*": ["lib/*"],
 			"@/public/*": ["public/*"],
+			"@/repos.json": ["repos.json"],
 			"@/*": ["*"]
 		}
 	}

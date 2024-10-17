@@ -22,11 +22,10 @@ module.exports = async () => {
 		pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
 		reactStrictMode: true,
 		trailingSlash: true,
-		experimental: {
-			images: {
-				unoptimized: true
-			}
-		},
-		poweredByHeader: false
+		poweredByHeader: false,
+		output: 'export',
+		images: {
+			unoptimized: true
+		}
 	});
 };

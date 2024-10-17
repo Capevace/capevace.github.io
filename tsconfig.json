@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+	"baseUrl": ".",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "incremental": true,
+    "module": "esnext",
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+	"paths": {
+		"@/images/": ["public/images/*"],
+		"@/components/*": ["components/*"],
+		"@/lib/*": ["lib/*"],
+		"@/public/*": ["public/*"],
+		"@/repos.json": ["repos.json"],
+		"@/*": ["*"]
+	}
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

@@ -16,10 +16,10 @@ function NavLink({ href, className, activeClass, inactiveClass, children }) {
 	`;
 
 	return (
-		<Link href={href}>
-			<a className={linkClass}>{children}</a>
+        <Link href={href} className={linkClass}>
+			{children}
 		</Link>
-	);
+    );
 }
 
 export default function Navbar() {

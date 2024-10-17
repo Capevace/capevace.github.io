@@ -1,6 +1,4 @@
-import Head from "@/components/layouts/Head";
-import Navbar from "@/components/Navbar";
-import Tag from "@/components/common/Tag";
+
 import Macintosh, { SPACE, CURSOR } from "@/components/Macintosh";
 import ListmateSection from "@/components/sections/ListmateSection";
 import ICloudPhotosSection from "@/components/sections/ICloudPhotosSection";
@@ -13,6 +11,12 @@ import TextContent from "@/components/common/TextContent";
 import Link from "next/link";
 import Image from "next/image";
 import portraitSrc from "@/public/images/portrait.png";
+import DomosSection from "@/components/sections/DomosSection";
+import DataWizardSection from "@/components/sections/DataWizardSection";
+import MoreSection from "@/components/sections/MoreSection";
+import Head from "@/components/layouts/Head";
+import Navbar from "@/components/Navbar";
+import Tag from "@/components/common/Tag";
 
 const MACINTOSH_ANIMATION = [
     {
@@ -93,7 +97,7 @@ const MACINTOSH_ANIMATION = [
     },
     {
         delay: 600,
-        text: "./about.sh",
+        text: "whoami",
         interval: 125,
         suffix: CURSOR,
     },
@@ -124,7 +128,7 @@ const MACINTOSH_ANIMATION = [
     },
     {
         delay: 600,
-        text: "./portfolio.sh",
+        text: "ls projects/",
         interval: 80,
         suffix: CURSOR,
     },
@@ -155,7 +159,7 @@ const MACINTOSH_ANIMATION = [
     },
     {
         delay: 600,
-        text: "./show-face.sh",
+        text: "open mateffy.png",
         interval: 80,
         suffix: CURSOR,
     },
@@ -173,7 +177,7 @@ const MACINTOSH_ANIMATION = [
 
 function HeaderTag({ children }) {
     return (
-        <Tag className="tag-lg bg-teal-700/20 border border-primary-600/80 bg-gradient-to-br from-primary-400 to-primary-900 text-teal-100 cursor-default font-bold font-mono uppercase">
+        <Tag className="tag-lg bg-teal-700/20 border border-primary-700 bg-gradient-to-br from-primary-800 to-primary-950 text-teal-100 cursor-default font-light pb-1.5 px-3 font-smono ">
             {children}
         </Tag>
     );
@@ -181,7 +185,7 @@ function HeaderTag({ children }) {
 
 function HomeHeader() {
     return (
-        <section className="w-full bg-teal-900 text-teal-50 px-14 py-8 pb-16 relative">
+        <section className="w-full bg-teal-600 text-teal-50 px-14 py-8 pb-16 relative">
             <div className="absolute inset-0 bg-teal-900 bg-opacity-50 bg-top transform transition duration-2500 ease-out bg-screenshot filter blur-[30px] hue-rotate-[273deg] bg-[url('/images/blur.png')]"></div>
             <div className="absolute inset-0 header-background"></div>
 
@@ -197,26 +201,29 @@ function HomeHeader() {
                         Lukas Mateffy
                     </h1>
                     <h2 className="font-bold text-2xl md:text-4xl text-teal-100 opacity-50 mb-8 md:mb-16">
-                        Developer & Architect
+                        Developer & Inventor
                     </h2>
 
-                    <p className="font-bold text-sm text-teal-100 opacity-50 mb-4">
+                    {/* <p className="font-bold text-sm text-teal-100 opacity-50 mb-4">
                         making software
                     </p>
                     <tags className="flex items-center justify-center gap-3 mb-10">
-                        <HeaderTag>design</HeaderTag>
-                        <HeaderTag>architecture</HeaderTag>
-                        <HeaderTag>code</HeaderTag>
-                    </tags>
+                        <HeaderTag>Concept</HeaderTag>
+                        <HeaderTag>Design</HeaderTag>
+                        <HeaderTag>Architecture</HeaderTag>
+                        <HeaderTag>Code</HeaderTag>
+                    </tags> */}
 
                     <p className="font-bold text-sm text-teal-100 opacity-50 mb-4">
-                        building stuff
+                        tinkering with
                     </p>
-                    <tags className="flex flex-wrap items-center justify-center gap-3">
-                        <HeaderTag>software</HeaderTag>
-                        <HeaderTag>home automation</HeaderTag>
-                        <HeaderTag>real estate tech</HeaderTag>
-                        <HeaderTag>robotics</HeaderTag>
+                    <tags className="flex flex-wrap items-center justify-center gap-3 max-w-lg">
+                        <HeaderTag>Web Apps</HeaderTag>
+                        <HeaderTag>LLM-based Tools</HeaderTag>
+                        <HeaderTag>Machine Learning</HeaderTag>
+                        <HeaderTag>Real Estate Technology</HeaderTag>
+                        <HeaderTag>Home Automation</HeaderTag>
+                        <HeaderTag>Robotics</HeaderTag>
                     </tags>
                 </div>
             </div>
@@ -240,26 +247,26 @@ function AboutSection() {
                             envisioning, designing, and implementing complex
                             software solutions. Currently, I'm CTO @{" "}
                             <a href="https://domos.de">domos</a>, where we're
-                            developing technology to take digitization in the
-                            real estate industry to the next level.
+                            developing technology to enable efficient
+                            digitalization in the real estate industry.
                         </p>
 
                         <p>
-                            When I'm not busy working, I'm a student at{" "}
+                            I studied at{" "}
                             <a href="https://leuphana.de">
                                 Leuphana University
                             </a>
-                            , where I'm exploring the world of robotics and
-                            finding new ways to leverage technology to solve
-                            real-world problems <em>(or create new ones)</em>.
-                            My current academic focus centers around using LLMs
-                            and other machine learning approaches to improve
-                            data extraction from analog sources and digital twin
-                            creation.
+                            , where I explored the world of robotics and found
+                            new ways to leverage technology to solve real-world
+                            problems <em>(or create new ones)</em>. My current
+                            academic focus centers around using large language
+                            models (LLMs) and other machine learning approaches
+                            to improve data extraction from analog sources and
+                            digital twin creation.
                         </p>
                         <p>
-                            When I'm not busy with university or work, I enjoy
-                            creating{" "}
+                            When I'm not busy working, then I'm.. well... still
+                            working, as a I really enjoy working on{" "}
                             <Link href="/projects">open source projects</Link>{" "}
                             that range from fun to useful{" "}
                             <em>(or sometimes, both)</em>.
@@ -276,7 +283,7 @@ function AboutSection() {
                         </p>
                     </article>
                 </TextContent>
-                <figure class="hidden sm:block max-w-2xl absolute right-0 opacity-10 z-0 lg:relative lg:opacity-95 lg:-mr-52 -mt-10 -mb-32 col-span-2 transform translate-x-1/4 lg:-translate-x-10 xl:-translate-x-32">
+                <figure className="hidden sm:block max-w-2xl absolute right-0 opacity-10 z-0 lg:relative lg:opacity-95 lg:-mr-52 -mt-10 -mb-32 col-span-2 transform translate-x-1/4 lg:-translate-x-10 xl:-translate-x-32">
                     <Image
                         src={portraitSrc}
                         alt="Lukas Mateffy"
@@ -299,11 +306,14 @@ const Home = () => {
             />
 
             <AboutSection />
+            <DomosSection />
+			<DataWizardSection />
+			<BeerbotSection />
+            <BildschirmSection />
             <ListmateSection />
             <ICloudPhotosSection />
-            <BeerbotSection />
-            <BildschirmSection />
             <SaufChatSection />
+			<MoreSection />
         </PageLayout>
     );
 };

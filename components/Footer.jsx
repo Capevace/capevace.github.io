@@ -4,7 +4,7 @@ export default function Footer({ color, footerInset = -60 }) {
 	const year = new Date().getFullYear();
 
 	return (
-		<footer
+        <footer
 			className={`overflow-y-hidden w-full px-6 md:px-14 pt-24 pb-8 relative text-section drop-shadow-border`}
 			style={{
 				marginTop: footerInset ? `${footerInset}px` : undefined
@@ -30,11 +30,11 @@ export default function Footer({ color, footerInset = -60 }) {
 					>
 						Twitter
 					</a>
-					<Link href="/meta/imprint">
-						<a className="font-semibold">Imprint</a>
+					<Link href="/meta/imprint" className="font-semibold">
+						Imprint
 					</Link>
 				</nav>
 			</article>
 		</footer>
-	);
+    );
 }

@@ -1,7 +1,7 @@
 import ButtonGroup from "@/components/common/ButtonGroup";
 import Button from "@/components/common/Button";
 import BaseSection from "@/components/sections/BaseSection";
-import { Github } from "react-bootstrap-icons";
+import { Github, Globe2 } from "react-bootstrap-icons";
 
 export default function BildschirmSection() {
     return (
@@ -33,12 +33,20 @@ export default function BildschirmSection() {
                 show DB train departure times (and delays, which is arguably
                 more important here in Germany).
             </p>
-            <p className="mb-12"></p>
+            <p className="mb-12 !text-primary-200"></p>
 
             <ButtonGroup>
-                <Button href="/projects/bildschirm" block internal>
+                {/* <Button href="/projects/bildschirm" block internal>
                     Read more
-                </Button>
+                </Button> */}
+				<Button
+					href="https://bildschirm.dev"
+					block
+					newTab
+					rightIcon={<Globe2 size={20} className="opacity-80" />}
+				>
+					Website
+				</Button>
                 <Button
                     href="https://github.com/capevace/bildschirm"
                     block
@@ -46,7 +54,7 @@ export default function BildschirmSection() {
                     newTab
                     rightIcon={<Github size={20} className="opacity-80" />}
                 >
-                    Visit GitHub Repo
+                    GitHub
                 </Button>
             </ButtonGroup>
         </BaseSection>

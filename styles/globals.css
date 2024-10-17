@@ -263,6 +263,22 @@ body {
     @apply mb-0;
 }
 
+.content :where(ul):not(:where([class~="not-content"] *)) {
+	@apply list-disc list-inside text-gray-600 pl-6;
+	list-style-type: square;
+}
+
+.content :where(ul li::marker):not(:where([class~="not-content"] *)) {
+	@apply text-gray-300 h-1;
+}
+
+
+/* Support li nesting */
+.content :where(ul ul):not(:where([class~="not-content"] *)) {
+	
+}
+
+
 .content .carousel-root {
     @apply p-8 my-10;
 }

@@ -35,11 +35,11 @@ export default function Button({
 
   if (href) {
     return internal ? (
-      <Link href={href}>
-        <a {...props} className={buttonClass}>
-          {contents}
-        </a>
-      </Link>
+      (<Link href={href} {...props} className={buttonClass}>
+
+        {contents}
+
+      </Link>)
     ) : (
       <a {...props} href={href} className={buttonClass}>
         {contents}

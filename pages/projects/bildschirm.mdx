@@ -5,8 +5,8 @@ date: '2022-02-02'
 
 icon: 'icon.png'
 color: 'violet'
-excerpt: "Long gone are the days of the personal media library. Burning CDs and syncing your tunes onto your freshly-replaced iPod are (mostly) things of the past. Streaming services like Spotify and Netflix have revolutionized the media market by offering access to vast collections of content for a few dollars a month.
-"
+excerpt: "Long gone are the days of the personal media library. Burning CDs and syncing your tunes onto your freshly-replaced iPod are (mostly) things of the past. Streaming services like Spotify and Netflix have revolutionized the media market by offering access to vast collections of content for a few dollars a month."
+technology: 'JavaScript, Node.js, React, WebSockets'
 ---
 
 import NormalProjectHeader, {
@@ -14,6 +14,7 @@ import NormalProjectHeader, {
 } from '@/components/headers/NormalProjectHeader';
 import ButtonGroup from '@/components/common/ButtonGroup';
 import Button from '@/components/common/Button';
+import Tag from '@/components/common/Tag';
 import FeatureBox from '@/components/common/FeatureBox';
 import ProjectLayout from '@/components/layouts/ProjectLayout';
 import screenshot from '@/public/images/projects/bildschirm/bildschirm-screenshot.png';
@@ -43,7 +44,15 @@ export const header = (
 			connecting your{' '}
 			<span className="font-semibold">APIs and services</span>
 		</Features>
-		<Features title="and let Bildschirm handle">Hello</Features>
+		<Features title="and let Bildschirm handle">
+			<div className='flex flex-wrap gap-2 mt-4'>
+				<Tag>Real-time Sync</Tag>
+				<Tag>User Management</Tag>
+				<Tag>Role-based permissions</Tag>
+				<Tag>HTTP & WebSocket transports</Tag>
+				<Tag>and more...</Tag>
+			</div>
+		</Features>
 		<ButtonGroup>
 			<Button
 				href="https://bildschirm.dev"

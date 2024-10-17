@@ -1,9 +1,13 @@
 function getTagClass({ size, subtle, inverted }, customClassName) {
-	let tagClass = `${customClassName} `;
+	let tagClass = `${customClassName} break-keep	`;
 
 	switch (size) {
 		case 'large':
 			tagClass += `px-5 py-1 text-lg rounded-2xl `;
+			break;
+		case 'small':
+			tagClass += `px-1 py-0.5 text-xs rounded `;
+			break;
 		case 'base':
 		default:
 			tagClass += `px-2 py-1 
