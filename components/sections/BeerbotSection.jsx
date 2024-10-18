@@ -15,7 +15,6 @@ export default function BeerbotSection() {
                         className="lg:absolute lg:w-full lg:-mt-52 ml-20 lg:ml-96 opacity-75"
                         // style={{ width: '1000px' }}
                         src="/images/beerbot-2.png"
-						loading="lazy"
                     />
                 </div>
             }
