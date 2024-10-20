@@ -23,5 +23,29 @@
         </div>
     </x-section>
 
-    {{-- Add other sections here --}}
+    <x-section class="bg-white">
+        <h2 class="text-3xl font-bold mb-8 text-center">Featured Projects</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @foreach($featuredProjects as $project)
+                <x-project-card :project="$project" />
+            @endforeach
+        </div>
+        <div class="text-center mt-12">
+            <a href="{{ route('projects') }}" class="bg-teal-600 text-white px-6 py-3 rounded-lg hover:bg-teal-700 transition">View All Projects</a>
+        </div>
+    </x-section>
+
+    <x-section class="bg-gray-100">
+        <h2 class="text-3xl font-bold mb-8 text-center">About Me</h2>
+        <div class="max-w-3xl mx-auto text-center">
+            <p class="text-lg mb-6">
+                I'm a passionate software architect, developer, and designer with a keen interest in cutting-edge technologies. 
+                My work spans from web applications to machine learning projects, always aiming to create innovative solutions.
+            </p>
+            <p class="text-lg">
+                When I'm not coding, you can find me exploring new tech trends, contributing to open-source projects, 
+                or tinkering with home automation and robotics.
+            </p>
+        </div>
+    </x-section>
 </x-app-layout>
