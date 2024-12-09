@@ -45,6 +45,25 @@ export function ComposerRequire({ children, ...props }) {
     );
 }
 
+export function NpmInstall({ children, ...props }) {
+    const [copied, setCopied] = useState(false);
+
+    const onClick = (event) => {
+        event.preventDefault();
+        navigator.clipboard.writeText('npm install ' + children);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+    };
+
+    return (
+        <div className={`${props.className} relative font-mono text-xs mb-2 bg-slate-400/10 p-2 rounded-md flex`}>
+            <span className="text-slate-500 select-none">$&nbsp;</span>
+            <span className="text-slate-500 flex-1">npm install <span className="text-primary-600">{children}</span></span>
+            <CopyButton copied={copied} onClick={onClick} />
+        </div>
+    );
+}
+
 export function Code({ children }) {
     const [copied, setCopied] = useState(false);
 
@@ -59,6 +78,14 @@ export function Code({ children }) {
         <div className="relative font-mono text-xs mb-2 bg-slate-400/10 p-2 rounded-md flex">
             <span className="text-gray-800 flex-1 whitespace-pre-wrap">{children}</span>
             <CopyButton copied={copied} onClick={onClick} />
+        </div>
+    );
+}
+
+export function Screenshot({ src, alt, ...props }) {
+    return (
+        <div className="mt-4">
+            <img src={src} alt={alt} className="rounded-lg shadow-md" {...props} />
         </div>
     );
 }

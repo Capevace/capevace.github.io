@@ -1,6 +1,6 @@
-import { Library, ComposerRequire, Code, GetStartedButton, GitHubButton } from "./PackageCardComponents";
+import { Library } from "./PackageCardComponents";
 
-export default function PackageCard({ title, subtitle, description, packageName, color, example, githubUrl }) {
+export default function PackageCard({ title, subtitle, description, color, children }) {
     return (
         <div className="grid grid-cols-2 gap-x-20 mb-20">
             <div>
@@ -13,22 +13,7 @@ export default function PackageCard({ title, subtitle, description, packageName,
                 </div>
             </div>
             <Library color={color}>
-                {githubUrl && (
-                    <div className="flex items-center gap-2 mb-5 text-sm">
-                        <GetStartedButton href={githubUrl} />
-                        <GitHubButton href={githubUrl} />
-                    </div>
-                )}
-                <div>
-                    <p className="text-xs font-semibold text-primary-600 mb-2">Installation</p>
-                    <ComposerRequire>{packageName}</ComposerRequire>
-                    {example && (
-                        <>
-                            <p className="text-xs font-semibold text-primary-600 mb-2">Example</p>
-                            <Code>{example}</Code>
-                        </>
-                    )}
-                </div>
+                {children}
             </Library>
         </div>
     );
