@@ -1,6 +1,9 @@
 import { useState } from "react";
+import SyntaxHighlighter from 'react-syntax-highlighter'
 
-export function Library({ color, children, ...props }) {
+
+
+export function Library({ color, children, className, ...props }) {
     const forColor = (map) => {
         return map[color];
     };
@@ -17,11 +20,35 @@ export function Library({ color, children, ...props }) {
     });
 
     return (
-        <div className={`${props.className} block group relative bg-gray-50 p-4 rounded-2xl shadow-sm border ${colors[0]} hover:shadow overflow-hidden`} {...props}>
+        <div className={`${className} w-full block group relative bg-gray-50 p-4 rounded-2xl shadow-sm border ${colors[0]} hover:shadow overflow-hidden`} {...props}>
             <div className={`z-0 absolute inset-0 w-[200%] bg-gradient-to-br ${colors[1]} transition-transform transform group-hover:-translate-x-[50%] duration-500`}></div>
             <div className="relative flex flex-col h-full">
                 {children}
             </div>
+        </div>
+    );
+}
+
+export function CommandPrompt({ children, copy = null, ...props }) {
+    const [copied, setCopied] = useState(false);
+
+    const onClick = (event) => {
+        event.preventDefault();
+        navigator.clipboard.writeText(copy ?? children);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+    };
+
+    return (
+        <div className={`${props.className} relative font-mono text-[0.7rem] mb-2 bg-slate-400/10 p-2 pt-3 rounded-md flex shadow-inner border border-slate-100`}>
+			<div className="flex items-center gap-[0.1rem] absolute top-0 left-0 right-0 h-1.5 bg-gray-300 rounded-t opacity-50 group-hover:opacity-100 transition-opacity">
+				<div className="ml-1 w-[0.2rem] h-[0.2rem] rounded-full bg-rose-500 border-[0.001rem] border-rose-600 opacity-90"></div>
+				<div className="w-[0.2rem] h-[0.2rem] rounded-full bg-yellow-500 border-[0.001rem] border-yellow-600"></div>
+				<div className="w-[0.2rem] h-[0.2rem] rounded-full bg-teal-500 border-[0.001rem] border-teal-600 opacity-90"></div>
+			</div>
+            <span className="text-slate-500 select-none">$&nbsp;</span>
+            <span className="text-slate-500 flex-1">{children}</span>
+            <CopyButton copied={copied} onClick={onClick} className="mt-3" />
         </div>
     );
 }
@@ -37,34 +64,14 @@ export function ComposerRequire({ children, ...props }) {
     };
 
     return (
-        <div className={`${props.className} relative font-mono text-xs mb-2 bg-slate-400/10 p-2 rounded-md flex`}>
-            <span className="text-slate-500 select-none">$&nbsp;</span>
-            <span className="text-slate-500 flex-1">composer require <span className="text-primary-600">{children}</span></span>
-            <CopyButton copied={copied} onClick={onClick} />
-        </div>
+        <CommandPrompt {...props}>
+			composer require <span className="text-primary-600">{children}</span>
+		</CommandPrompt>
     );
 }
 
-export function NpmInstall({ children, ...props }) {
-    const [copied, setCopied] = useState(false);
 
-    const onClick = (event) => {
-        event.preventDefault();
-        navigator.clipboard.writeText('npm install ' + children);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-    };
-
-    return (
-        <div className={`${props.className} relative font-mono text-xs mb-2 bg-slate-400/10 p-2 rounded-md flex`}>
-            <span className="text-slate-500 select-none">$&nbsp;</span>
-            <span className="text-slate-500 flex-1">npm install <span className="text-primary-600">{children}</span></span>
-            <CopyButton copied={copied} onClick={onClick} />
-        </div>
-    );
-}
-
-export function Code({ children }) {
+export function Code({ children, copyable = true, ...props }) {
     const [copied, setCopied] = useState(false);
 
     const onClick = (event) => {
@@ -74,10 +81,19 @@ export function Code({ children }) {
         setTimeout(() => setCopied(false), 1500);
     };
 
+
     return (
-        <div className="relative font-mono text-xs mb-2 bg-slate-400/10 p-2 rounded-md flex">
-            <span className="text-gray-800 flex-1 whitespace-pre-wrap">{children}</span>
-            <CopyButton copied={copied} onClick={onClick} />
+        <div {...props} className={'relative font-mono text-[0.6rem] mb-2 bg-slate-400/10 p-2 rounded-md flex ' + props.className}>
+            <SyntaxHighlighter
+                language="php"
+                codeTagProps={{ style: { fontSize: '0.6rem' } }}
+                className="flex-1 !bg-transparent"
+            >
+                {children}
+            </SyntaxHighlighter>
+            {/*<span className="text-gray-800 flex-1 whitespace-pre-wrap">{children}</span>*/}
+
+			{copyable && <CopyButton copied={copied} onClick={onClick} />}
         </div>
     );
 }
@@ -90,9 +106,9 @@ export function Screenshot({ src, alt, ...props }) {
     );
 }
 
-function CopyButton({ copied, onClick }) {
+function CopyButton({ copied, onClick, className }) {
     return (
-        <button className={'m-2 absolute right-0 top-0 flex-shrink-0 w-4 h-4 ' + (copied ? 'text-teal-400' : 'text-slate-400 hover:text-slate-500')} onClick={onClick}>
+        <button className={className + ' m-2 absolute right-0 top-0 flex-shrink-0 w-4 h-4 ' + (copied ? 'text-teal-400' : 'text-slate-400 hover:text-slate-500')} onClick={onClick}>
             {!copied
                 ? <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z"/>
@@ -109,10 +125,10 @@ export function GetStartedButton(props) {
     return (
         <a
             {...props}
-            className="flex-1 flex items-center justify-between border border-teal-400 bg-teal-300/50 hover:bg-teal-200/50 transition-colors text-teal-950 px-5 py-1.5 rounded-lg font-semibold duration-150"
+            className="flex-1 flex items-center justify-center gap-2 hover:gap-3 border border-primary-300 bg-primary-100 shadow-sm bg-opacity-20 hover:bg-primary-50 hover:bg-opacity-50  text-primary-950 px-5 py-1.5 rounded-lg font-semibold duration-150 transition-all"
         >
             <span>Get started</span>
-            <svg className="w-5 opacity-25" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+            <svg className="w-5 opacity-40" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12h15m0 0-6.75-6.75M19.5 12l-6.75 6.75"/>
             </svg>
         </a>
@@ -123,7 +139,7 @@ export function GitHubButton(props) {
     return (
         <a
             {...props}
-            className="flex-1 flex items-center justify-between border bg-white hover:bg-white/50 text-slate-950 px-5 py-1.5 rounded-lg font-semibold"
+            className=" shadow-sm flex-1 flex items-center justify-center  border bg-white hover:bg-white/50 text-slate-950 px-5 py-1.5 rounded-lg font-semibold gap-2 hover:gap-3 duration-150 transition-all"
         >
             <span>GitHub</span>
             <svg className="w-5 opacity-25" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -131,4 +147,26 @@ export function GitHubButton(props) {
             </svg>
         </a>
     );
+}
+
+export function FeatureList({children, padded = true, ...props}) {
+	return (
+		<ul {...props} className={`list-disc list-inside ${padded ? 'pl-5' : 'pl-5 lg:pl-0'} font-medium flex flex-col gap-3 ${props.className}`}>
+			{children}
+		</ul>
+	);
+}
+
+export function FeatureListItem({children, align = 'items-center', ...props}) {
+	return (
+		<li {...props} className={`flex ${align} gap-4 ${props.className}`}>
+			{children}
+		</li>
+	);
+}
+
+export function EmojiIcon({children}) {
+	return (
+		<span className="text-2xl">{children}</span>
+	);
 }

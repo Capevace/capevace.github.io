@@ -20,7 +20,7 @@ export default function BeerbotSection() {
 					href="/projects"
 				>
 					<span>See all my projects</span>
-					<ArrowRight />
+					<ArrowRight className={"w-5"}/>
 				</Button>
 			</div>
 		</Section>

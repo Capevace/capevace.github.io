@@ -22,7 +22,9 @@ export default function NormalProjectHeader({
 	featuresHeading,
 	features,
 	imageSrc,
-	children
+	imageClassName,
+	children,
+	aside = null
 }) {
 	return (
 		<BaseHeader className="pb-10 md:pb-32">
@@ -50,14 +52,15 @@ export default function NormalProjectHeader({
 					<div className="max-w-md">{children}</div>
 				</div>
 				{imageSrc && (
-					<div className="mb-20 md:mb-0 md:w-1/3 overflow-visible">
+					<div className="md:mb-0 md:w-1/3 overflow-visible">
 						<img
 							loading='lazy'
-							className="md:absolute drop-shadow-2xl transition duration-2500 ease-out md:-translate-x-20 lg:-translate-x-1/4 screenshot-fade w-[800px] rounded-lg"
+							className={`md:absolute drop-shadow-2xl transition duration-2500 ease-out md:-translate-x-20 lg:-translate-x-1/4 screenshot-fade w-[800px] rounded-lg ${imageClassName}`}
 							src={imageSrc}
 						/>
 					</div>
 				)}
+				{aside}
 			</div>
 		</BaseHeader>
 	);

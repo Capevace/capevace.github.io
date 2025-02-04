@@ -34,6 +34,7 @@ const DYNAMIC_VARIABLES = {
         violet: "blur(30px)",
         red: "hue-rotate(80deg) blur(30px)",
         indigo: "hue-rotate(349deg) blur(20px)",
+		rose: "hue-rotate(59deg) blur(20px)",
     },
     /*  */
     "bg-button-default": {

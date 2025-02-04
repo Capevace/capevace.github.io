@@ -11,7 +11,7 @@ function NavLink({ href, className, activeClass, inactiveClass, children }) {
 		${
 			isActive
 				? activeClass ?? 'opacity-100'
-				: inactiveClass ?? 'opacity-60 hover:opacity-90'
+				: inactiveClass ?? 'opacity-75 hover:opacity-90'
 		}
 	`;
 
@@ -24,18 +24,23 @@ function NavLink({ href, className, activeClass, inactiveClass, children }) {
 
 export default function Navbar() {
 	return (
-		<header className="w-full flex px-5 flex-row gap-4 justify-between items-center mb-14 relative">
+		<header className="w-full flex px-5 flex-col sm:flex-row gap-4 justify-between items-center sm:items-center mb-14 relative">
 			<NavLink
 				href="/"
-				className="block text-4xl font-bold"
+				className="block text-lg sm:text-xl lg:text-4xl font-bold"
 				activeClass="opacity-100"
 				inactiveClass="opacity-90 hover:opacity-100"
 			>
-				Mat_
+				<div className='flex items-center'>
+					<span className='mt-1.5 lg:mt-2 font-mono text-sm sm:text-base lg:text-2xl mr-1 lg:mr-2 opacity-30'>{'<'}</span>
+					<span style={{fontFamily: 'Lato'}}>Lukas Mateffy</span>
+					<span className='mt-1.5 lg:mt-2 font-mono text-sm sm:text-base lg:text-2xl ml-0.5 lg:ml-1 opacity-30'>{'/>'}</span>
+				</div>
 			</NavLink>
-			<nav className="flex gap-8 md:text-base">
+			<nav className="flex flex-row xs:flex-col text-center md:text-left md:flex-row gap-x-8 gap-y-4 text-xs md:text-base">
 				{/* <NavLink href="/about">About me</NavLink> */}
-				<NavLink href="/projects">Projects</NavLink>
+				<NavLink href="/laravel-packages">Laravel Packages</NavLink>
+				<NavLink href="/projects">Other Projects</NavLink>
 				{/* <NavLink href="/open-source">Open Source</NavLink> */}
 				{/* <NavLink href="/music">Music</NavLink> */}
 				{/* <NavLink href="/blog">Blog</NavLink> */}

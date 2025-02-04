@@ -1,1 +1,1 @@
-module.exports = ['teal', 'blue', 'red', 'violet', 'indigo', 'yellow', 'slate'];
+module.exports = ['teal', 'blue', 'rose', 'red', 'violet', 'indigo', 'yellow', 'slate'];

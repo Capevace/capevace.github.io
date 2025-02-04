@@ -63,6 +63,38 @@
 
 }
 
+.theme-rose {
+	--primary-50: #fff1f2;
+	--primary-100: #ffe4e6;
+	--primary-200: #fecdd3;
+	--primary-300: #fda4af;
+	--primary-400: #fb7185;
+	--primary-500: #f43f5e;
+	--primary-600: #e11d48;
+	--primary-700: #be123c;
+	--primary-800: #9f1239;
+	--primary-900: #881337;
+
+	--bg-section: var(--primary-900);
+	--text-section: var(--primary-50);
+	--text-section-alt: var(--primary-300);
+	--filter-section-bg: hue-rotate(59deg) blur(20px);
+	--bg-button-default: var(--primary-700);
+	--text-button-default: var(--primary-100);
+	--bg-button-inverted: var(--primary-300);
+	--text-button-inverted: var(--primary-900);
+	--bg-tag-default: var(--primary-600);
+	--text-tag-default: var(--primary-50);
+	--bg-tag-inverted: var(--primary-200);
+	--text-tag-inverted: var(--primary-900);
+	--text-content-link: var(--primary-600);
+	--text-content-link-hover: var(--primary-700);
+	--bg-code-block-marker: rgba(226, 232, 240, 0.5);
+	--bg-code-block-marker-border: var(--primary-400);
+	--border-indicator: var(--primary-400);
+
+}
+
 .theme-red {
 	--primary-50: #fef2f2;
 	--primary-100: #fee2e2;

@@ -22,7 +22,7 @@ function Software({ }) {
 	);
 }
 
-function TimelineItem({ project, index, key, color }) {
+export function TimelineItem({ project, index, key, color }) {
 	const isLeft = index % 2 === 0;
 	const colorNames = ['indigo', 'emerald', 'yellow', 'blue', 'rose', 'slate', 'orange', 'lime'];
 	// const color = project.color ?? colorNames[Math.floor(Math.random() * colorNames.length)];
@@ -53,9 +53,9 @@ function TimelineItem({ project, index, key, color }) {
 
 				<div className="flex gap-2 absolute top-0 right-0">
 					{(project.landingPage ?? project.publicUrl) ? (
-						<a 
-							className="opacity-30 hover:opacity-70 transition-opacity" 
-							href={project.landingPage ?? project.publicUrl} 
+						<a
+							className="opacity-30 hover:opacity-70 transition-opacity"
+							href={project.landingPage ?? project.publicUrl}
 							target={project.landingPage ? null : '_blank'}
 						>
 							<Globe2 />
@@ -89,30 +89,30 @@ function TimelineItem({ project, index, key, color }) {
 									<Tag key={index} color={color} size="small" inverted className="opacity-75 group-hover:opacity-100 transition-opacity border">{tech}</Tag>
 								))}
 							</div>
-							{project.stars && project.stars > 0 ? 
-							<div className="flex items-center gap-1 text-xs">
-								<StarFill className={'transition-opacity opacity-20 group-hover:opacity-50 ' + forColor({
-									indigo: 'text-indigo-800',
-									emerald: 'text-emerald-800',
-									yellow: 'text-yellow-800',
-									blue: 'text-blue-800',
-									rose: 'text-rose-800',
-									slate: 'text-slate-800',
-									orange: 'text-orange-800',
-									lime: 'text-lime-800'
-								})} />
+							{project.stars && project.stars > 0 ?
+								<div className="flex items-center gap-1 text-xs">
+									<StarFill className={'transition-opacity opacity-20 group-hover:opacity-50 ' + forColor({
+										indigo: 'text-indigo-800',
+										emerald: 'text-emerald-800',
+										yellow: 'text-yellow-800',
+										blue: 'text-blue-800',
+										rose: 'text-rose-800',
+										slate: 'text-slate-800',
+										orange: 'text-orange-800',
+										lime: 'text-lime-800'
+									})} />
 
-								<span className={'transition-opacity opacity-50 group-hover:opacity-100 font-semibold ' + forColor({
-									indigo: 'text-indigo-800',
-									emerald: 'text-emerald-800',
-									yellow: 'text-yellow-800',
-									blue: 'text-blue-800',
-									rose: 'text-rose-800',
-									slate: 'text-slate-800',
-									orange: 'text-orange-800',
-									lime: 'text-lime-800'
-								})}>{project.stars} stars</span>
-							</div> : null}
+									<span className={'transition-opacity opacity-50 group-hover:opacity-100 font-semibold ' + forColor({
+										indigo: 'text-indigo-800',
+										emerald: 'text-emerald-800',
+										yellow: 'text-yellow-800',
+										blue: 'text-blue-800',
+										rose: 'text-rose-800',
+										slate: 'text-slate-800',
+										orange: 'text-orange-800',
+										lime: 'text-lime-800'
+									})}>{project.stars} stars</span>
+								</div> : null}
 						</div>
 					</div>
 				</a>
@@ -126,7 +126,7 @@ export default function Timeline({ projects }) {
 	const [search, setSearch] = useState('');
 	const [colorBy, setColorBy] = useState('kind');
 
-	const findColor = (project) => colorBy === 'kind' 
+	const findColor = (project) => colorBy === 'kind'
 		? ({
 			App: 'indigo',
 			Library: 'emerald',
@@ -155,7 +155,7 @@ export default function Timeline({ projects }) {
 
 		return projects
 			.filter((project) => {
-				if (project.hidden)	return false;
+				if (project.hidden) return false;
 
 				return (
 					project.name.toLowerCase().includes(lowerSearch) ||
@@ -198,14 +198,14 @@ export default function Timeline({ projects }) {
 					<option value="typescript">TypeScript</option>
 				</select> */}
 				<div>
-					<button 
+					<button
 						type="button"
 						className={`border ${colorBy === 'kind' ? 'border-primary-300 bg-primary-300 bg-gradient-to-br from-primary-100 to-primary-200 text-primary-800' : 'border-r-none border-slate-300 bg-slate-200 text-slate-700'} px-3 py-1 rounded-l-md`}
 						onClick={() => setColorBy('kind')}
 					>
 						Color by kind
 					</button>
-					<button 
+					<button
 						type="button"
 						className={`border ${colorBy === 'tech' ? 'border-primary-300 bg-primary-300 bg-gradient-to-br from-primary-100 to-primary-200 text-primary-800' : 'border-l-none border-slate-300 bg-slate-200 text-slate-700'} px-3 py-1 rounded-r-md`}
 						onClick={() => setColorBy('tech')}

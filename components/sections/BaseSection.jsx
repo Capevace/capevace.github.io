@@ -23,7 +23,7 @@ export default function BaseSection({
             color={color}
             className={`${className}  px-5 md:px-14 pt-32 pb-52 -mt-24 relative clip-wave`}
         >
-            <div className="max-w-7xl mx-auto flex flex-col lg:flex-row w-full relative gap-16">
+            <div className="max-w-7xl mx-auto flex flex-col lg:flex-row w-full relative gap-16 justify-around">
                 <div className="lg:w-2/5 text-lg">
                     <h1 className="font-semibold text-3xl mb-2 flex items-center justify-between gap-4 relative">
                         {title}
