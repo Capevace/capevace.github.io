@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-	"baseUrl": ".",
+    "baseUrl": ".",
     "lib": [
       "dom",
       "dom.iterable",
@@ -18,14 +18,27 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "preserve",
-	"paths": {
-		"@/images/": ["public/images/*"],
-		"@/components/*": ["components/*"],
-		"@/lib/*": ["lib/*"],
-		"@/public/*": ["public/*"],
-		"@/repos.json": ["repos.json"],
-		"@/*": ["*"]
-	}
+    "paths": {
+      "@/images/": [
+        "public/images/*"
+      ],
+      "@/components/*": [
+        "components/*"
+      ],
+      "@/lib/*": [
+        "lib/*"
+      ],
+      "@/public/*": [
+        "public/*"
+      ],
+      "@/repos.json": [
+        "repos.json"
+      ],
+      "@/*": [
+        "*"
+      ]
+    },
+    "target": "ES2017"
   },
   "include": [
     "next-env.d.ts",
