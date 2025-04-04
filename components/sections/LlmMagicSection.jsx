@@ -2,6 +2,8 @@ import Button from "@/components/common/Button";
 import ButtonGroup from "@/components/common/ButtonGroup";
 import BaseSection from "@/components/sections/BaseSection";
 import { Github, Mortarboard, Globe2 } from "react-bootstrap-icons";
+import { Code } from "@/components/PackageCardComponents";
+
 import * as icons from "react-bootstrap-icons";
 
 export default function DomosSection() {
@@ -12,11 +14,51 @@ export default function DomosSection() {
 			// tags={["Open-Source", "Software", "Linked-Data"]}
 			image={
 				<div className="flex-1 overflow-visible pt-0">
-					<img
-						className="lg:absolute w-full max-w-4xl rounded-lg shadow-lg"
-						src="/images/projects/data-wizard/screenshot.jpeg"
-						loading="lazy"
-					/>
+					<Code
+						className="mb-5 !bg-rose-100/90 !text-white"
+						fontSize=".8rem"
+					>
+						{`
+$answer = Magic::chat()
+	->prompt('What is the capital of France?')
+	->text();
+
+// -> Paris
+
+
+
+$data = Magic::extract()
+	->model('anthropic/claude-3.7-sonnet')
+	->strategy(ParallelStrategy::class)
+	->schema([
+		'type' => 'object',
+		'properties' => [
+			'amount' => ['type' => 'float'],
+			'invoice_number' => ['type' => 'string'],
+		],
+	])
+	->artifacts([
+		DiskArtifact::disk('s3', 'path/to/huge-file.pdf'),
+	])
+	->send();
+
+// -> ['amount' => 123.45, 'invoice_number' => 'INV-123']
+
+
+
+$answer = Magic::chat()
+	->model(Gemini::flash_2_lite())
+	->tools([
+		'add' => fn (int $a, int $b) => $a + $b,
+		'subtract' => fn (int $a, int $b) => $a - $b,
+		'multiply' => fn (int $a, int $b) => $a * $b,
+		'divide' => fn (int $a, int $b) => $a / $b,
+	])
+	->prompt('What is 2 + 2 - (3 * 4)?')
+	->lastText();
+
+// -> I've calculated the answer to be -8.`.trim()}
+					</Code>
 				</div>
 			}
 			color="rose"
