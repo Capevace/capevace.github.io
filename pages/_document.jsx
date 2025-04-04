@@ -1,14 +1,15 @@
-import { Html, Head, Main, NextScript } from 'next/document';
+import { Html, Head, Main, NextScript } from "next/document";
 
 export default function Document() {
 	//  className={typeof window === undefined ? 'no-js' : ''}
 	return (
 		<Html lang="en">
 			<Head>
-				{/* <link
+				<link rel="preconnect" href="https://fonts.bunny.net" />
+				<link
+					href="https://fonts.bunny.net/css?family=caveat:400|open-sans:400,500,600,700"
 					rel="stylesheet"
-					href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.26.0/themes/prism-dark.min.css"
-				/> */}
+				/>
 			</Head>
 			<body className="flex flex-col bg-slate-50 overflow-x-hidden">
 				<noscript
@@ -23,7 +24,7 @@ export default function Document() {
 									opacity: 0;
 								}
 							</style>
-						`
+						`,
 					}}
 				/>
 
