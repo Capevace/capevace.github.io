@@ -7,7 +7,13 @@ import * as icons from "react-bootstrap-icons";
 export default function DomosSection() {
 	return (
 		<BaseSection
-			title="Data-Wizard.ai"
+			title={
+				<img
+					className=" h-20"
+					src="/images/data-wizard-logo.svg"
+					loading="lazy"
+				/>
+			}
 			subtitle="Embed magical JSON extraction from PDFs, docs and images directly in your forms"
 			// tags={["Open-Source", "Software", "Linked-Data"]}
 			image={
