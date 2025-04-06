@@ -1,7 +1,7 @@
 import Button from "@/components/common/Button";
 import ButtonGroup from "@/components/common/ButtonGroup";
 import BaseSection from "@/components/sections/BaseSection";
-import { Mortarboard, Globe2 } from "react-bootstrap-icons";
+import { Book, Mortarboard, Globe2, ArrowRight } from "react-bootstrap-icons";
 import * as icons from "react-bootstrap-icons";
 
 export default function DomosSection() {
@@ -62,9 +62,9 @@ export default function DomosSection() {
 					block
 					newTab
 					color="primary"
-					rightIcon={<Globe2 size={20} className="opacity-80" />}
+					rightIcon={<ArrowRight size={20} className="opacity-80" />}
 				>
-					Try it for free using Docker
+					Quick Start Guide
 				</Button>
 				<Button
 					href="https://data-wizard.ai"
@@ -79,9 +79,7 @@ export default function DomosSection() {
 					block
 					inverted
 					newTab
-					rightIcon={
-						<icons.CardHeading size={20} className="opacity-80" />
-					}
+					rightIcon={<Mortarboard size={20} className="opacity-80" />}
 				>
 					Read my thesis
 				</Button>
@@ -90,7 +88,7 @@ export default function DomosSection() {
 					block
 					inverted
 					newTab
-					rightIcon={<Mortarboard size={20} className="opacity-80" />}
+					rightIcon={<Book size={20} className="opacity-80" />}
 				>
 					Read the documentation
 				</Button>
