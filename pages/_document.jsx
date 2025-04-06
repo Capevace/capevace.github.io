@@ -10,6 +10,11 @@ export default function Document() {
 					href="https://fonts.bunny.net/css?family=caveat:400|open-sans:400,500,600,700"
 					rel="stylesheet"
 				/>
+				<script
+					defer
+					data-domain="mateffy.me"
+					src="https://plausible.io/js/script.js"
+				></script>
 			</Head>
 			<body className="flex flex-col bg-slate-50 overflow-x-hidden">
 				<noscript
