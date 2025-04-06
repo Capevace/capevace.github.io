@@ -67,6 +67,14 @@ export default function DomosSection() {
 					Try it for free using Docker
 				</Button>
 				<Button
+					href="https://data-wizard.ai"
+					block
+					newTab
+					rightIcon={<Globe2 size={20} className="opacity-80" />}
+				>
+					Visit Website
+				</Button>
+				<Button
 					href="https://github.com/Capevace/bachelor-thesis-submission"
 					block
 					inverted
