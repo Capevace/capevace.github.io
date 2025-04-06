@@ -13,8 +13,14 @@ export default function Document() {
 				<script
 					defer
 					data-domain="mateffy.me"
-					src="https://plausible.io/js/script.js"
+					src="https://plausible.io/js/script.hash.outbound-links.js"
 				></script>
+				<script>
+					window.plausible = window.plausible || function(){" "}
+					{(window.plausible.q = window.plausible.q || []).push(
+						arguments,
+					)}
+				</script>
 			</Head>
 			<body className="flex flex-col bg-slate-50 overflow-x-hidden">
 				<noscript
