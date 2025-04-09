@@ -219,8 +219,8 @@ function HomeHeader() {
 					</p>
 					<tags className="flex flex-wrap items-center justify-center gap-3 max-w-lg">
 						<HeaderTag>Web Apps</HeaderTag>
-						<HeaderTag>LLM-based Tools</HeaderTag>
-						<HeaderTag>Machine Learning</HeaderTag>
+						<HeaderTag>LLM Tooling</HeaderTag>
+						<HeaderTag>Machine Learning / AI</HeaderTag>
 						<HeaderTag>Real Estate Technology</HeaderTag>
 						<HeaderTag>Home Automation</HeaderTag>
 						<HeaderTag>Robotics</HeaderTag>
