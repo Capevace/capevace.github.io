@@ -391,3 +391,19 @@ body {
 .js-disabled .no-js\:opacity-0 {
 	@apply opacity-0;
 }
+
+.animated-text-gradient {
+	@apply bg-gradient-to-r from-primary-200 via-primary-50 to-primary-200 bg-clip-text text-transparent;
+	background-size: 200% 50%;
+	animation: animated-gradient 5s infinite;
+}
+
+@keyframes animated-gradient {
+	0% {
+		background-position-x: 0%;
+	}
+
+	100% {
+		background-position-x: -200%;
+	}
+}

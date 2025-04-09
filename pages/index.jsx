@@ -197,7 +197,7 @@ function HomeHeader() {
 					className="max-w-lg md:max-w-3xl -ml-64 md:-ml-[30rem] transform xl:translate-x-20"
 				/>
 				<div className="text-center pt-12 md:pt-20">
-					<h1 className="font-bold text-teal-100 text-4xl md:text-6xl mb-2 md:mb-5">
+					<h1 className="font-bold text-teal-100 text-4xl md:text-6xl  h-14 md:h-20 animated-text-gradient">
 						Lukas Mateffy
 					</h1>
 					<h2 className="font-bold text-2xl md:text-4xl text-teal-100 opacity-50 mb-8 md:mb-16">
@@ -238,7 +238,7 @@ function AboutSection() {
 				<TextContent className="col-span-3 relative z-10">
 					<article className="lg:max-w-xl">
 						<h2 className="mt-4 mb-10 text-[#224560] text-5xl font-handwriting font-normal">
-							Hello there, stranger!
+							Hello there!
 						</h2>
 						<p>
 							I'm Lukas, a digital inventor who loves to solve
