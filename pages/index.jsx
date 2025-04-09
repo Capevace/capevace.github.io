@@ -234,7 +234,7 @@ function HomeHeader() {
 function AboutSection() {
 	return (
 		<BlankSection>
-			<div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-5 2xl:p-0">
+			<div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-5 2xl:p-0 mb-20 md:mb-5">
 				<TextContent className="col-span-3 relative z-10">
 					<article className="lg:max-w-xl">
 						<h2 className="mt-4 mb-10 text-[#224560] text-5xl font-handwriting font-normal">
@@ -294,7 +294,7 @@ function AboutSection() {
 						</p>
 					</article>
 				</TextContent>
-				<figure className="hidden sm:block max-w-2xl absolute right-0 opacity-10 z-0 lg:relative lg:opacity-95 lg:-mr-52 -mt-10 -mb-32 col-span-2 transform translate-x-1/4 lg:-translate-x-10 xl:-translate-x-32">
+				<figure className="sm:block mx-auto max-w-2xl z-0 relative lg:opacity-95 lg:-mr-52 lg:-mt-10 -mb-24 lg:-mb-32 col-span-2 transform lg:-translate-x-10 xl:-translate-x-32">
 					<Image
 						src={portraitSrc}
 						alt="Lukas Mateffy"
