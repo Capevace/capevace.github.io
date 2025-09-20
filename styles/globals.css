@@ -5,46 +5,39 @@ html {
 }
 
 @font-face {
-	font-family: "Open Sans";
-	src:
-		local("Open Sans Bold"),
-		local("OpenSans-Bold"),
-		url("../public/fonts/subset-OpenSans-Bold.woff2") format("woff2"),
-		url("../public/fonts/subset-OpenSans-Bold.woff") format("woff");
+	font-family: 'Open Sans';
+	src: local('Open Sans Bold'), local('OpenSans-Bold'),
+		url('../public/fonts/subset-OpenSans-Bold.woff2') format('woff2'),
+		url('../public/fonts/subset-OpenSans-Bold.woff') format('woff');
 	font-weight: bold;
 	font-style: normal;
 	font-display: swap;
 }
 
 @font-face {
-	font-family: "Open Sans";
-	src:
-		local("Open Sans SemiBold"),
-		local("OpenSans-SemiBold"),
-		url("../public/fonts/subset-OpenSans-SemiBold.woff2") format("woff2"),
-		url("../public/fonts/subset-OpenSans-SemiBold.woff") format("woff");
+	font-family: 'Open Sans';
+	src: local('Open Sans SemiBold'), local('OpenSans-SemiBold'),
+		url('../public/fonts/subset-OpenSans-SemiBold.woff2') format('woff2'),
+		url('../public/fonts/subset-OpenSans-SemiBold.woff') format('woff');
 	font-weight: 600;
 	font-style: normal;
 	font-display: swap;
 }
 
 @font-face {
-	font-family: "Open Sans";
-	src:
-		local("Open Sans Regular"),
-		local("OpenSans-Regular"),
-		url("../public/fonts/subset-OpenSans-Regular.woff2") format("woff2"),
-		url("../public/fonts/subset-OpenSans-Regular.woff") format("woff");
+	font-family: 'Open Sans';
+	src: local('Open Sans Regular'), local('OpenSans-Regular'),
+		url('../public/fonts/subset-OpenSans-Regular.woff2') format('woff2'),
+		url('../public/fonts/subset-OpenSans-Regular.woff') format('woff');
 	font-weight: normal;
 	font-style: normal;
 	font-display: swap;
 }
 
 @font-face {
-	font-family: "Caveat";
-	src:
-		local("Caveat"),
-		url("../public/fonts/caveat-variable.ttf") format("ttf");
+	font-family: 'Caveat';
+	src: local('Caveat'),
+		url('../public/fonts/caveat-variable.ttf') format('ttf');
 	font-weight: normal;
 	font-style: normal;
 	font-display: swap;
@@ -52,22 +45,10 @@ html {
 
 body {
 	@apply font-sans antialiased flex flex-col overflow-x-hidden;
-	font-family:
-		"Open Sans",
-		ui-sans-serif,
-		system-ui,
-		-apple-system,
-		BlinkMacSystemFont,
-		"Segoe UI",
-		Roboto,
-		"Helvetica Neue",
-		Arial,
-		"Noto Sans",
-		sans-serif,
-		"Apple Color Emoji",
-		"Segoe UI Emoji",
-		"Segoe UI Symbol",
-		"Noto Color Emoji";
+	font-family: 'Open Sans', ui-sans-serif, system-ui, -apple-system,
+		BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+		'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+		'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 #__next {
@@ -210,82 +191,94 @@ body {
 	@apply leading-8 text-lg;
 }
 
-.content :where(h1):not(:where([class~="not-content"] *)) {
-	@apply text-4xl font-bold mb-5;
+.content :where(h1):not(:where([class~='not-content'] *)) {
+	@apply text-3xl font-bold mb-5;
 }
 
-.content :where(h2):not(:where([class~="not-content"] *)) {
-	@apply text-3xl font-semibold mt-10 mb-5;
+.content :where(h2):not(:where([class~='not-content'] *)) {
+	@apply text-2xl font-semibold mt-10 mb-5;
 }
 
-.content :where(h3):not(:where([class~="not-content"] *)) {
-	@apply text-2xl font-semibold mt-8 mb-5;
-}
-
-.content :where(h4):not(:where([class~="not-content"] *)) {
+.content :where(h3):not(:where([class~='not-content'] *)) {
 	@apply text-xl font-semibold mt-8 mb-5;
 }
 
-.content :where(p):not(:where([class~="not-content"] *)) {
+.content :where(h4):not(:where([class~='not-content'] *)) {
+	@apply text-lg font-semibold mt-8 mb-5;
+}
+
+.content :where(p):not(:where([class~='not-content'] *)) {
 	@apply mb-5 leading-8;
 }
 
-.content :where(a):not(:where([class~="not-content"] *)) {
-	@apply text-content-link hover:text-content-link-hover
-		transition-colors duration-200 font-semibold
-		 underline-offset-4 decoration-dashed;
+.content :where(p > code):not(:where([class~='not-content'] *)) {
+	@apply text-base bg-gray-200 px-2 py-1;
 }
 
-.content :where(figure):not(:where([class~="not-content"] *)) {
+.content :where(a):not(:where([class~='not-content'] *)) {
+	@apply text-content-link hover:text-content-link-hover
+		transition-colors duration-200 font-medium underline
+		 underline-offset-[.2rem] border-transparent;
+}
+
+.content :where(figure):not(:where([class~='not-content'] *)) {
 	@apply block w-full py-5;
 }
 
-.content :where(figure):not(:where([class~="not-content"] *)) a {
+.content :where(figure):not(:where([class~='not-content'] *)) a {
 	@apply no-underline;
 }
 
-.content :where(figure):not(:where([class~="not-content"] *)) p {
+.content :where(figure):not(:where([class~='not-content'] *)) p {
 	@apply mt-2
 		text-teal-900 dark:text-slate-100
 		text-sm text-center
 		opacity-70;
 }
 
-.content :where(figure):not(:where([class~="not-content"] *)) img {
+.content :where(figure):not(:where([class~='not-content'] *)) img {
 	@apply w-full rounded hover-scale;
 }
 
-.content :where(hr):not(:where([class~="not-content"] *)) {
+.content :where(hr):not(:where([class~='not-content'] *)) {
 	@apply my-14;
 }
 
-.content :where(blockquote):not(:where([class~="not-content"] *)) {
+.content :where(blockquote):not(:where([class~='not-content'] *)) {
 	@apply border-l-4 border-slate-400 my-14 px-5 py-3 bg-slate-200 bg-opacity-40 rounded-md;
 }
 
-.content :where(blockquote):not(:where([class~="not-content"] *)) p:last-child {
+.content :where(blockquote):not(:where([class~='not-content'] *)) p:last-child {
 	@apply mb-0;
 }
 
-.content :where(ul):not(:where([class~="not-content"] *)) {
+.content :where(ul):not(:where([class~='not-content'] *)) {
 	@apply list-disc list-inside text-gray-600 pl-6;
 	list-style-type: square;
 }
 
-.content :where(ul li::marker):not(:where([class~="not-content"] *)) {
+.content :where(ul li::marker):not(:where([class~='not-content'] *)) {
 	@apply text-gray-300 h-1;
 }
 
-/* Support li nesting */
-.content :where(ul ul):not(:where([class~="not-content"] *)) {
+.content :where(ul > li > p):not(:where([class~='not-content'] *)) {
+	@apply pl-8 -mt-[0.75rem];
 }
 
-.content-list :where(ul):not(:where([class~="not-content"] *)) {
+.content :where(ul > li > p:first-child):not(:where([class~='not-content'] *)) {
+	@apply -mt-[2rem];
+}
+
+/* Support li nesting */
+.content :where(ul ul):not(:where([class~='not-content'] *)) {
+}
+
+.content-list :where(ul):not(:where([class~='not-content'] *)) {
 	@apply list-disc list-inside text-gray-600 pl-6;
 	list-style-type: square;
 }
 
-.content-list :where(ul li::marker):not(:where([class~="not-content"] *)) {
+.content-list :where(ul li::marker):not(:where([class~='not-content'] *)) {
 	@apply text-gray-300 h-1;
 }
 

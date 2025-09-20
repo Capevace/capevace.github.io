@@ -1,0 +1,370 @@
+import PageLayout from '@/components/layouts/PageLayout';
+import TextContent from '@/components/common/TextContent';
+import Head from '@/components/layouts/Head';
+
+export const pageMeta = {
+	title: 'A Technical Deepdive of Laravel Introspect',
+	subtitle: 'Building a Type-Safe Codebase Archaeologist',
+	color: 'blue',
+};
+
+export default ({ children }) => (
+	<PageLayout meta={pageMeta}>
+		<Head title={pageMeta.title} />
+		<TextContent className="px-4 pt-10">{children}</TextContent>
+	</PageLayout>
+);
+
+Ever wondered how tools like IDE intellisense or static analysis work under the hood ? How do they manage to understand your codebase well enough to tell you where things are used, what extends what, and how everything connects together ? Well, Laravel Introspect is essentially that - a codebase archaeologist that can dig through your Laravel application and answer questions like _"show me all models that have a 'password' field"_ or _"find all views that use this specific component."_
+
+Building something like this turned out to be way more complex than I initially expected.Let me walk you through the architecture and some of the technical challenges I had to solve.
+
+## The Big Picture: Architecture That Actually Works
+
+Laravel Introspect follows what I think is a fairly elegant architecture that leverages Laravel's service container and facade system. At its core, it's built around the idea of ** query builders ** - but not for databases, for your codebase itself.
+
+The main `LaravelIntrospect` class acts as a factory that creates different types of query builders:
+
+```php
+public function classes(): ClassQueryInterface&QueryPerformerInterface&PaginationInterface
+{
+    return Container::getInstance()->make(ClassQueryInterface::class, [
+        'path' => $this->path,
+        'directories' => $this->directories
+    ]);
+}
+
+public function models(): ModelQueryInterface&QueryPerformerInterface&PaginationInterface
+{
+    return Container::getInstance()->make(ModelQueryInterface::class, [
+        'path' => $this->path,
+        'directories' => $this->directories
+    ]);
+}
+```
+
+Each query builder is injected with the codebase path and relevant directories, making the system flexible enough to analyze any Laravel project.The facade pattern here provides a clean, static - like interface while maintaining full testability and dependency injection.
+
+## The Where System: an ORM for Code Analysis
+
+This is where things got really interesting to implement.
+I wanted to recreate the familiar Eloquent query builder experience, but for code.
+This way, you can chain together conditions in a fluent way:
+
+```php
+$query
+	->whereExtends('SomeClass')
+	->whereImplements('SomeInterface')
+	->whereNameContains('Frontend')
+```
+
+By default, all where queries used in a builder use `AND` combination.
+This results in the following boolean logic:
+
+```
+MATCH = EXT:SomeClass && IMPL:SomeInterface && NCONT:Frontend
+```
+
+If you want to add optional conditions, use the `->or(fn ($q) => ...)` method.
+All queries within the closure are combined using `OR` logic instead.
+
+```php
+$query
+	->or(fn ($subquery) => $subquery
+		->whereExtends('SomeClass')
+		->whereImplements('SomeInterface')
+		->whereNameContains('Frontend')
+	);
+
+// MATCH = EXT:SomeClass || IMPL:SomeInterface || NCONT:Frontend
+```
+
+Together with the `->and()` method, you can combine these to create complex query combinations.
+Think of calling `and()` / `or()` like adding parentheses around boolean expressions.
+
+```php
+$query
+	->whereExtends('SomeClass')
+	->or(fn ($subquery) => $subquery
+		->whereImplements('SomeInterface')
+		->and(fn ($q) => $q
+			->whereImplements('SomeInterfaceWhich')
+			->whereImplements('NeedsThisOneTooToBeRelevant')
+		)
+	)
+
+/*
+MATCH =
+EXT:SomeClass
+&&
+(
+	IMPL:SomeInterface
+	||
+	(IMPL:SomeInterfaceWhich && IMPL:NeedsThisOneTooToBeRelevant)
+)
+*/
+```
+
+Since the codebase has multiple separate query builders, I obviously didn't want to reimplement this for every class.
+That's where the `WhereBuilder` trait comes in at the heart of this system.
+It maintains a collection of `Where` objects and supports nested queries through closures:
+
+```php
+public function where(Closure $query, bool $or = false, bool $not = false): static
+{
+    $subquery = $this->createSubquery();
+
+    if (($returned = $query($subquery)) && $returned instanceof Query) {
+        $subquery = $returned;
+    }
+
+    $where = new NestedWhere(wheres: $subquery->wheres, or: $or, not: $not);
+    $this->wheres->push($where);
+
+    return $this;
+}
+```
+
+The real challenge was implementing proper boolean logic.
+The `NestedWhere` class handles complex AND / OR combinations by evaluating all conditions and applying the correct logic:
+
+```php
+public function filter($value): bool
+{
+    $results = $this->wheres
+        ->map(fn (Where $where) => $where->filter($value));
+
+    return $this->invert(
+        condition: $this->or
+            ? $results->contains(true)  // OR: any condition true
+            : $results->every(fn (bool $result) => $result), // AND: all conditions true
+        not: $this->not
+    );
+}
+```
+
+It's essentially a mini boolean expression evaluator.
+Each query type (views, routes, classes, models) can implement their own specific where conditions while inheriting this boolean logic system.
+
+## Wrestling with Blade Views
+
+The view analysis system turned out to be one of the most complex parts.
+Analyzing Blade templates isn't trivial - you need to detect `@include`, `@component`, `<x-component>` tags, handle Laravel view namespaces, support wildcards, and deal with multiline declarations.
+
+I implemented two modes: a "lax" mode that just does string contains (fast but potentially inaccurate), and a proper parsing mode that uses regex patterns:
+
+```php
+public function viewIncludesView(string $containerView, string $includedView, bool $lax = false, bool $allowWildcards = true): bool
+{
+	$viewFinder = app('view')->getFinder();
+	$file = $viewFinder->find($containerView);
+
+	// To check if the view is used by another view, we check if the file contains strings like
+	// @include('view.name'
+	// @component('view.name'
+	// <x-view.name...
+
+	// Note: @include and @component may be in one line, but may also be in multiple lines, for example with large data props
+	// @include(
+	//	'view.name'
+
+	// To check the file, we use regex patterns to match the strings.
+	// We first check for the x- version and then for the @include and @component versions.
+
+	$contents = file_get_contents($file);
+
+	// If lax is true, we only check if the file contains the included view. This can have false positives, but may catch some more complex cases too.
+	if ($lax) {
+		return str_contains($contents, $includedView);
+	}
+
+	// Remove 'components.' to normalize the view.
+	// Watch out: we also need to support namespaces, so we check for '::' in the view name.
+
+	$hasComponentAtStart = preg_match('/^components\./', $includedView);
+	$hasComponentAfterNamespace = preg_match('/::components\./', $includedView);
+	$startsWithWildcard = preg_match('/^\*/', $includedView);
+	$startsWithWildcardAfterNamespace = preg_match('/::\*/', $includedView);
+
+	// If the view DOESNT contain ^components. or ::components., we set $includedViewWithoutComponentPrefix to null, in order to not "fake" the component prefix.
+	if (! $hasComponentAtStart && ! $hasComponentAfterNamespace && ! $startsWithWildcard && ! $startsWithWildcardAfterNamespace) {
+		$includedViewWithoutComponentPrefix = null;
+	} elseif (str_contains($includedView, '::')) {
+		$before = str($includedView)->before('::');
+		$after = str($includedView)->after('::');
+		$filtered = str_replace('components.', '', $after);
+
+		if ($startsWithWildcardAfterNamespace) {
+			$includedView = str_replace('::*', '::components*', $includedView);
+
+			// For components to work, we need to remove the period from the wildcard so that the @component and <x- things work correctly
+			if (str_starts_with($filtered, '*.')) {
+				$filtered = '*'.str($filtered)->after('*.');
+			}
+		}
+
+		$includedViewWithoutComponentPrefix = $before.'::'.$filtered;
+	} else {
+		$includedViewWithoutComponentPrefix = str_replace('components.', '', $includedView);
+	}
+
+	return $allowWildcards
+		? $this->checkWithWildcard($contents, $includedView, $includedViewWithoutComponentPrefix)
+		: $this->checkLiteral($contents, $includedView, $includedViewWithoutComponentPrefix);
+}
+```
+
+The wildcard support was particularly tricky.
+I convert wildcard patterns like `components.*.button` into regex patterns:
+
+```php
+protected function checkWithWildcard(string $contents, string $name, ?string $nameWithoutPrefix): bool
+{
+    // Convert wildcard view names to regex patterns
+    // preg_quote will escape '*' to '\*', then we replace with view segment pattern
+    $nameRegex = str_replace('\\*', self::VIEW_SEGMENT_PATTERN, RegexHelper::escape($name));
+    $nameWithoutPrefixRegex = str_replace('\\*', self::VIEW_SEGMENT_PATTERN, RegexHelper::escape($nameWithoutPrefix ?? ''));
+
+    // Match <x- components with wildcards
+    $xComponentRegex = '/<x-'.$nameWithoutPrefixRegex.'([\s>\/>])/';
+    if ($nameWithoutPrefix && preg_match($xComponentRegex, $contents)) {
+        return true;
+    }
+    // ... more regex patterns
+}
+```
+
+While this code, like all RegEx code, reads like ancient egyptian, it does work really well.
+Wildcard support is especially powerful, as it allows queries like _"all views in any subdirectory that end with 'button'"_ to [_just work_ ™][all-just-works].
+
+## Model Reflection: Combining Multiple Sources of Truth
+
+Eloquent models have information scattered across multiple places: PHPDoc comments, the `$fillable` array, the `$casts` array, relationship methods, and more.
+I needed to combine all of this into a coherent picture.
+
+The `properties()` method collects information from two sources and merges them while trying to maximise the usefulness of the information.
+
+```php
+public function properties(bool $ignoreCache = false): Collection
+{
+    // Get properties from both docblock and Eloquent
+    $propertiesFromDocblock = $this->parsePropertiesFromDocblock()->keyBy('name');
+    $propertiesFromEloquent = $this->parsePropertiesFromEloquent()->keyBy('name');
+
+    // Merge all unique property names
+    $all = $propertiesFromDocblock
+        ->pluck('name')
+        ->merge($propertiesFromEloquent->pluck('name'))
+        ->unique();
+
+    $properties = collect();
+
+    foreach ($all as $property) {
+        $docblockProperty = $propertiesFromDocblock->get($property);
+        $eloquentProperty = $propertiesFromEloquent->get($property);
+
+        if ($docblockProperty && $eloquentProperty) {
+            // Combine information from both sources
+            $properties->put($property, new ModelProperty(
+                name: $property,
+                description: $docblockProperty->description,
+                fillable: $eloquentProperty->fillable,
+                hidden: $eloquentProperty->hidden,
+                cast: $eloquentProperty->cast,
+                types: $docblockProperty->types->merge($eloquentProperty->types)
+            ));
+        } // ... handle other cases
+    }
+}
+```
+
+The Eloquent parsing examines fillable properties, casts, dates, relationships, and more.
+For relationship detection, I use reflection to find methods that return `Relation` instances.
+The docblock parsing uses the [`phpDocumentor/reflection-docblock`][reflection-docblock] library to handle `@property` annotations and complex types.
+
+All of this information still has to be merged into one definition.
+This can get tricky, as some information may be double (having a relationship also gives you magic properties, but these may also be defined in the DocType comment).
+I came up with a set of rules that made the most sense to me, but feel free to [open a PR if you'd like to suggest improvements][open-pr].
+
+## What about the LLMephant 🐘 in the room?
+
+In addition to us mere developers, our new AI overlords also need access to codebase information.
+In fact, the current generation of AI coding tools needs this even more than us to help them not hallucinate.
+While you and I may be working in PHPStorm with great refactoring tooling and language support, LLMs don't really have that yet.
+
+One feature I'm particularly proud of is that the entire query system can be serialized to and from JSON, which makes it perfect for LLM tool calling scenarios.
+This way (and if prompted right), an LLM can build it's own codebase queries obtain or verify certain technical details before it can continue successfully failing to fix our bugs.
+Let is access structured information about your models or make sure it updates all references of a given view when renaming it.
+The AI simply outputs the query as JSON, which can be directly fed to introspect.
+
+The serializer uses a type-based matching system to deserialize the queries.
+
+```php
+public function deserialize(array $data): Where
+{
+    $class = match ($data['type']) {
+        'nested' => NestedWhere::class,
+        'view-used-by' => Views\WhereUsedByView::class,
+        'view-uses' => Views\WhereUsesView::class,
+        'route-uses-controller' => Routes\WhereRouteUsesController::class,
+        'class-extends' => Classes\WhereExtendsClass::class,
+        // ... more mappings
+        default => throw new InvalidArgumentException('Unknown where type: '.$data['type'])
+    };
+
+    return $class::fromArray($data);
+}
+```
+
+Each `Where` implementation has a unique type identifier and implements `toArray()` and `fromArray()` methods.
+
+## Technical Choices and Trade-offs
+
+A few interesting decisions I made along the way:
+
+-   **Better Reflection vs Native Reflection**:
+
+    For most reflection work, I use [Roave's BetterReflection library][roave-betterreflection], but for relationship detection in models, I fall back to native PHP reflection because it's faster for this specific use case.
+
+    What the fuck, okay it works
+
+-   **Symfony Finder for File Discovery**:
+
+    Instead of rolling my own file system traversal, I leveraged [Symfony's Finder][symfony-finder] component. File system operations are tricky to get right across different platforms, so why reinvent the wheel?
+
+-   **Laravel's View System Integration**:
+
+    Rather than trying to reverse-engineer Laravel's view discovery logic, I directly use Laravel's `ViewFinder` to get all registered view paths and namespaces. This means the package automatically understands any view paths registered by packages or custom configurations.
+
+## Why This Matters
+
+You might be thinking, "This is cool, but why would I need this?"
+Well, how often have you been in the middle of a refactoring and wondered "If I change this view component, what will break?" Or "Which models actually use this trait I'm about to modify?"
+
+Laravel Introspect turns these questions from time-consuming grep sessions into simple, type-safe queries.
+But more importantly, it provides the foundation for building sophisticated development tools.
+Want to build a custom static analyzer?
+A documentation generator that actually understands your codebase?
+A refactoring tool that can safely rename things?
+This package gives you the building blocks to build upon and does the dirty work for you.
+
+The architecture is also extensible.
+The query system could easily be extended to support additional file types (maybe config files, or migrations), and the where clause system provides a solid foundation for complex querying logic.
+
+## Final Notes
+
+What I learned building this is that static code analysis is much more nuanced than it initially appears.
+Real codebases are messy - they have namespaced components, multiline Blade directives, complex wildcard patterns, and intricate relationships between models and views.
+The challenge is handling all the edge cases that make real applications work, not just parsing the code.
+This was important to get right, you can only trust a system that makes absolutely sure to find all places a view or interface was used.
+
+Laravel Introspect represents my attempt at building a practical system that leverages Laravel's existing runtime systems while adding powerful querying capabilities on top.
+Whether you're building dev tools, doing complex refactoring, or just need to understand how your Laravel codebase fits together, hopefully this provides a useful foundation.
+
+And if you're interested in static analysis or code introspection in general, I'd encourage you to dig into the source code - there are some interesting solutions to tricky problems that might be useful for your own projects.
+
+[all-just-works]: https://google.com
+[reflection-docblock]: https://google.com
+[open-pr]: https://github.com/capevace/laravel-introspect
+[roave-betterreflection]: https://google.com
+[symfony-finder]: https://google.com
