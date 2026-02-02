@@ -4,7 +4,7 @@ import BaseSection from "@/components/sections/BaseSection";
 import { Book, Mortarboard, Globe2, ArrowRight } from "react-bootstrap-icons";
 import * as icons from "react-bootstrap-icons";
 
-export default function DomosSection() {
+export default function DataWizardSection() {
 	return (
 		<BaseSection
 			title={

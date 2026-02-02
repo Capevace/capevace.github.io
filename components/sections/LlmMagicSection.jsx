@@ -6,7 +6,7 @@ import { Code } from "@/components/PackageCardComponents";
 
 import * as icons from "react-bootstrap-icons";
 
-export default function DomosSection() {
+export default function LlmMagicSection() {
 	return (
 		<BaseSection
 			title="LLM Magic"

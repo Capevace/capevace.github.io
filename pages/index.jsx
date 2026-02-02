@@ -10,7 +10,7 @@ import TextContent from "@/components/common/TextContent";
 import Link from "next/link";
 import Image from "next/image";
 import portraitSrc from "@/public/images/portrait.png";
-import DomosSection from "@/components/sections/DomosSection";
+import ImmocoreSection from "@/components/sections/ImmocoreSection";
 import DataWizardSection from "@/components/sections/DataWizardSection";
 import LlmMagicSection from "@/components/sections/LlmMagicSection";
 import MoreSection from "@/components/sections/MoreSection";
@@ -254,7 +254,7 @@ function AboutSection() {
 							solutions.
 						</p>
 						<p>
-							I am CTO @ <a href="https://domos.de">domos</a>,
+							I am CTO @ <a href="https://immocore.com">immocore</a>,
 							where we're developing technology to enable
 							efficient digitalization in the real estate
 							industry. We've built a great and competent
@@ -319,7 +319,7 @@ const Home = () => {
 			<AboutSection />
 			<DataWizardSection />
 			<LlmMagicSection />
-			<DomosSection />
+			<ImmocoreSection />
 			<BeerbotSection />
 			<BildschirmSection />
 			<ListmateSection />

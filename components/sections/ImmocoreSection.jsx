@@ -3,18 +3,18 @@ import ButtonGroup from "@/components/common/ButtonGroup";
 import BaseSection from "@/components/sections/BaseSection";
 import { Github } from "react-bootstrap-icons";
 
-export default function DomosSection() {
+export default function ImmocoreSection() {
     return (
         <BaseSection
-            title="domos"
+            title="immocore"
             subtitle="Modern software to manage and market commercial real estate"
             // tags={["Open-Source", "Software", "Linked-Data"]}
             image={
                 <div className="flex-1 overflow-visible pt-0">
                     <img
                         className="lg:absolute w-full max-w-4xl rounded-lg shadow-lg"
-                        src="/images/projects/domos/screenshot.png"
-						loading="lazy"
+                        src="/images/projects/immocore/screenshot.png"
+                        loading="lazy"
                     />
                 </div>
             }
@@ -27,7 +27,7 @@ export default function DomosSection() {
                 technology.
             </p>
             <p className="mb-2 !text-primary-300">
-                domos, is a software solution that leverages modern tools and
+                immocore, is a software solution that leverages modern tools and
                 data sources to collect and analyze detailed information about
                 commercial real estate properties. Our intricate and detailed
                 data model is used to allow real estate professionals and their
@@ -35,17 +35,17 @@ export default function DomosSection() {
                 comprehensive understanding of real estate properties.
             </p>
             <p className="mb-12 !text-primary-300">
-                Agents and landlords can use domos to manage their properties,
+                Agents and landlords can use immocore to manage their properties,
                 using automated tools to generate marketing materials, manage
                 tenant relationships, and analyze the performance of their
                 properties.
             </p>
 
             <ButtonGroup>
-                <Button href="https://domos.de" block internal>
+                <Button href="https://immocore.com" block internal>
                     Read more
                 </Button>
-                <Button href="https://domos.de" block inverted newTab>
+                <Button href="https://immocore.com" block inverted newTab>
                     Try it today
                 </Button>
             </ButtonGroup>

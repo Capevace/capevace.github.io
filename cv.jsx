@@ -93,24 +93,24 @@ export default function CV() {
 								<CVSectionItem
 									title="Chief Technology Officer & Founding Engineer"
 									date="3+ years | 2022 - Present"
-									subtitle="domos GmbH"
+									subtitle="immocore GmbH"
 								>
 									Leading the technology vision and strategy
 									for a real estate tech company. Overseeing
 									software architecture, development, and
 									implementation of innovative solutions.
 									<ProjectList>
-										<li>
-											<a href="https://domos.de">
-												domos.de
-											</a>
-										</li>
-									</ProjectList>
-								</CVSectionItem>
-								<CVSectionItem
-									title="Software Engineer & Webmaster"
-									date="2 years | 2021 - 2023"
-									subtitle="AStA University Lüneburg"
+<li>
+                                            <a href="https://immocore.com">
+                                                immocore.com
+                                            </a>
+                                        </li>
+                                    </ProjectList>
+                                </CVSectionItem>
+                                <CVSectionItem
+                                    title="Software Engineer & Webmaster"
+                                    date="2 years | 2021 - 2023"
+                                    subtitle="AStA University Lüneburg"
 								>
 									Developed and maintained web applications
 									using React, Node.js, and various other
@@ -142,26 +142,26 @@ export default function CV() {
 									cross-functional teams to deliver
 									high-quality software solutions.
 									<ProjectList>
-										<li>
-											<a href="https://domos.de">
-												domos.de
-											</a>
-										</li>
-										<li>
-											<a href="https://domos.de">
-												WordPress License Server
-											</a>
-										</li>
-										<li>
-											<a href="https://domos.de">
-												WP Printer Integration
-											</a>
-										</li>
-										<li>
-											<a href="https://domos.de">
-												Many WordPress Websites
-											</a>
-										</li>
+<li>
+                                            <a href="https://immocore.com">
+                                                immocore.com
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="https://immocore.com">
+                                                WordPress License Server
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="https://immocore.com">
+                                                WP Printer Integration
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="https://immocore.com">
+                                                Many WordPress Websites
+                                            </a>
+                                        </li>
 									</ProjectList>
 								</CVSectionItem>
 							</div>
