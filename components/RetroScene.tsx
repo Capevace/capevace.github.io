@@ -60,18 +60,18 @@ export const RetroScene: React.FC = () => {
   const serverRows = useMemo(() => {
     const rows = [];
     const numRows = 11;
-    const serverBaseWidth = 110;
-    const serverBaseHeight = 220;
-    const leftNearX = -20;
-    const leftFarX = 220;
-    const rightNearX = width + 20;
-    const rightFarX = width - 220;
+    const serverBaseWidth = 120;
+    const serverBaseHeight = 240;
+    const leftNearX = -30;
+    const leftFarX = 260;
+    const rightNearX = width + 30;
+    const rightFarX = width - 260;
 
     for (let i = 0; i < numRows; i++) {
       const t = i / (numRows - 1);
       const depthT = Math.pow(t, 2.2);
       const y = gridVanishY + (gridBottomY - gridVanishY) * depthT;
-      const scale = 0.18 + (1 - depthT) * 0.85;
+      const scale = 0.16 + depthT * 0.9;
       const fade = t < 0.12 ? t / 0.12 : 1;
 
       const leftX = leftFarX + (leftNearX - leftFarX) * depthT;
@@ -87,17 +87,7 @@ export const RetroScene: React.FC = () => {
               y={0}
               width={serverBaseWidth}
               height={serverBaseHeight}
-              transform={`scale(${scale}) skewY(${-8 - 6 * (1 - depthT)})`}
-            />
-          </g>
-          <g transform={`translate(${leftX + serverBaseWidth * scale * 0.9} ${topY})`}>
-            <image
-              href="/server.png"
-              x={0}
-              y={0}
-              width={serverBaseWidth}
-              height={serverBaseHeight}
-              transform={`scale(${scale * 0.92}) skewY(${-12 - 8 * (1 - depthT)})`}
+              transform={`scale(${scale}) skewY(${-10 - 8 * depthT})`}
             />
           </g>
         </g>
@@ -112,17 +102,7 @@ export const RetroScene: React.FC = () => {
               y={0}
               width={serverBaseWidth}
               height={serverBaseHeight}
-              transform={`scale(${scale}) skewY(${8 + 6 * (1 - depthT)})`}
-            />
-          </g>
-          <g transform={`translate(${rightX - serverBaseWidth * scale * 0.9} ${topY})`}>
-            <image
-              href="/server.png"
-              x={-serverBaseWidth}
-              y={0}
-              width={serverBaseWidth}
-              height={serverBaseHeight}
-              transform={`scale(${scale * 0.92}) skewY(${12 + 8 * (1 - depthT)})`}
+              transform={`scale(${scale}) skewY(${10 + 8 * depthT})`}
             />
           </g>
         </g>
@@ -299,6 +279,9 @@ export const RetroScene: React.FC = () => {
         <clipPath id="gridClip">
             <rect x="0" y={horizonY} width={width} height={height - horizonY} />
         </clipPath>
+        <clipPath id="serverClip">
+            <rect x="0" y={horizonY - 120} width={width} height={height - horizonY + 120} />
+        </clipPath>
       </defs>
 
       {/* --- Background / Sky --- */}
@@ -331,7 +314,9 @@ export const RetroScene: React.FC = () => {
         </g>
 
         {/* --- Server Racks --- */}
-        {serverRows}
+        <g clipPath="url(#serverClip)">
+          {serverRows}
+        </g>
       </g>
 
       {/* --- Texture Overlays --- */}
