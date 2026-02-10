@@ -1,14 +1,69 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import ferrariUrl from "../assets/ferrari-transparent-2.webm";
+
+// Palm Tree SVG Component with wave animation
+const PalmTree: React.FC<{
+  x: number;
+  y: number;
+  scale: number;
+  flip?: boolean;
+  delay?: number;
+}> = ({ x, y, scale, flip = false, delay = 0 }) => {
+  const treeScale = flip ? -scale : scale;
+
+  return (
+    <motion.g
+      initial={{ opacity: 0, rotate: flip ? 15 : -15 }}
+      animate={{ opacity: 1, rotate: 0 }}
+      transition={{
+        duration: 1.2,
+        delay,
+        ease: [0.25, 0.46, 0.45, 0.94],
+      }}
+      style={{ transformOrigin: `${x}px ${y}px` }}
+    >
+      <motion.g
+        animate={{ rotate: [0, flip ? 2 : -2, 0] }}
+        transition={{
+          duration: 6,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: delay + 1.2,
+        }}
+        style={{ transformOrigin: `${x}px ${y}px` }}
+      >
+        <g transform={`translate(${x}, ${y}) scale(${treeScale}, ${scale})`}>
+          {/* Trunk */}
+          <path
+            d="M0,0 Q-5,-60 -15,-120 L-10,-120 Q0,-60 5,0 Z"
+            fill="#4a3728"
+          />
+          {/* Leaves */}
+          <g transform="translate(-12, -120)">
+            <path d="M0,0 Q-40,-20 -50,-50 Q-30,-30 0,-5 Z" fill="#2d5a3d" />
+            <path d="M0,0 Q-30,-40 -35,-70 Q-20,-45 0,-5 Z" fill="#3d7a4d" />
+            <path d="M0,0 Q0,-50 5,-80 Q5,-50 0,-5 Z" fill="#2d5a3d" />
+            <path d="M0,0 Q30,-40 45,-65 Q25,-45 0,-5 Z" fill="#3d7a4d" />
+            <path d="M0,0 Q45,-20 55,-45 Q35,-30 0,-5 Z" fill="#2d5a3d" />
+            <path d="M0,0 Q25,-10 40,-25 Q22,-15 0,-5 Z" fill="#4a8a5d" />
+            <path d="M0,0 Q-20,-10 -35,-25 Q-18,-15 0,-5 Z" fill="#4a8a5d" />
+          </g>
+        </g>
+      </motion.g>
+    </motion.g>
+  );
+};
 
 export const RetroScene: React.FC = () => {
   // Animation State
   const [time, setTime] = useState(0);
+  const [ferrariReady, setFerrariReady] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     let animationFrameId: number;
     const animate = (timestamp: number) => {
-      // time in seconds
       setTime(timestamp * 0.001);
       animationFrameId = requestAnimationFrame(animate);
     };
@@ -16,10 +71,17 @@ export const RetroScene: React.FC = () => {
     return () => cancelAnimationFrame(animationFrameId);
   }, []);
 
+  // Start video after ferrari animation completes
+  useEffect(() => {
+    if (ferrariReady && videoRef.current) {
+      videoRef.current.play();
+    }
+  }, [ferrariReady]);
+
   // Scene Dimensions
   const width = 1200;
   const height = 900;
-  const horizonY = 630; // Where the sky meets the grid
+  const horizonY = 630;
   const sunCenterY = horizonY - 50;
   const sunCenterX = width / 2;
   const sunRadius = 180;
@@ -27,8 +89,8 @@ export const RetroScene: React.FC = () => {
   // Grid Params
   const gridVanishY = horizonY;
   const gridBottomY = height;
-  const gridLinesH = 28;
-  const gridLinesV = 55; // Increased line count to maintain density with wider spread
+  const gridLinesH = 14;
+  const gridLinesV = 55;
 
   const topGridWidth = width;
   const bottomGridWidth = width * 15;
@@ -49,33 +111,51 @@ export const RetroScene: React.FC = () => {
     border: "#e6d3a3",
   };
 
-  // --- Animation Logic ---
-
-  // Sun Pulsation: Sine wave modulation - Only for the background glow
+  // Sun Pulsation
   const pulseSpeed = 2.0;
   const pulseAmount = 0.05;
   const sunGlowScale = 1 + Math.sin(time * pulseSpeed) * pulseAmount;
 
-  // Grid Movement
-  const gridSpeed = 0.2; // Slower speed
-  const gridPhase = (time * gridSpeed) % 1;
+  // Grid Movement - all lines share same speed curve but different starting offsets
+  const baseSpeed = 0.08;
 
-  // --- Geometry Generators ---
+  // Speed function: determines how fast a line moves based on its position t (0=horizon, 1=bottom)
+  // This is shared by all lines - they just start at different offsets
+  const getVelocityAtPosition = (t: number) => {
+    // Lines near horizon (t=0) move at 0.3x base speed
+    // Lines near bottom (t=1) move at 2x base speed
+    return 0.3 + Math.pow(t, 0.4) * 1.7;
+  };
 
-  // Generate Horizontal Grid Lines
+  // Pre-compute cumulative distance mapping for consistent speed curve
+  // This maps "virtual time" to "position t" using the velocity function
+  const virtualTimeToPosition = (virtualTime: number) => {
+    // Normalize virtualTime to [0, 1]
+    const normalizedTime = virtualTime % 1;
+    // Use a warping function that matches our velocity curve
+    // Higher exponent = lines spend more time near horizon
+    const warpedT = Math.pow(normalizedTime, 1.5);
+    return warpedT;
+  };
+
+  // Generate Horizontal Grid Lines with position-based speed
   const horizontalGridLines = useMemo(() => {
     const lines = [];
+
     for (let i = 0; i < gridLinesH; i++) {
-      // We use a modified phase for continuous scrolling
-      let t = (i / gridLinesH + gridPhase) % 1;
-      if (t < 0) t += 1;
+      // Each line has a fixed phase offset (initial position in the cycle)
+      const phaseOffset = i / gridLinesH;
 
-      // Improved Perspective function
+      // Calculate virtual time that has passed
+      const virtualTime = time * baseSpeed;
+
+      // Map virtual time to position using the warping function
+      // Each line is offset by its phase
+      let t = virtualTimeToPosition(virtualTime + phaseOffset);
+
+      // Perspective curve for y-position
       const perspectiveT = Math.pow(t, 2.2);
-
       const y = gridVanishY + (gridBottomY - gridVanishY) * perspectiveT;
-
-      // Fade in near the horizon
       const opacity = t < 0.1 ? t / 0.1 : 1;
 
       lines.push(
@@ -92,20 +172,21 @@ export const RetroScene: React.FC = () => {
       );
     }
     return lines;
-  }, [gridVanishY, gridBottomY, gridLinesH, colors.gridLine, width, gridPhase]);
+  }, [
+    gridVanishY,
+    gridBottomY,
+    gridLinesH,
+    colors.gridLine,
+    width,
+    time,
+    baseSpeed,
+  ]);
 
   // Generate Vertical Grid Lines
   const verticalGridLines = useMemo(() => {
     const lines = [];
-
-    // Grid Perspective Adjustment:
-    // User requested more lines at the ends to cover the entire area on the sides.
-    // We increase topGridWidth to 'width' to strictly cover the full horizon width.
-
     for (let i = 0; i <= gridLinesV; i++) {
       const t = i / gridLinesV;
-
-      // Interpolate x position for top and bottom based on t (0 to 1)
       const x1 = startXTop + topGridWidth * t;
       const x2 = startXBottom + bottomGridWidth * t;
 
@@ -135,7 +216,6 @@ export const RetroScene: React.FC = () => {
   ]);
 
   const serverPlacements = useMemo(() => {
-    // Pick lines near the edges - line 5 from left edge, line 5 from right edge
     const leftLineIndex = 5;
     const rightLineIndex = gridLinesV - 5;
 
@@ -149,7 +229,6 @@ export const RetroScene: React.FC = () => {
     const leftLine = makeLine(leftLineIndex);
     const rightLine = makeLine(rightLineIndex);
 
-    // Calculate the angle of the grid lines (servers should align with this)
     const leftAngle =
       (Math.atan2(gridBottomY - gridVanishY, leftLine.xBottom - leftLine.xTop) *
         180) /
@@ -162,8 +241,6 @@ export const RetroScene: React.FC = () => {
         180) /
       Math.PI;
 
-    // Place 5 servers along each line, starting from near the camera and going toward horizon
-    // Using exponential depth for dramatic perspective
     const serverDepths = [0.15, 0.28, 0.42, 0.58, 0.75];
 
     const placeServers = (
@@ -172,12 +249,8 @@ export const RetroScene: React.FC = () => {
       baseAngle: number,
     ) => {
       return serverDepths.map((depth, index) => {
-        // Interpolate position along the line
         const x = line.xTop + (line.xBottom - line.xTop) * depth;
         const y = gridVanishY + (gridBottomY - gridVanishY) * depth;
-
-        // Scale grows as it gets closer to camera (depth 0 is horizon, depth 1 is bottom)
-        // Servers near camera (depth ~0.15) should be large, near horizon (depth ~0.75) should be small
         const scale = 0.25 + Math.pow(1 - depth, 1.5) * 1.2;
 
         return {
@@ -185,9 +258,7 @@ export const RetroScene: React.FC = () => {
           x,
           y,
           scale,
-          // Rotate to align with the grid line angle
           angle: baseAngle,
-          // Yaw tilts the server face toward the center
           yaw: side === "left" ? 35 : -35,
           pitch: -5,
         };
@@ -209,25 +280,9 @@ export const RetroScene: React.FC = () => {
   ]);
 
   // Generate Low Poly Mountains
-  const mountainRanges = useMemo(() => {
-    const definitions = [
-      // Left Mass (Back to Front ordering roughly)
-      { x: 100, w: 200, h: 150 },
-      { x: 50, w: 180, h: 100 },
-      { x: 280, w: 240, h: 180 },
-      { x: 180, w: 220, h: 250 }, // Main peak left
-      { x: 380, w: 200, h: 120 },
-      { x: 450, w: 150, h: 80 },
-
-      // Right Mass
-      { x: 1100, w: 220, h: 160 },
-      { x: 1150, w: 180, h: 100 },
-      { x: 920, w: 250, h: 190 },
-      { x: 1020, w: 230, h: 280 }, // Main peak right
-      { x: 820, w: 180, h: 140 },
-      { x: 750, w: 140, h: 70 },
-    ];
-
+  const generateMountains = (
+    definitions: Array<{ x: number; w: number; h: number }>,
+  ) => {
     return definitions.map((d, i) => {
       const peakX = d.x;
       const peakY = horizonY - d.h;
@@ -236,17 +291,14 @@ export const RetroScene: React.FC = () => {
 
       return (
         <g key={i}>
-          {/* Left Face (Shadow) */}
           <path
             d={`M ${leftBase} ${horizonY} L ${peakX} ${peakY} L ${peakX} ${horizonY} Z`}
             fill={colors.mountainDark}
           />
-          {/* Right Face (Lit) */}
           <path
             d={`M ${peakX} ${horizonY} L ${peakX} ${peakY} L ${rightBase} ${horizonY} Z`}
             fill={colors.mountainLight}
           />
-          {/* Optional Highlight Line on the ridge */}
           <path
             d={`M ${peakX} ${horizonY} L ${peakX} ${peakY}`}
             stroke={colors.mountainHighlight}
@@ -256,7 +308,45 @@ export const RetroScene: React.FC = () => {
         </g>
       );
     });
-  }, [horizonY, colors]);
+  };
+
+  const leftMountainDefinitions = [
+    { x: 100, w: 200, h: 150 },
+    { x: 50, w: 180, h: 100 },
+    { x: 280, w: 240, h: 180 },
+    { x: 180, w: 220, h: 250 },
+    { x: 380, w: 200, h: 120 },
+    { x: 450, w: 150, h: 80 },
+  ];
+
+  const rightMountainDefinitions = [
+    { x: 1100, w: 220, h: 160 },
+    { x: 1150, w: 180, h: 100 },
+    { x: 920, w: 250, h: 190 },
+    { x: 1020, w: 230, h: 280 },
+    { x: 820, w: 180, h: 140 },
+    { x: 750, w: 140, h: 70 },
+  ];
+
+  const leftMountainRanges = useMemo(
+    () => generateMountains(leftMountainDefinitions),
+    [horizonY, colors],
+  );
+  const rightMountainRanges = useMemo(
+    () => generateMountains(rightMountainDefinitions),
+    [horizonY, colors],
+  );
+
+  // Palm tree positions - placed at the edges of the grid
+  const palmTrees = useMemo(
+    () => [
+      { x: 80, y: horizonY, scale: 0.8, flip: false, delay: 0.3 },
+      { x: 150, y: horizonY - 10, scale: 0.6, flip: true, delay: 0.4 },
+      { x: 1120, y: horizonY, scale: 0.8, flip: true, delay: 0.3 },
+      { x: 1050, y: horizonY - 10, scale: 0.6, flip: false, delay: 0.4 },
+    ],
+    [horizonY],
+  );
 
   return (
     <svg
@@ -329,7 +419,7 @@ export const RetroScene: React.FC = () => {
         </clipPath>
       </defs>
 
-      {/* --- Background / Sky --- */}
+      {/* Background / Sky */}
       <rect
         x="0"
         y="0"
@@ -338,40 +428,61 @@ export const RetroScene: React.FC = () => {
         fill="url(#skyGradient)"
       />
 
-      {/* --- Sun --- */}
-      {/*
-         Separated Sun parts:
-         1. Background Glow Ring - Pulsating
-         2. Main Sun Body - Static
-      */}
-      <g
-        style={{
-          transformOrigin: `${sunCenterX}px ${sunCenterY}px`,
-          transform: `scale(${sunGlowScale})`,
+      {/* Sun with sunrise animation */}
+      <motion.g
+        initial={{ y: 150, opacity: 0, filter: "blur(20px)" }}
+        animate={{ y: 0, opacity: 1, filter: "blur(5px)" }}
+        transition={{
+          duration: 5,
+          delay: 0.75,
+          ease: [0.25, 0.46, 0.45, 0.94],
         }}
       >
+        <g
+          style={{
+            transformOrigin: `${sunCenterX}px ${sunCenterY}px`,
+            transform: `scale(${sunGlowScale})`,
+          }}
+        >
+          <circle
+            cx={sunCenterX}
+            cy={sunCenterY}
+            r={sunRadius + 20}
+            fill="url(#sunGradient)"
+            opacity="0.4"
+            filter="url(#sunGlow)"
+          />
+        </g>
         <circle
           cx={sunCenterX}
           cy={sunCenterY}
-          r={sunRadius + 20}
+          r={sunRadius}
           fill="url(#sunGradient)"
-          opacity="0.4"
           filter="url(#sunGlow)"
         />
-      </g>
-      {/* Static Main Sun */}
-      <circle
-        cx={sunCenterX}
-        cy={sunCenterY}
-        r={sunRadius}
-        fill="url(#sunGradient)"
-        filter="url(#sunGlow)"
-      />
+      </motion.g>
 
-      {/* --- Mountains (Low Poly) --- */}
-      <g transform="translate(0, 0)">{mountainRanges}</g>
+      {/* Mountains - animate in from left and right */}
+      <motion.g
+        initial={{ opacity: 0.5, x: -150, y: 50 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{
+          duration: 2,
+          delay: 0.2,
+          ease: "easeOut",
+        }}
+      >
+        {leftMountainRanges}
+      </motion.g>
+      <motion.g
+        initial={{ opacity: 0.5, x: 150, y: 50 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 2, delay: 0.2, ease: "easeOut" }}
+      >
+        {rightMountainRanges}
+      </motion.g>
 
-      {/* --- Grid Floor --- */}
+      {/* Grid Floor */}
       <g clipPath="url(#gridClip)">
         <rect
           x="0"
@@ -380,14 +491,25 @@ export const RetroScene: React.FC = () => {
           height={height - horizonY}
           fill={colors.gridBg}
         />
-
         <g filter="url(#gridGlow)">
           {verticalGridLines}
           {horizontalGridLines}
         </g>
       </g>
 
-      {/* --- Server Walls --- */}
+      {/* Palm Trees */}
+      {palmTrees.map((palm, i) => (
+        <PalmTree
+          key={i}
+          x={palm.x}
+          y={palm.y}
+          scale={palm.scale}
+          flip={palm.flip}
+          delay={palm.delay}
+        />
+      ))}
+
+      {/* Server Walls */}
       <g clipPath="url(#serverClip)">
         {serverPlacements.map((server) => (
           <g
@@ -421,29 +543,97 @@ export const RetroScene: React.FC = () => {
         ))}
       </g>
 
+      {/*<g>
+        <foreignObject
+          x={400}
+          y={200}
+          width={119.2 * 20}
+          height={89.5 * 20}
+          style={{ transform: "translate(466px, 270px) scale(0.5)" }}
+        >
+          <img src="/assets/servers.png" alt="Server rack" />
+        </foreignObject>
+      </g>*/}
+
+      <g>
+        <foreignObject x={500} y={200} width={119.2 * 20} height={89.5 * 20}>
+          <div>
+            <img
+              src="/assets/server-angled.png"
+              className="absolute"
+              style={{ transform: "translate(0, 0) scale(0.5)" }}
+            />
+            <img
+              src="/assets/server-angled.png"
+              className="absolute"
+              style={{ transform: "translate(-115px, 8px) scale(0.38)" }}
+            />
+            <img
+              src="/assets/server-angled.png"
+              className="absolute"
+              style={{ transform: "translate(-202px, 13px) scale(0.2825)" }}
+            />
+            <img
+              src="/assets/server-angled.png"
+              className="absolute"
+              style={{ transform: "translate(-267px, 17px) scale(0.21)" }}
+            />
+          </div>
+        </foreignObject>
+      </g>
+
       <g>
         <foreignObject
-          x={0}
-          y={150}
+          x={200}
+          y={200}
+          width={119.2 * 20}
+          height={89.5 * 20}
+          style={{ transform: "translate(-160px, 270px) scale(0.5)" }}
+        >
+          <img
+            src="/assets/servers.png"
+            alt="Server rack"
+            style={{ transform: "scaleX(-1)" }}
+          />
+        </foreignObject>
+      </g>
+
+      {/* Ferrari Video with scale-in animation */}
+      <g>
+        <foreignObject
+          x={90}
+          y={300}
           width={1280}
           height={720}
           style={{ overflow: "visible" }}
         >
-          <video
-            className="ferrari object-cover aspect-video h-96 mx-auto mt-[calc(100vh-570px)]"
-            src={ferrariUrl}
-            autoPlay
-            muted
-            style={{
-              transform: "scale(0.5) translateX(-170px)",
-              filter:
-                "brightness(0.85) contrast(.85) drop-shadow(0px 8px 2px rgba(0, 0, 0, 0.5))",
-            }}
-          ></video>
+          <div className="flex justify-center items-center h-full">
+            <motion.video
+              ref={videoRef}
+              className="ferrari object-cover aspect-video h-96"
+              src={ferrariUrl}
+              muted
+              playsInline
+              initial={{ scale: 0.05, opacity: 0, y: -30, x: -25 }}
+              animate={{ scale: 0.5, opacity: 1, y: 0, x: 0 }}
+              transition={{
+                duration: 3,
+                delay: 1,
+                ease: "easeIn",
+              }}
+              onAnimationComplete={() => setFerrariReady(true)}
+              style={{
+                transformOrigin: "center center",
+                filter:
+                  "brightness(0.85) contrast(.85) drop-shadow(0px 8px 2px rgba(0, 0, 0, 0.5))",
+                translate: "-170px",
+              }}
+            />
+          </div>
         </foreignObject>
       </g>
 
-      {/* --- Texture Overlays --- */}
+      {/* Texture Overlays */}
       <rect
         x="0"
         y="0"
