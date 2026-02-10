@@ -348,6 +348,16 @@ export const RetroScene: React.FC = () => {
     [horizonY],
   );
 
+  const angledServers = useMemo(
+    () => [
+      { x: 0, y: 0, scale: 0.5, delay: 0.6, hoverOffset: 24 },
+      { x: -115, y: 8, scale: 0.38, delay: 0.75, hoverOffset: 20 },
+      { x: -202, y: 13, scale: 0.2825, delay: 0.9, hoverOffset: 16 },
+      { x: -267, y: 17, scale: 0.21, delay: 1.05, hoverOffset: 12 },
+    ],
+    [],
+  );
+
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -509,40 +519,6 @@ export const RetroScene: React.FC = () => {
         />
       ))}
 
-      {/* Server Walls */}
-      <g clipPath="url(#serverClip)">
-        {serverPlacements.map((server) => (
-          <g
-            key={server.key}
-            transform={`translate(${server.x} ${server.y}) rotate(${server.angle}) scale(${server.scale})`}
-          >
-            <foreignObject
-              x={-78}
-              y={-260}
-              width={156}
-              height={260}
-              style={{ overflow: "visible" }}
-            >
-              <div
-                xmlns="http://www.w3.org/1999/xhtml"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  transform: `perspective(900px) rotateY(${server.yaw}deg) rotateX(${server.pitch}deg)`,
-                  transformOrigin: "50% 100%",
-                }}
-              >
-                <img
-                  src="/assets/server.png"
-                  alt="Server rack"
-                  style={{ width: "100%", height: "100%", display: "block" }}
-                />
-              </div>
-            </foreignObject>
-          </g>
-        ))}
-      </g>
-
       {/*<g>
         <foreignObject
           x={400}
@@ -557,32 +533,39 @@ export const RetroScene: React.FC = () => {
 
       <g>
         <foreignObject x={500} y={200} width={119.2 * 20} height={89.5 * 20}>
-          <div>
-            <img
-              src="/assets/server-angled.png"
-              className="absolute"
-              style={{ transform: "translate(0, 0) scale(0.5)" }}
-            />
-            <img
-              src="/assets/server-angled.png"
-              className="absolute"
-              style={{ transform: "translate(-115px, 8px) scale(0.38)" }}
-            />
-            <img
-              src="/assets/server-angled.png"
-              className="absolute"
-              style={{ transform: "translate(-202px, 13px) scale(0.2825)" }}
-            />
-            <img
-              src="/assets/server-angled.png"
-              className="absolute"
-              style={{ transform: "translate(-267px, 17px) scale(0.21)" }}
-            />
+          <div className="pointer-events-none">
+            {angledServers.map((server, index) => (
+              <motion.img
+                key={index}
+                src="/assets/server-angled.png"
+                className="absolute pointer-events-auto"
+                style={{ zIndex: angledServers.length - index }}
+                initial={{
+                  x: server.x + 90,
+                  y: server.y,
+                  scale: server.scale,
+                  opacity: 0,
+                }}
+                animate={{
+                  x: server.x,
+                  y: server.y,
+                  scale: server.scale,
+                  opacity: 1,
+                }}
+                whileHover={{ x: server.x + server.hoverOffset }}
+                transition={{
+                  type: "spring",
+                  stiffness: 280,
+                  damping: 22,
+                  delay: server.delay,
+                }}
+              />
+            ))}
           </div>
         </foreignObject>
       </g>
 
-      <g>
+      {/*<g>
         <foreignObject
           x={200}
           y={200}
@@ -596,7 +579,7 @@ export const RetroScene: React.FC = () => {
             style={{ transform: "scaleX(-1)" }}
           />
         </foreignObject>
-      </g>
+      </g>*/}
 
       {/* Ferrari Video with scale-in animation */}
       <g>
@@ -606,6 +589,7 @@ export const RetroScene: React.FC = () => {
           width={1280}
           height={720}
           style={{ overflow: "visible" }}
+          className="pointer-events-none"
         >
           <div className="flex justify-center items-center h-full">
             <motion.video
