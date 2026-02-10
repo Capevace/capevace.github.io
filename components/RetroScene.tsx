@@ -348,105 +348,112 @@ export const RetroScene: React.FC = () => {
     [horizonY],
   );
 
-  const rightOffset = 1030;
-  const topOffset = 110;
+  const makeServers = (
+    rightOffset: number,
+    topOffset: number,
+    calcDelay: (delay: number) => number,
+    mod = 1,
+  ) => [
+    {
+      x: rightOffset,
+      y: topOffset,
+      scale: 0.5,
+      delay: calcDelay(0.6),
+      hoverOffset: 24,
+    },
+    {
+      x: rightOffset + -133 * mod,
+      y: topOffset - 2,
+      scale: 0.38,
+      delay: calcDelay(0.75),
+      hoverOffset: 20,
+    },
+    {
+      x: rightOffset + -230 * mod,
+      y: topOffset - 4,
+      scale: 0.295,
+      delay: calcDelay(0.9),
+      hoverOffset: 16,
+    },
+    {
+      x: rightOffset + -306 * mod,
+      y: topOffset - 6,
+      scale: 0.225,
+      delay: calcDelay(1.05),
+      hoverOffset: 12,
+    },
+    {
+      x: rightOffset + -360 * mod,
+      y: topOffset - 7,
+      scale: 0.174,
+      delay: calcDelay(1.2),
+      hoverOffset: 9,
+    },
+    {
+      x: rightOffset + -405 * mod,
+      y: topOffset - 8,
+      scale: 0.133,
+      delay: calcDelay(1.35),
+      hoverOffset: 6,
+    },
+    {
+      x: rightOffset + -440 * mod,
+      y: topOffset - 9,
+      scale: 0.1,
+      delay: calcDelay(1.5),
+      hoverOffset: 4,
+    },
+    {
+      x: rightOffset + -466 * mod,
+      y: topOffset - 10,
+      scale: 0.075,
+      delay: calcDelay(1.65),
+      hoverOffset: 2,
+    },
+    {
+      x: rightOffset + -485 * mod,
+      y: topOffset - 10,
+      scale: 0.056,
+      delay: calcDelay(1.8),
+      hoverOffset: 1,
+    },
+    {
+      x: rightOffset + -499 * mod,
+      y: topOffset - 10,
+      scale: 0.0425,
+      delay: calcDelay(1.95),
+      hoverOffset: 0.5,
+    },
+    {
+      x: rightOffset + -510 * mod,
+      y: topOffset - 10,
+      scale: 0.032,
+      delay: calcDelay(2.1),
+      hoverOffset: 0.25,
+    },
+    {
+      x: rightOffset + -518 * mod,
+      y: topOffset - 10,
+      scale: 0.024,
+      delay: calcDelay(2.25),
+      hoverOffset: 0.1,
+    },
+    {
+      x: rightOffset + -524 * mod,
+      y: topOffset - 10,
+      scale: 0.018,
+      delay: calcDelay(2.4),
+      hoverOffset: 0.05,
+    },
+  ];
 
-  const calcDelay = (delay: number) => 5 + (2.4 - delay);
+  const angledServersRight = useMemo(
+    () => makeServers(1030, 110, (delay: number) => 5 + (2.4 - delay)),
+    [],
+  );
 
-  const angledServers = useMemo(
-    () => [
-      {
-        x: rightOffset,
-        y: topOffset,
-        scale: 0.5,
-        delay: calcDelay(0.6),
-        hoverOffset: 24,
-      },
-      {
-        x: rightOffset + -133,
-        y: topOffset - 2,
-        scale: 0.38,
-        delay: calcDelay(0.75),
-        hoverOffset: 20,
-      },
-      {
-        x: rightOffset + -230,
-        y: topOffset - 4,
-        scale: 0.295,
-        delay: calcDelay(0.9),
-        hoverOffset: 16,
-      },
-      {
-        x: rightOffset + -306,
-        y: topOffset - 6,
-        scale: 0.225,
-        delay: calcDelay(1.05),
-        hoverOffset: 12,
-      },
-      {
-        x: rightOffset + -360,
-        y: topOffset - 7,
-        scale: 0.174,
-        delay: calcDelay(1.2),
-        hoverOffset: 9,
-      },
-      {
-        x: rightOffset + -405,
-        y: topOffset - 8,
-        scale: 0.133,
-        delay: calcDelay(1.35),
-        hoverOffset: 6,
-      },
-      {
-        x: rightOffset + -440,
-        y: topOffset - 9,
-        scale: 0.1,
-        delay: calcDelay(1.5),
-        hoverOffset: 4,
-      },
-      {
-        x: rightOffset + -466,
-        y: topOffset - 10,
-        scale: 0.075,
-        delay: calcDelay(1.65),
-        hoverOffset: 2,
-      },
-      {
-        x: rightOffset + -485,
-        y: topOffset - 10,
-        scale: 0.056,
-        delay: calcDelay(1.8),
-        hoverOffset: 1,
-      },
-      {
-        x: rightOffset + -499,
-        y: topOffset - 10,
-        scale: 0.0425,
-        delay: calcDelay(1.95),
-        hoverOffset: 0.5,
-      },
-      {
-        x: rightOffset + -510,
-        y: topOffset - 10,
-        scale: 0.032,
-        delay: calcDelay(2.1),
-        hoverOffset: 0.25,
-      },
-      {
-        x: rightOffset + -518,
-        y: topOffset - 10,
-        scale: 0.024,
-        delay: calcDelay(2.25),
-        hoverOffset: 0.1,
-      },
-      {
-        x: rightOffset + -524,
-        y: topOffset - 10,
-        scale: 0.018,
-        delay: calcDelay(2.4),
-        hoverOffset: 0.05,
-      },
-    ],
+  const angledServersLeft = useMemo(
+    () => makeServers(-10, 110, (delay: number) => 5 + (2.4 - delay), -1),
     [],
   );
 
@@ -626,12 +633,12 @@ export const RetroScene: React.FC = () => {
       <g>
         <foreignObject x={0} y={200} width={"100%"} height={"100%"}>
           <div className="pointer-events-none">
-            {angledServers.map((server, index) => (
+            {angledServersRight.map((server, index) => (
               <motion.img
                 key={index}
                 src="/assets/server-trimmed.png"
                 className="absolute pointer-events-auto"
-                style={{ zIndex: angledServers.length - index }}
+                style={{ zIndex: angledServersRight.length - index }}
                 initial={{
                   x: server.x + 90,
                   y: server.y,
@@ -656,6 +663,41 @@ export const RetroScene: React.FC = () => {
           </div>
         </foreignObject>
       </g>
+
+      {/*<g>
+        <foreignObject x={-120} y={200} width={"100%"} height={"100%"}>
+          <div className="pointer-events-none">
+            {angledServersLeft.map((server, index) => (
+              <motion.img
+                key={index}
+                src="/assets/server-trimmed.png"
+                className="absolute pointer-events-auto"
+                style={{ zIndex: angledServersLeft.length - index }}
+                initial={{
+                  x: server.x - 90,
+                  y: server.y,
+                  scale: server.scale,
+                  opacity: 0,
+                }}
+                animate={{
+                  x: server.x,
+                  y: server.y,
+                  scale: server.scale,
+                  scaleX: -1,
+                  opacity: 1,
+                }}
+                whileHover={{ x: server.x - server.hoverOffset }}
+                transition={{
+                  type: "spring",
+                  stiffness: 280,
+                  damping: 22,
+                  delay: server.delay,
+                }}
+              />
+            ))}
+          </div>
+        </foreignObject>
+      </g>*/}
 
       {/*<g>
         <foreignObject
