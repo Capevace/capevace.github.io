@@ -59,6 +59,9 @@ export const RetroScene: React.FC = () => {
   // Animation State
   const [time, setTime] = useState(0);
   const [ferrariReady, setFerrariReady] = useState(false);
+  const [serversAnimated, setServersAnimated] = useState<Set<string>>(
+    new Set(),
+  );
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -448,7 +451,7 @@ export const RetroScene: React.FC = () => {
   ];
 
   const angledServersRight = useMemo(
-    () => makeServers(1030, 110, (delay: number) => 5 + (2.4 - delay)),
+    () => makeServers(430, 110, (delay: number) => 5 + (2.4 - delay)),
     [],
   );
 
@@ -631,89 +634,187 @@ export const RetroScene: React.FC = () => {
       </g>*/}
 
       <g>
-        <foreignObject x={0} y={200} width={"100%"} height={"100%"}>
+        <foreignObject x={-120} y={200} width={720} height={"100%"}>
           <div className="pointer-events-none">
-            {angledServersRight.map((server, index) => (
-              <motion.img
-                key={index}
-                src="/assets/server-trimmed.png"
-                className="absolute pointer-events-auto"
-                style={{ zIndex: angledServersRight.length - index }}
-                initial={{
-                  x: server.x + 90,
-                  y: server.y,
-                  scale: server.scale,
-                  opacity: 0,
-                }}
-                animate={{
-                  x: server.x,
-                  y: server.y,
-                  scale: server.scale,
-                  opacity: 1,
-                }}
-                whileHover={{ x: server.x + server.hoverOffset }}
-                transition={{
-                  type: "spring",
-                  stiffness: 280,
-                  damping: 22,
-                  delay: server.delay,
-                }}
-              />
-            ))}
+            {angledServersLeft.map((server, index) => {
+              const serverKey = `left-${index}`;
+              const hasAnimated = serversAnimated.has(serverKey);
+              return (
+                <>
+                  <motion.div
+                    key={serverKey + "div"}
+                    className="absolute pointer-events-auto bg-[#191510] border-y-4 border-l-4 border-black"
+                    style={{
+                      zIndex: angledServersLeft.length - index,
+                      width: 315,
+                      height: 647,
+                    }}
+                    initial={{
+                      x: server.x - 90 * server.scale,
+                      y: server.y,
+                      scale: server.scale,
+                      scaleY: 0.75,
+                      opacity: 0,
+                    }}
+                    animate={{
+                      x: server.x - 9 * server.scale,
+                      y: server.y - 9 * server.scale,
+                      scale: server.scale,
+                      scaleY: 0.75,
+                      opacity: 1,
+                      transition: {
+                        type: "spring",
+                        stiffness: 280,
+                        damping: 22,
+                        delay: hasAnimated ? 0 : server.delay,
+                      },
+                    }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 280,
+                      damping: 22,
+                    }}
+                  ></motion.div>
+                  <motion.img
+                    key={serverKey}
+                    src="/assets/server-trimmed.png"
+                    className="absolute pointer-events-auto"
+                    style={{
+                      zIndex: angledServersLeft.length - index,
+                      filter: `brightness(${1 - index / angledServersLeft.length + 0.25})`,
+                    }}
+                    initial={{
+                      x: server.x - 90,
+                      y: server.y,
+                      scale: server.scale,
+                      opacity: 0,
+                    }}
+                    animate={{
+                      x: server.x,
+                      y: server.y,
+                      scale: server.scale,
+                      scaleX: -1,
+                      opacity: 1,
+                      transition: {
+                        type: "spring",
+                        stiffness: 280,
+                        damping: 22,
+                        delay: hasAnimated ? 0 : server.delay,
+                      },
+                    }}
+                    whileHover={
+                      hasAnimated
+                        ? { x: server.x - server.hoverOffset }
+                        : undefined
+                    }
+                    transition={{
+                      type: "spring",
+                      stiffness: 280,
+                      damping: 22,
+                    }}
+                    onAnimationComplete={() => {
+                      setServersAnimated(
+                        (prev) => new Set([...prev, serverKey]),
+                      );
+                    }}
+                  />
+                </>
+              );
+            })}
           </div>
         </foreignObject>
       </g>
 
-      {/*<g>
-        <foreignObject x={-120} y={200} width={"100%"} height={"100%"}>
+      <g>
+        <foreignObject x={600} y={200} width={"100%"} height={"100%"}>
           <div className="pointer-events-none">
-            {angledServersLeft.map((server, index) => (
-              <motion.img
-                key={index}
-                src="/assets/server-trimmed.png"
-                className="absolute pointer-events-auto"
-                style={{ zIndex: angledServersLeft.length - index }}
-                initial={{
-                  x: server.x - 90,
-                  y: server.y,
-                  scale: server.scale,
-                  opacity: 0,
-                }}
-                animate={{
-                  x: server.x,
-                  y: server.y,
-                  scale: server.scale,
-                  scaleX: -1,
-                  opacity: 1,
-                }}
-                whileHover={{ x: server.x - server.hoverOffset }}
-                transition={{
-                  type: "spring",
-                  stiffness: 280,
-                  damping: 22,
-                  delay: server.delay,
-                }}
-              />
-            ))}
+            {angledServersRight.map((server, index) => {
+              const serverKey = `right-${index}`;
+              const hasAnimated = serversAnimated.has(serverKey);
+              return (
+                <>
+                  <motion.div
+                    key={serverKey + "div"}
+                    className="absolute pointer-events-auto bg-[#191510] border-y-4 border-l-4 border-black"
+                    style={{
+                      zIndex: angledServersRight.length - index,
+                      width: 315,
+                      height: 647,
+                    }}
+                    initial={{
+                      x: server.x + 90 * server.scale,
+                      y: server.y,
+                      scale: server.scale,
+                      scaleY: 0.75,
+                      opacity: 0,
+                    }}
+                    animate={{
+                      x: server.x + 9 * server.scale,
+                      y: server.y - 9 * server.scale,
+                      scale: server.scale,
+                      scaleY: 0.75,
+                      opacity: 1,
+                      transition: {
+                        type: "spring",
+                        stiffness: 280,
+                        damping: 22,
+                        delay: hasAnimated ? 0 : server.delay,
+                      },
+                    }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 280,
+                      damping: 22,
+                    }}
+                  ></motion.div>
+                  <motion.img
+                    key={serverKey}
+                    src="/assets/server-trimmed.png"
+                    className="absolute pointer-events-auto"
+                    style={{
+                      zIndex: angledServersRight.length - index,
+                      filter: `brightness(${1 - index / angledServersLeft.length + 0.25})`,
+                    }}
+                    initial={{
+                      x: server.x + 90 * server.scale,
+                      y: server.y,
+                      scale: server.scale,
+                      opacity: 0,
+                    }}
+                    animate={{
+                      x: server.x,
+                      y: server.y,
+                      scale: server.scale,
+                      opacity: 1,
+                      transition: {
+                        type: "spring",
+                        stiffness: 280,
+                        damping: 22,
+                        delay: hasAnimated ? 0 : server.delay,
+                      },
+                    }}
+                    whileHover={
+                      hasAnimated
+                        ? { x: server.x + server.hoverOffset }
+                        : undefined
+                    }
+                    transition={{
+                      type: "spring",
+                      stiffness: 280,
+                      damping: 22,
+                    }}
+                    onAnimationComplete={() => {
+                      setServersAnimated(
+                        (prev) => new Set([...prev, serverKey]),
+                      );
+                    }}
+                  />
+                </>
+              );
+            })}
           </div>
         </foreignObject>
-      </g>*/}
-
-      {/*<g>
-        <foreignObject
-          x={200}
-          y={200}
-          width={119.2 * 20}
-          height={89.5 * 20}
-          style={{ transform: "translate(-160px, 270px) scale(0.5)" }}
-        >
-          <img
-            src="/assets/servers.png"
-            alt="Server rack"
-            style={{ transform: "scaleX(-1)" }}
-          />
-        </foreignObject>
-      </g>*/}
+      </g>
 
       {/* Ferrari Video with scale-in animation */}
       <g>
