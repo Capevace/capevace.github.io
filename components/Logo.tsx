@@ -106,16 +106,28 @@ export const Logo = () => {
           </filter>
         </defs>
       </svg>
-      <div className="logo-container">
-        <div className="logo-lines"></div>
-        <h1 className="lazer84" itemScope itemType="https://schema.org/Person">
-          <span itemProp="givenName">Lukas</span>{" "}
-          <span className="lazer84-last" itemProp="familyName">
-            <span className="lazer84-part">Ma</span>
-            <span className="lazer84-part">te</span>
-            <span className="lazer84-part">f</span>
-            <span className="lazer84-part">f</span>
-            <span className="lazer84-part">y</span>
+      <div className="logo-container select-none group absolute top-0 left-0 p-6 z-10 group transform scale-100 hover:scale-105 hover:translate-x-2 cursor-default transition-transform duration-1000 ease-in-out">
+        <div className="logo-lines absolute w-48 sm:w-60 h-[2rem] left-0 top-[3rem] sm:top-[3.75rem] opacity-0 pointer-events-none"></div>
+        <h1
+          className="lazer84 select-none font-['Lazer84',sans-serif] text-[1.75rem] sm:text-[2.75rem] tracking-[0.15em] text-[#ffd7a3] leading-[0.85em] -rotate-[5deg] relative whitespace-nowrap"
+          itemScope
+          itemType="https://schema.org/Person"
+        >
+          <span
+            itemProp="givenName"
+            className="group-hover:translate-x-1 group-hover:translate-y-2 transition-transform duration-1000"
+          >
+            Lukas
+          </span>{" "}
+          <span
+            className="lazer84-last text-[1.5rem] group-hover:translate-x-[-7rem] group-hover:translate-y-[2.1rem] group-hover:sm:translate-y-[2.75rem] sm:group-hover:translate-x-[-10.7rem] transition-transform duration-1000 sm:text-[2.2rem] tracking-[0.08rem] inline-block transform translate-x-[-7rem] sm:translate-x-[-11rem] translate-y-[2rem] sm:translate-y-[2.5rem]"
+            itemProp="familyName"
+          >
+            <span className="lazer84-part inline-block">Ma</span>
+            <span className="lazer84-part inline-block">te</span>
+            <span className="lazer84-part inline-block">f</span>
+            <span className="lazer84-part inline-block">f</span>
+            <span className="lazer84-part inline-block">y</span>
           </span>
           <span className="sr-only">Lukas Mateffy</span>
         </h1>

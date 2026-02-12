@@ -463,7 +463,7 @@ export const RetroScene: React.FC = () => {
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      className="w-full h-full block bg-[#fcf5e5]"
+      className="w-full h-full block bg-[#fcf5e5] pointer-events-none"
       preserveAspectRatio="xMidYMid slice"
     >
       <defs>
@@ -538,6 +538,7 @@ export const RetroScene: React.FC = () => {
         width={width}
         height={height}
         fill="url(#skyGradient)"
+        className="pointer-events-none"
       />
 
       {/* Sun with sunrise animation */}
