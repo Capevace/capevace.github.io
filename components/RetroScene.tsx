@@ -845,7 +845,7 @@ export const RetroScene: React.FC = () => {
               style={{
                 transformOrigin: "center center",
                 filter:
-                  "brightness(0.85) contrast(.85) drop-shadow(0px 8px 2px rgba(0, 0, 0, 0.5))",
+                  "brightness(0.85) contrast(1.5) drop-shadow(0px 8px 2px rgba(0, 0, 0, 0.5))",
                 translate: "-170px",
               }}
             />
