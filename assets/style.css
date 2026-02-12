@@ -7,6 +7,20 @@
     padding: 1.5rem 2rem;
     pointer-events: none;
     z-index: 10;
+    animation: logoEntrance 1.5s ease-out forwards;
+}
+
+@keyframes logoEntrance {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px);
+        filter: blur(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+        filter: blur(0);
+    }
 }
 
 .lazer84 {
@@ -18,6 +32,8 @@
     line-height: 0.85em;
     transform: rotate(-5deg);
     position: relative;
+    text-shadow: 0 0 5px rgba(255, 158, 109, 0.3), 0 0 10px rgba(157, 78, 221, 0.2);
+    white-space: nowrap;
 }
 
 .lazer84:first-letter {
@@ -29,6 +45,26 @@
     letter-spacing: 0.08rem;
     transform: translateX(-11rem) translateY(2.5rem);
     display: inline-block;
+}
+
+.lazer84-part {
+    display: inline-block;
+}
+
+.lazer84-part + .lazer84-part {
+    margin-left: 0.15em;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .logo-lines {
@@ -47,6 +83,58 @@
         transparent 12%
     );
     filter: url(#sideBlur) blur(0.4px);
-    opacity: 0.5;
+    opacity: 0;
     pointer-events: none;
+    animation: linesSlide 1s ease-out forwards;
+    animation-delay: 0.8s;
+}
+
+@keyframes linesSlide {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    100% {
+        opacity: 0.5;
+        transform: translateX(0);
+    }
+}
+
+.main-nav {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2rem 2.5rem;
+}
+
+.main-nav ul {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2.5rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-weight: 600;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.main-nav a {
+    opacity: 0.5;
+    text-decoration: none;
+    color: inherit;
+}
+
+.main-nav a:hover {
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .main-nav {
+        position: relative;
+        top: 4rem;
+        right: 0;
+        padding: 1rem;
+        justify-content: flex-start;
+    }
 }

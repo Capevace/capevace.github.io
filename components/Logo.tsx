@@ -108,9 +108,17 @@ export const Logo = () => {
       </svg>
       <div className="logo-container">
         <div className="logo-lines"></div>
-        <div className="lazer84">
-          Lukas <span className="lazer84-last">Mateffy</span>
-        </div>
+        <h1 className="lazer84" itemScope itemType="https://schema.org/Person">
+          <span itemProp="givenName">Lukas</span>{" "}
+          <span className="lazer84-last" itemProp="familyName">
+            <span className="lazer84-part">Ma</span>
+            <span className="lazer84-part">te</span>
+            <span className="lazer84-part">f</span>
+            <span className="lazer84-part">f</span>
+            <span className="lazer84-part">y</span>
+          </span>
+          <span className="sr-only">Lukas Mateffy</span>
+        </h1>
       </div>
     </>
   );

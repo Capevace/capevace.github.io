@@ -8,7 +8,7 @@ const App: React.FC = () => {
     <div className="w-full h-screen relative overflow-hidden bg-neutral-900">
       <RetroScene />
       <Logo />
-      <nav className="absolute top-0 right-0 px-10 py-8">
+      <nav className="main-nav">
         <ul className="flex justify-center items-center gap-10 font-mono font-semibold [&_a]:opacity-50 [&_a]:hover:opacity-100">
           <li>
             <a href="/about">About</a>
