@@ -13,7 +13,7 @@
     font-family: "Lazer84", sans-serif;
     font-size: 2.75rem;
     letter-spacing: 0.15em;
-    color: #b70077;
+    color: #ffd7a3;
     filter: url(#fakeHalftone);
     line-height: 0.85em;
     transform: rotate(-5deg);
@@ -39,14 +39,14 @@
     top: 3.75rem;
     background-image: repeating-linear-gradient(
         180deg,
-        #2a65fd 0%,
+        #ff9e6d 0%,
         transparent 8%,
         transparent 10%,
-        #12018e 10%,
-        #12018e 12%,
+        #9d4edd 10%,
+        #7c3aed 12%,
         transparent 12%
     );
-    filter: url(#sideBlur) grayscale(1) blur(0.4px);
-    opacity: 0.6;
+    filter: url(#sideBlur) blur(0.4px);
+    opacity: 0.5;
     pointer-events: none;
 }
