@@ -1,6 +1,6 @@
 export const Logo = () => {
   return (
-    <>
+    <div>
       <svg style={{ position: "absolute", width: 0, height: 0 }}>
         <defs>
           <pattern
@@ -109,7 +109,7 @@ export const Logo = () => {
       <div className="logo-container select-none group absolute top-0 left-0 p-6 z-10 group transform scale-100 hover:scale-105 hover:translate-x-2 cursor-default transition-transform duration-[3s] ease-in-out">
         <div className="logo-lines absolute w-48 sm:w-60 h-[2rem] left-0 top-[3rem] sm:top-[3.75rem] opacity-0 pointer-events-none"></div>
         <h1
-          className="lazer84 w-64 select-none font-['Lazer84',sans-serif] text-[1.75rem] sm:text-[2.75rem] tracking-[0.15em] text-[#ffd7a3] leading-[0.85em] -rotate-[5deg] relative whitespace-nowrap"
+          className="lazer84 ml-3 w-64 select-none font-['Lazer84',sans-serif] text-[1.75rem] sm:text-[2.75rem] tracking-[0.15em] text-[#ffd7a3] leading-[0.85em] -rotate-[5deg] relative whitespace-nowrap"
           itemScope
           itemType="https://schema.org/Person"
         >
@@ -134,6 +134,10 @@ export const Logo = () => {
           <span className="sr-only">Lukas Mateffy</span>
         </h1>
       </div>
-    </>
+
+      <p className="absolute top-10 sm:top-14 left-8 logo-subtitle font-mono text-xs sm:text-sm tracking-[0.2em] mt-18 ml-0 opacity-0 overflow-hidden font-semibold whitespace-nowrap">
+        SOFTWARE RESEARCHER
+      </p>
+    </div>
   );
 };
