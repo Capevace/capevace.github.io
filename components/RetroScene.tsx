@@ -1,6 +1,11 @@
-import React, { useMemo, useState, useEffect, useRef } from "react";
+import React, { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import ferrariUrl from "../assets/ferrari-transparent-2.webm";
+
+interface RetroSceneProps {
+  frequencyData?: Uint8Array;
+  isMuted?: boolean;
+}
 
 // Palm Tree SVG Component with wave animation
 const PalmTree: React.FC<{
@@ -55,14 +60,141 @@ const PalmTree: React.FC<{
   );
 };
 
-export const RetroScene: React.FC = () => {
+export const RetroScene: React.FC<RetroSceneProps> = ({ frequencyData, isMuted = true }) => {
+  // Configuration - easily adjustable
+  const CONFIG = {
+    // Minimum frequency value to register (0-255)
+    frequencyThreshold: 30,
+    // Animation spring stiffness (higher = snappier)
+    springStiffness: 400,
+    // Animation spring damping (lower = more bounce)
+    springDamping: 25,
+    // LED configuration
+    led: {
+      // Base LED color (cyan)
+      baseColor: "0, 255, 255",
+      // Minimum opacity when music is quiet
+      minOpacity: 0.1,
+      // Maximum glow intensity
+      maxOpacity: 1,
+      // LED size in pixels (before scaling)
+      size: 8,
+      // Number of LEDs per server
+      count: 5,
+      // Vertical spacing between LEDs
+      spacing: 40,
+    },
+  };
+
   // Animation State
   const [time, setTime] = useState(0);
   const [ferrariReady, setFerrariReady] = useState(false);
   const [serversAnimated, setServersAnimated] = useState<Set<string>>(
     new Set(),
   );
+  const [hoveredServer, setHoveredServer] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Calculate LED intensity for a server based on frequency
+  const getLedIntensity = useCallback((serverIndex: number, totalServers: number) => {
+    if (isMuted || !frequencyData || frequencyData.length === 0) return CONFIG.led.minOpacity;
+
+    // Map server index to frequency bin
+    // Back servers (index 0) = lower frequencies
+    // Front servers (index 12) = higher frequencies
+    const frequencyBinCount = frequencyData.length;
+    const binIndex = Math.floor((serverIndex / (totalServers - 1)) * (frequencyBinCount - 1));
+    const frequencyValue = frequencyData[binIndex];
+
+    // Apply threshold
+    if (frequencyValue < CONFIG.frequencyThreshold) return CONFIG.led.minOpacity;
+
+    // Normalize frequency value (0-255) to opacity range
+    const normalizedValue = (frequencyValue - CONFIG.frequencyThreshold) / (255 - CONFIG.frequencyThreshold);
+    return CONFIG.led.minOpacity + (normalizedValue * (CONFIG.led.maxOpacity - CONFIG.led.minOpacity));
+  }, [frequencyData, isMuted]);
+
+  // LED Component that animates with frequency
+  const ServerLED: React.FC<{
+    serverIndex: number;
+    totalServers: number;
+    serverX: number;
+    serverY: number;
+    serverScale: number;
+    serverKey: string;
+    ledIndex: number;
+    zIndex: number;
+    hasAnimated: boolean;
+    delay: number;
+    side: 'left' | 'right';
+  }> = ({
+    serverIndex,
+    totalServers,
+    serverX,
+    serverY,
+    serverScale,
+    serverKey,
+    ledIndex,
+    zIndex,
+    hasAnimated,
+    delay,
+    side,
+  }) => {
+    const ledRow = Math.floor(ledIndex / 3);
+    const ledCol = ledIndex % 3;
+    
+    // Position LEDs on the server face (relative to server image)
+    // Server image is positioned at serverX, serverY
+    // LEDs should be placed on the visible face of the server
+    const baseOffsetX = side === 'left' ? 60 : 180; // Left vs right side of server face
+    const baseOffsetY = 80;
+    const spacingX = 30;
+    const spacingY = 40;
+    
+    const ledOffsetX = (baseOffsetX + ledCol * spacingX) * serverScale;
+    const ledOffsetY = (baseOffsetY + ledRow * spacingY) * serverScale;
+    
+    // Calculate final position
+    const finalX = serverX + ledOffsetX;
+    const finalY = serverY + ledOffsetY;
+    
+    // Get current intensity - this updates when frequencyData changes
+    const intensity = getLedIntensity(serverIndex, totalServers);
+    
+    return (
+      <motion.div
+        key={`${serverKey}-led-${ledIndex}`}
+        className="absolute rounded-full pointer-events-none"
+        style={{
+          zIndex,
+          left: 0,
+          top: 0,
+          width: CONFIG.led.size,
+          height: CONFIG.led.size,
+        }}
+        initial={{
+          x: finalX - (side === 'left' ? 90 : -90) * serverScale,
+          y: finalY,
+          scale: 0,
+          opacity: 0,
+        }}
+        animate={{
+          x: finalX,
+          y: finalY,
+          scale: serverScale,
+          opacity: 1,
+          backgroundColor: `rgba(${CONFIG.led.baseColor}, ${intensity})`,
+          boxShadow: `0 0 ${10 * intensity}px ${5 * intensity}px rgba(${CONFIG.led.baseColor}, ${intensity * 0.6})`,
+        }}
+        transition={{
+          type: "spring",
+          stiffness: CONFIG.springStiffness,
+          damping: CONFIG.springDamping,
+          delay: hasAnimated ? 0 : delay,
+        }}
+      />
+    );
+  };
 
   useEffect(() => {
     let animationFrameId: number;
@@ -640,10 +772,11 @@ export const RetroScene: React.FC = () => {
             {angledServersLeft.map((server, index) => {
               const serverKey = `left-${index}`;
               const hasAnimated = serversAnimated.has(serverKey);
+              const isHovered = hoveredServer === serverKey;
+
               return (
-                <>
+                <React.Fragment key={serverKey}>
                   <motion.div
-                    key={serverKey + "div"}
                     className="absolute pointer-events-auto bg-[#191510] border-y-4 border-l-4 border-black"
                     style={{
                       zIndex: angledServersLeft.length - index,
@@ -663,21 +796,15 @@ export const RetroScene: React.FC = () => {
                       scale: server.scale,
                       scaleY: 0.75,
                       opacity: 1,
-                      transition: {
-                        type: "spring",
-                        stiffness: 280,
-                        damping: 22,
-                        delay: hasAnimated ? 0 : server.delay,
-                      },
                     }}
                     transition={{
                       type: "spring",
-                      stiffness: 280,
-                      damping: 22,
+                      stiffness: CONFIG.springStiffness,
+                      damping: CONFIG.springDamping,
+                      delay: hasAnimated ? 0 : server.delay,
                     }}
                   ></motion.div>
                   <motion.img
-                    key={serverKey}
                     src="/assets/server-trimmed.png"
                     className="absolute pointer-events-auto"
                     style={{
@@ -696,12 +823,6 @@ export const RetroScene: React.FC = () => {
                       scale: server.scale,
                       scaleX: -1,
                       opacity: 1,
-                      transition: {
-                        type: "spring",
-                        stiffness: 280,
-                        damping: 22,
-                        delay: hasAnimated ? 0 : server.delay,
-                      },
                     }}
                     whileHover={
                       hasAnimated
@@ -710,16 +831,36 @@ export const RetroScene: React.FC = () => {
                     }
                     transition={{
                       type: "spring",
-                      stiffness: 280,
-                      damping: 22,
+                      stiffness: CONFIG.springStiffness,
+                      damping: CONFIG.springDamping,
+                      delay: hasAnimated ? 0 : server.delay,
                     }}
                     onAnimationComplete={() => {
                       setServersAnimated(
                         (prev) => new Set([...prev, serverKey]),
                       );
                     }}
+                    onMouseEnter={() => setHoveredServer(serverKey)}
+                    onMouseLeave={() => setHoveredServer(null)}
                   />
-                </>
+                  {/* LEDs */}
+                  {Array.from({ length: CONFIG.led.count }).map((_, ledIndex) => (
+                    <ServerLED
+                      key={`${serverKey}-led-${ledIndex}`}
+                      serverIndex={index}
+                      totalServers={angledServersLeft.length}
+                      serverX={server.x}
+                      serverY={server.y}
+                      serverScale={server.scale}
+                      serverKey={serverKey}
+                      ledIndex={ledIndex}
+                      zIndex={angledServersLeft.length - index + 1}
+                      hasAnimated={hasAnimated}
+                      delay={server.delay}
+                      side="left"
+                    />
+                  ))}
+                </React.Fragment>
               );
             })}
           </div>
@@ -732,10 +873,11 @@ export const RetroScene: React.FC = () => {
             {angledServersRight.map((server, index) => {
               const serverKey = `right-${index}`;
               const hasAnimated = serversAnimated.has(serverKey);
+              const isHovered = hoveredServer === serverKey;
+
               return (
-                <>
+                <React.Fragment key={serverKey}>
                   <motion.div
-                    key={serverKey + "div"}
                     className="absolute pointer-events-auto bg-[#191510] border-y-4 border-l-4 border-black"
                     style={{
                       zIndex: angledServersRight.length - index,
@@ -755,26 +897,20 @@ export const RetroScene: React.FC = () => {
                       scale: server.scale,
                       scaleY: 0.75,
                       opacity: 1,
-                      transition: {
-                        type: "spring",
-                        stiffness: 280,
-                        damping: 22,
-                        delay: hasAnimated ? 0 : server.delay,
-                      },
                     }}
                     transition={{
                       type: "spring",
-                      stiffness: 280,
-                      damping: 22,
+                      stiffness: CONFIG.springStiffness,
+                      damping: CONFIG.springDamping,
+                      delay: hasAnimated ? 0 : server.delay,
                     }}
                   ></motion.div>
                   <motion.img
-                    key={serverKey}
                     src="/assets/server-trimmed.png"
                     className="absolute pointer-events-auto"
                     style={{
                       zIndex: angledServersRight.length - index,
-                      filter: `brightness(${1 - index / angledServersLeft.length + 0.25})`,
+                      filter: `brightness(${1 - index / angledServersRight.length + 0.25})`,
                     }}
                     initial={{
                       x: server.x + 90 * server.scale,
@@ -787,12 +923,6 @@ export const RetroScene: React.FC = () => {
                       y: server.y,
                       scale: server.scale,
                       opacity: 1,
-                      transition: {
-                        type: "spring",
-                        stiffness: 280,
-                        damping: 22,
-                        delay: hasAnimated ? 0 : server.delay,
-                      },
                     }}
                     whileHover={
                       hasAnimated
@@ -801,16 +931,36 @@ export const RetroScene: React.FC = () => {
                     }
                     transition={{
                       type: "spring",
-                      stiffness: 280,
-                      damping: 22,
+                      stiffness: CONFIG.springStiffness,
+                      damping: CONFIG.springDamping,
+                      delay: hasAnimated ? 0 : server.delay,
                     }}
                     onAnimationComplete={() => {
                       setServersAnimated(
                         (prev) => new Set([...prev, serverKey]),
                       );
                     }}
+                    onMouseEnter={() => setHoveredServer(serverKey)}
+                    onMouseLeave={() => setHoveredServer(null)}
                   />
-                </>
+                  {/* LEDs */}
+                  {Array.from({ length: CONFIG.led.count }).map((_, ledIndex) => (
+                    <ServerLED
+                      key={`${serverKey}-led-${ledIndex}`}
+                      serverIndex={index}
+                      totalServers={angledServersRight.length}
+                      serverX={server.x}
+                      serverY={server.y}
+                      serverScale={server.scale}
+                      serverKey={serverKey}
+                      ledIndex={ledIndex}
+                      zIndex={angledServersRight.length - index + 1}
+                      hasAnimated={hasAnimated}
+                      delay={server.delay}
+                      side="right"
+                    />
+                  ))}
+                </React.Fragment>
               );
             })}
           </div>

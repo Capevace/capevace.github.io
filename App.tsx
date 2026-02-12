@@ -1,12 +1,62 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import { RetroScene } from "./components/RetroScene";
 import { Logo } from "./components/Logo";
+import Lanyard from "./components/Lanyard";
 import "./assets/style.css";
 
 const App: React.FC = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [hasStarted, setHasStarted] = useState(false);
+  const [frequencyData, setFrequencyData] = useState<Uint8Array>(new Uint8Array(0));
+  const [showLanyard, setShowLanyard] = useState(false);
+
+  // Initialize Web Audio API - only once when audio element is available
+  useEffect(() => {
+    if (!audioRef.current || sourceRef.current) return;
+
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const analyser = audioContext.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.8;
+
+      const source = audioContext.createMediaElementSource(audioRef.current);
+      source.connect(analyser);
+      analyser.connect(audioContext.destination);
+
+      audioContextRef.current = audioContext;
+      analyserRef.current = analyser;
+      sourceRef.current = source;
+    } catch (error) {
+      console.error('Failed to initialize audio context:', error);
+    }
+
+    // Don't close the audio context on cleanup - we want it to persist
+    // The browser will clean it up when the page is closed
+  }, []);
+
+  // Update frequency data when audio is playing
+  useEffect(() => {
+    if (isMuted || !analyserRef.current) return;
+
+    const analyser = analyserRef.current;
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+
+    let animationId: number;
+    const updateFrequencyData = () => {
+      analyser.getByteFrequencyData(dataArray);
+      setFrequencyData(new Uint8Array(dataArray));
+      animationId = requestAnimationFrame(updateFrequencyData);
+    };
+
+    updateFrequencyData();
+    return () => cancelAnimationFrame(animationId);
+  }, [isMuted]);
 
   const toggleAudio = async () => {
     if (!audioRef.current) return;
@@ -16,9 +66,23 @@ const App: React.FC = () => {
       audioRef.current.currentTime = 0;
       audioRef.current.volume = 0.5;
       audioRef.current.muted = false;
-      await audioRef.current.play();
-      setHasStarted(true);
-      setIsMuted(false);
+      
+      // Resume AudioContext if suspended (browser autoplay policy)
+      if (audioContextRef.current?.state === 'suspended') {
+        try {
+          await audioContextRef.current.resume();
+        } catch (e) {
+          console.error('Failed to resume audio context:', e);
+        }
+      }
+      
+      try {
+        await audioRef.current.play();
+        setHasStarted(true);
+        setIsMuted(false);
+      } catch (e) {
+        console.error('Failed to play audio:', e);
+      }
     } else {
       // Just toggle mute
       audioRef.current.muted = !isMuted;
@@ -26,17 +90,34 @@ const App: React.FC = () => {
     }
   };
 
+  const handleAboutClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setShowLanyard(true);
+  };
+
+  const handleCloseLanyard = () => {
+    setShowLanyard(false);
+  };
+
   return (
     <div className="w-full h-screen relative overflow-hidden bg-neutral-900">
       <audio loop ref={audioRef}>
         <source src="/assets/bg.mp3" type="audio/mpeg" />
       </audio>
-      <RetroScene />
+      <RetroScene frequencyData={frequencyData} isMuted={isMuted} />
       <Logo />
+      <Lanyard 
+        isOpen={showLanyard} 
+        onClose={handleCloseLanyard}
+        position={[0, 0, 30]}
+        gravity={[0, -40, 0]}
+        fov={20}
+        transparent={true}
+      />
       <nav className="absolute top-0 right-0 px-8 py-8 md:px-18 md:py-14">
         <ul className="flex flex-col md:flex-row text-right md:text-left md:justify-center md:items-center gap-2 md:gap-10 font-mono font-semibold [&_a]:opacity-50 [&_a]:hover:opacity-100">
           <li>
-            <a href="/about">About</a>
+            <a href="#about" onClick={handleAboutClick}>About</a>
           </li>
           <li>
             <a href="/contact">Projects</a>

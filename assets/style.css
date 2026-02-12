@@ -17,19 +17,7 @@
 }
 
 .logo-subtitle {
-    animation: typewriter 1.5s steps(18) 1.4s forwards;
-    animation-delay: 1.2s;
-}
-
-@keyframes typewriter {
-    0% {
-        opacity: 0.5;
-        width: 0;
-    }
-    100% {
-        opacity: 0.5;
-        width: 100%;
-    }
+    /* Animation now handled by DecryptedText component */
 }
 
 .lazer84:first-letter {

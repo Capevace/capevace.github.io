@@ -1,3 +1,5 @@
+import DecryptedText from './DecryptedText';
+
 export const Logo = () => {
   return (
     <div>
@@ -69,9 +71,9 @@ export const Logo = () => {
             <feOffset dx="1" dy="1" in="BEVEL_10" result="BEVEL_20" />
             <feOffset dx="2" dy="2" in="BEVEL_10" result="BEVEL_30" />
             <feOffset dx="3" dy="3" in="BEVEL_10" result="BEVEL_40" />
-            <feFlood flood-color="#ff9e6d" result="color1" />
-            <feFlood flood-color="#9d4edd" result="color2" />
-            <feFlood flood-color="#7c3aed" result="color3" />
+            <feFlood floodColor="#ff9e6d" result="color1" />
+            <feFlood floodColor="#9d4edd" result="color2" />
+            <feFlood floodColor="#7c3aed" result="color3" />
             <feComposite
               in2="BEVEL_20"
               in="color1"
@@ -135,9 +137,20 @@ export const Logo = () => {
         </h1>
       </div>
 
-      <p className="absolute top-10 sm:top-14 left-8 logo-subtitle font-mono text-xs sm:text-sm tracking-[0.2em] mt-18 ml-0 opacity-0 overflow-hidden font-semibold whitespace-nowrap">
-        SOFTWARE RESEARCHER
-      </p>
+      <div 
+        className="absolute top-10 sm:top-14 left-8 logo-subtitle font-mono text-xs sm:text-sm tracking-[0.2em] mt-18 ml-0 opacity-50 font-semibold whitespace-nowrap"
+        itemProp="jobTitle"
+      >
+        <DecryptedText
+          text="SOFTWARE RESEARCHER"
+          animateOn="view"
+          sequential={true}
+          speed={60}
+          maxIterations={18}
+          revealDirection="start"
+          characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*"
+        />
+      </div>
     </div>
   );
 };
