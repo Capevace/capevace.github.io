@@ -9,7 +9,13 @@ function MyApp({ Component, pageProps }) {
 
 	// return <Component {...pageProps} />;
 	return (
-		<PlausibleProvider domain="mateffy.me" trackOutboundLinks customDomain="https://statistics.mateffy.me">
+		<PlausibleProvider 
+			domain="mateffy.me" 
+			customDomain="https://plausible.claw.events"
+			trackOutboundLinks 
+			trackFileDownloads
+			hash
+		>
 			<Component {...pageProps} />
 		</PlausibleProvider>
 	);
