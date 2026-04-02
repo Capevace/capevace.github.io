@@ -1,4 +1,10 @@
-import React, { useMemo, useState, useEffect, useRef, useCallback } from "react";
+import React, {
+  useMemo,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ferrariUrl from "../assets/ferrari-transparent-2.webm";
 
@@ -9,7 +15,12 @@ export interface RetroSceneProps {
   isMuted?: boolean;
   isExiting?: boolean;
   mode?: SceneMode;
-  projects?: Array<{ id: string; title: string; description: string; link: string }>;
+  projects?: Array<{
+    id: string;
+    title: string;
+    description: string;
+    link: string;
+  }>;
   svgRef?: React.RefObject<SVGSVGElement | null>;
 }
 
@@ -20,25 +31,58 @@ const PalmTree: React.FC<{
   scale: number;
   flip?: boolean;
   delay?: number;
-}> = ({ x, y, scale, flip = false, delay = 0 }) => {
+  isExiting?: boolean;
+  isReturning?: boolean;
+}> = ({
+  x,
+  y,
+  scale,
+  flip = false,
+  delay = 0,
+  isExiting = false,
+  isReturning = false,
+}) => {
   const treeScale = flip ? -scale : scale;
+
+  // Calculate delays: compressed for return, normal for entrance
+  const entranceDelay = isReturning ? delay * 0.5 : delay;
+  const exitDelay = delay * 0.3;
 
   return (
     <motion.g
-      initial={{ opacity: 0, rotate: flip ? 15 : -15 }}
-      animate={{ opacity: 1, rotate: 0 }}
-      transition={{
-        duration: 1.2,
-        delay,
-        ease: [0.25, 0.46, 0.45, 0.94],
-      }}
+      initial={{ opacity: 0, y: 100, rotate: flip ? 15 : -15 }}
+      animate={
+        isExiting
+          ? { opacity: 0, y: 150, rotate: flip ? 20 : -20 }
+          : { opacity: 1, y: 0, rotate: 0 }
+      }
+      transition={
+        isExiting
+          ? {
+              type: "tween",
+              delay: exitDelay,
+              duration: 0.4,
+            }
+          : isReturning
+            ? {
+                type: "spring",
+                stiffness: 300,
+                damping: 25,
+                delay: entranceDelay,
+              }
+            : {
+                duration: 1.2,
+                delay: entranceDelay,
+                ease: [0.25, 0.46, 0.45, 0.94],
+              }
+      }
       style={{ transformOrigin: `${x}px ${y}px` }}
     >
       <motion.g
-        animate={{ rotate: [0, flip ? 2 : -2, 0] }}
+        animate={isExiting ? { rotate: 0 } : { rotate: [0, flip ? 2 : -2, 0] }}
         transition={{
           duration: 6,
-          repeat: Infinity,
+          repeat: isExiting ? 0 : Infinity,
           ease: "easeInOut",
           delay: delay + 1.2,
         }}
@@ -66,13 +110,13 @@ const PalmTree: React.FC<{
   );
 };
 
-export const RetroScene: React.FC<RetroSceneProps> = ({ 
-  frequencyData, 
-  isMuted = true, 
+export const RetroScene: React.FC<RetroSceneProps> = ({
+  frequencyData,
+  isMuted = true,
   isExiting = false,
   mode = "servers",
   projects = [],
-  svgRef 
+  svgRef,
 }) => {
   // Configuration - easily adjustable
   const CONFIG = {
@@ -101,31 +145,74 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
 
   // Animation State
   const [time, setTime] = useState(0);
-  const [ferrariReady, setFerrariReady] = useState(false);
   const [serversAnimated, setServersAnimated] = useState<Set<string>>(
     new Set(),
   );
   const [hoveredServer, setHoveredServer] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  // Track previous isExiting to detect Home->About vs About->Home transitions
+  const prevIsExitingRef = useRef(isExiting);
+  const [isReturning, setIsReturning] = useState(false);
+
+  // Helper to calculate server animation delays
+  const getServerDelay = useCallback(
+    (serverDelay: number, index: number, hasAnimated: boolean) => {
+      if (isExiting) return index * 0.03;
+      if (hasAnimated) return 0;
+      if (isReturning) return 0.6 + serverDelay * 0.5;
+      // Initial load: base 3.25s + stagger with 0.75x multiplier (offset by ~5s from original delay calculation)
+      return Math.max(0, 3.25 + (serverDelay - 5) * 0.75);
+    },
+    [isExiting, isReturning],
+  );
+
+  // Detect transition direction
+  useEffect(() => {
+    const prevIsExiting = prevIsExitingRef.current;
+    prevIsExitingRef.current = isExiting;
+
+    if (prevIsExiting && !isExiting) {
+      // Coming back from About/Projects -> Home (returning mode with compressed timing)
+      setIsReturning(true);
+      // Clear serversAnimated so entrance animations replay with compressed delays
+      setServersAnimated(new Set());
+    } else if (isExiting) {
+      // Going to About/Projects
+      setIsReturning(false);
+    }
+  }, [isExiting]);
+
   // Calculate LED intensity for a server based on frequency
-  const getLedIntensity = useCallback((serverIndex: number, totalServers: number) => {
-    if (isMuted || !frequencyData || frequencyData.length === 0) return CONFIG.led.minOpacity;
+  const getLedIntensity = useCallback(
+    (serverIndex: number, totalServers: number) => {
+      if (isMuted || !frequencyData || frequencyData.length === 0)
+        return CONFIG.led.minOpacity;
 
-    // Map server index to frequency bin
-    // Back servers (index 0) = lower frequencies
-    // Front servers (index 12) = higher frequencies
-    const frequencyBinCount = frequencyData.length;
-    const binIndex = Math.floor((serverIndex / (totalServers - 1)) * (frequencyBinCount - 1));
-    const frequencyValue = frequencyData[binIndex];
+      // Map server index to frequency bin
+      // Back servers (index 0) = lower frequencies
+      // Front servers (index 12) = higher frequencies
+      const frequencyBinCount = frequencyData.length;
+      const binIndex = Math.floor(
+        (serverIndex / (totalServers - 1)) * (frequencyBinCount - 1),
+      );
+      const frequencyValue = frequencyData[binIndex];
 
-    // Apply threshold
-    if (frequencyValue < CONFIG.frequencyThreshold) return CONFIG.led.minOpacity;
+      // Apply threshold
+      if (frequencyValue < CONFIG.frequencyThreshold)
+        return CONFIG.led.minOpacity;
 
-    // Normalize frequency value (0-255) to opacity range
-    const normalizedValue = (frequencyValue - CONFIG.frequencyThreshold) / (255 - CONFIG.frequencyThreshold);
-    return CONFIG.led.minOpacity + (normalizedValue * (CONFIG.led.maxOpacity - CONFIG.led.minOpacity));
-  }, [frequencyData, isMuted]);
+      // Normalize frequency value (0-255) to opacity range
+      const normalizedValue =
+        (frequencyValue - CONFIG.frequencyThreshold) /
+        (255 - CONFIG.frequencyThreshold);
+      return (
+        CONFIG.led.minOpacity +
+        normalizedValue * (CONFIG.led.maxOpacity - CONFIG.led.minOpacity)
+      );
+    },
+    [frequencyData, isMuted],
+  );
 
   // LED Component that animates with frequency
   const ServerLED: React.FC<{
@@ -139,7 +226,7 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
     zIndex: number;
     hasAnimated: boolean;
     delay: number;
-    side: 'left' | 'right';
+    side: "left" | "right";
   }> = ({
     serverIndex,
     totalServers,
@@ -155,25 +242,25 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
   }) => {
     const ledRow = Math.floor(ledIndex / 3);
     const ledCol = ledIndex % 3;
-    
+
     // Position LEDs on the server face (relative to server image)
     // Server image is positioned at serverX, serverY
     // LEDs should be placed on the visible face of the server
-    const baseOffsetX = side === 'left' ? 60 : 180; // Left vs right side of server face
+    const baseOffsetX = side === "left" ? 60 : 180; // Left vs right side of server face
     const baseOffsetY = 80;
     const spacingX = 30;
     const spacingY = 40;
-    
+
     const ledOffsetX = (baseOffsetX + ledCol * spacingX) * serverScale;
     const ledOffsetY = (baseOffsetY + ledRow * spacingY) * serverScale;
-    
+
     // Calculate final position
     const finalX = serverX + ledOffsetX;
     const finalY = serverY + ledOffsetY;
-    
+
     // Get current intensity - this updates when frequencyData changes
     const intensity = getLedIntensity(serverIndex, totalServers);
-    
+
     return (
       <motion.div
         key={`${serverKey}-led-${ledIndex}`}
@@ -186,7 +273,7 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
           height: CONFIG.led.size,
         }}
         initial={{
-          x: finalX - (side === 'left' ? 90 : -90) * serverScale,
+          x: finalX - (side === "left" ? 90 : -90) * serverScale,
           y: finalY,
           scale: 0,
           opacity: 0,
@@ -218,13 +305,6 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
     animationFrameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrameId);
   }, []);
-
-  // Start video after ferrari animation completes
-  useEffect(() => {
-    if (ferrariReady && videoRef.current) {
-      videoRef.current.play();
-    }
-  }, [ferrariReady]);
 
   // Scene Dimensions
   const width = 1200;
@@ -613,171 +693,264 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
         exit={{ opacity: 0, y: 50 }}
         transition={{ duration: 0.5, ease: "easeInOut" }}
         className="w-full h-full"
-        style={{ display: isExiting ? 'block' : 'block' }}
+        style={{ display: isExiting ? "block" : "block" }}
       >
-    <svg
-      ref={svgRef}
-      viewBox={`0 0 ${width} ${height}`}
-      className="w-full h-full block bg-[#fcf5e5] pointer-events-none"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <defs>
-        <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={colors.skyTop} />
-          <stop offset="60%" stopColor={colors.skyBottom} />
-          <stop offset="100%" stopColor="#ffaf7b" />
-        </linearGradient>
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full h-full block bg-[#fcf5e5] pointer-events-none"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <defs>
+            <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={colors.skyTop} />
+              <stop offset="60%" stopColor={colors.skyBottom} />
+              <stop offset="100%" stopColor="#ffaf7b" />
+            </linearGradient>
 
-        <linearGradient id="sunGradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={colors.sunGradientTop} />
-          <stop offset="100%" stopColor={colors.sunGradientBottom} />
-        </linearGradient>
+            <linearGradient id="sunGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={colors.sunGradientTop} />
+              <stop offset="100%" stopColor={colors.sunGradientBottom} />
+            </linearGradient>
 
-        <filter id="sunGlow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur" />
-          <feColorMatrix
-            in="blur"
-            type="matrix"
-            values="1 0 0 0 0  0 0.9 0 0 0  0 0 0.2 0 0  0 0 0 1 0"
-            result="coloredBlur"
-          />
-          <feMerge>
-            <feMergeNode in="coloredBlur" />
-            <feMergeNode in="coloredBlur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
+            <filter id="sunGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur
+                in="SourceGraphic"
+                stdDeviation="15"
+                result="blur"
+              />
+              <feColorMatrix
+                in="blur"
+                type="matrix"
+                values="1 0 0 0 0  0 0.9 0 0 0  0 0 0.2 0 0  0 0 0 1 0"
+                result="coloredBlur"
+              />
+              <feMerge>
+                <feMergeNode in="coloredBlur" />
+                <feMergeNode in="coloredBlur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
 
-        <filter id="gridGlow">
-          <feGaussianBlur stdDeviation="2" result="coloredBlur" />
-          <feMerge>
-            <feMergeNode in="coloredBlur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
+            <filter id="gridGlow">
+              <feGaussianBlur stdDeviation="2" result="coloredBlur" />
+              <feMerge>
+                <feMergeNode in="coloredBlur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
 
-        <filter id="noiseFilter">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.8"
-            numOctaves="3"
-            stitchTiles="stitch"
-            result="noise"
-          />
-          <feColorMatrix
-            type="matrix"
-            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.4 0"
-            in="noise"
-            result="coloredNoise"
-          />
-          <feBlend in="SourceGraphic" in2="coloredNoise" mode="overlay" />
-        </filter>
+            <filter id="noiseFilter">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.8"
+                numOctaves="3"
+                stitchTiles="stitch"
+                result="noise"
+              />
+              <feColorMatrix
+                type="matrix"
+                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.4 0"
+                in="noise"
+                result="coloredNoise"
+              />
+              <feBlend in="SourceGraphic" in2="coloredNoise" mode="overlay" />
+            </filter>
 
-        <clipPath id="gridClip">
-          <rect x="0" y={horizonY} width={width} height={height - horizonY} />
-        </clipPath>
-        <clipPath id="serverClip">
+            <clipPath id="gridClip">
+              <rect
+                x="0"
+                y={horizonY}
+                width={width}
+                height={height - horizonY}
+              />
+            </clipPath>
+            <clipPath id="serverClip">
+              <rect
+                x="0"
+                y={horizonY - 260}
+                width={width}
+                height={height - horizonY + 260}
+              />
+            </clipPath>
+          </defs>
+
+          {/* Background / Sky */}
           <rect
             x="0"
-            y={horizonY - 260}
+            y="0"
             width={width}
-            height={height - horizonY + 260}
+            height={height}
+            fill="url(#skyGradient)"
+            className="pointer-events-none"
           />
-        </clipPath>
-      </defs>
 
-      {/* Background / Sky */}
-      <rect
-        x="0"
-        y="0"
-        width={width}
-        height={height}
-        fill="url(#skyGradient)"
-        className="pointer-events-none"
-      />
+          {/* Sun with sunrise animation */}
+          <motion.g
+            initial={{ y: 150, opacity: 0, filter: "blur(20px)" }}
+            animate={
+              isExiting
+                ? { y: 200, opacity: 0, filter: "blur(10px)" }
+                : { y: 0, opacity: 1, filter: "blur(5px)" }
+            }
+            transition={
+              isExiting
+                ? {
+                    type: "tween",
+                    delay: 0.1,
+                    duration: 0.5,
+                  }
+                : isReturning
+                  ? {
+                      type: "spring",
+                      stiffness: 100,
+                      damping: 20,
+                      delay: 0.2,
+                    }
+                  : {
+                      duration: 5,
+                      delay: 0.75,
+                      ease: [0.25, 0.46, 0.45, 0.94],
+                    }
+            }
+          >
+            <g
+              style={{
+                transformOrigin: `${sunCenterX}px ${sunCenterY}px`,
+                transform: `scale(${sunGlowScale})`,
+              }}
+            >
+              <circle
+                cx={sunCenterX}
+                cy={sunCenterY}
+                r={sunRadius + 20}
+                fill="url(#sunGradient)"
+                opacity="0.4"
+                filter="url(#sunGlow)"
+              />
+            </g>
+            <circle
+              cx={sunCenterX}
+              cy={sunCenterY}
+              r={sunRadius}
+              fill="url(#sunGradient)"
+              filter="url(#sunGlow)"
+            />
+          </motion.g>
 
-      {/* Sun with sunrise animation */}
-      <motion.g
-        initial={{ y: 150, opacity: 0, filter: "blur(20px)" }}
-        animate={{ y: 0, opacity: 1, filter: "blur(5px)" }}
-        transition={{
-          duration: 5,
-          delay: 0.75,
-          ease: [0.25, 0.46, 0.45, 0.94],
-        }}
-      >
-        <g
-          style={{
-            transformOrigin: `${sunCenterX}px ${sunCenterY}px`,
-            transform: `scale(${sunGlowScale})`,
-          }}
-        >
-          <circle
-            cx={sunCenterX}
-            cy={sunCenterY}
-            r={sunRadius + 20}
-            fill="url(#sunGradient)"
-            opacity="0.4"
-            filter="url(#sunGlow)"
-          />
-        </g>
-        <circle
-          cx={sunCenterX}
-          cy={sunCenterY}
-          r={sunRadius}
-          fill="url(#sunGradient)"
-          filter="url(#sunGlow)"
-        />
-      </motion.g>
+          {/* Mountains - animate in from left and right */}
+          <motion.g
+            initial={{ opacity: 0, x: -150, y: 50 }}
+            animate={
+              isExiting
+                ? { opacity: 0, x: -100, y: 100 }
+                : { opacity: 1, x: 0, y: 0 }
+            }
+            transition={
+              isExiting
+                ? {
+                    type: "tween",
+                    delay: 0.15,
+                    duration: 0.4,
+                  }
+                : isReturning
+                  ? {
+                      type: "tween",
+                      delay: 0.15,
+                      duration: 0.4,
+                    }
+                  : {
+                      duration: 2,
+                      delay: 0.4,
+                      ease: "easeOut",
+                    }
+            }
+          >
+            {leftMountainRanges}
+          </motion.g>
+          <motion.g
+            initial={{ opacity: 0, x: 150, y: 50 }}
+            animate={
+              isExiting
+                ? { opacity: 0, x: 100, y: 100 }
+                : { opacity: 1, x: 0, y: 0 }
+            }
+            transition={
+              isExiting
+                ? {
+                    type: "tween",
+                    delay: 0.2,
+                    duration: 0.4,
+                  }
+                : isReturning
+                  ? {
+                      type: "tween",
+                      delay: 0.2,
+                      duration: 0.4,
+                    }
+                  : {
+                      duration: 2,
+                      delay: 0.4,
+                      ease: "easeOut",
+                    }
+            }
+          >
+            {rightMountainRanges}
+          </motion.g>
 
-      {/* Mountains - animate in from left and right */}
-      <motion.g
-        initial={{ opacity: 0.5, x: -150, y: 50 }}
-        animate={{ opacity: 1, x: 0, y: 0 }}
-        transition={{
-          duration: 2,
-          delay: 0.2,
-          ease: "easeOut",
-        }}
-      >
-        {leftMountainRanges}
-      </motion.g>
-      <motion.g
-        initial={{ opacity: 0.5, x: 150, y: 50 }}
-        animate={{ opacity: 1, x: 0, y: 0 }}
-        transition={{ duration: 2, delay: 0.2, ease: "easeOut" }}
-      >
-        {rightMountainRanges}
-      </motion.g>
+          {/* Grid Floor */}
+          <motion.g
+            clipPath="url(#gridClip)"
+            initial={{ opacity: 0 }}
+            animate={isExiting ? { opacity: 0 } : { opacity: 1 }}
+            transition={
+              isExiting
+                ? {
+                    type: "tween",
+                    delay: 0.1,
+                    duration: 0.4,
+                  }
+                : isReturning
+                  ? {
+                      type: "spring",
+                      stiffness: 200,
+                      damping: 25,
+                      delay: 0.35,
+                    }
+                  : {
+                      duration: 1,
+                      delay: 0.2,
+                    }
+            }
+          >
+            <rect
+              x="0"
+              y={horizonY}
+              width={width}
+              height={height - horizonY}
+              fill={colors.gridBg}
+            />
+            <g filter="url(#gridGlow)">
+              {verticalGridLines}
+              {horizontalGridLines}
+            </g>
+          </motion.g>
 
-      {/* Grid Floor */}
-      <g clipPath="url(#gridClip)">
-        <rect
-          x="0"
-          y={horizonY}
-          width={width}
-          height={height - horizonY}
-          fill={colors.gridBg}
-        />
-        <g filter="url(#gridGlow)">
-          {verticalGridLines}
-          {horizontalGridLines}
-        </g>
-      </g>
+          {/* Palm Trees */}
+          {palmTrees.map((palm, i) => (
+            <PalmTree
+              key={i}
+              x={palm.x}
+              y={palm.y}
+              scale={palm.scale}
+              flip={palm.flip}
+              delay={isReturning ? palm.delay * 0.5 : palm.delay}
+              isExiting={isExiting}
+              isReturning={isReturning}
+            />
+          ))}
 
-      {/* Palm Trees */}
-      {palmTrees.map((palm, i) => (
-        <PalmTree
-          key={i}
-          x={palm.x}
-          y={palm.y}
-          scale={palm.scale}
-          flip={palm.flip}
-          delay={palm.delay}
-        />
-      ))}
-
-      {/*<g>
+          {/*<g>
         <foreignObject
           x={400}
           y={200}
@@ -789,254 +962,381 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
         </foreignObject>
       </g>*/}
 
-      <g>
-        <foreignObject x={-120} y={200} width={720} height={"100%"}>
-          <div className="pointer-events-none">
-            {angledServersLeft.map((server, index) => {
-              const serverKey = `left-${index}`;
-              const hasAnimated = serversAnimated.has(serverKey);
-              const isHovered = hoveredServer === serverKey;
+          <g>
+            <foreignObject x={-120} y={200} width={720} height={"100%"}>
+              <div className="pointer-events-none">
+                {angledServersLeft.map((server, index) => {
+                  const serverKey = `left-${index}`;
+                  const hasAnimated = serversAnimated.has(serverKey);
+                  const isHovered = hoveredServer === serverKey;
 
-              return (
-                <React.Fragment key={serverKey}>
-                  <motion.div
-                    className="absolute pointer-events-auto bg-[#191510] border-y-4 border-l-4 border-black"
-                    style={{
-                      zIndex: angledServersLeft.length - index,
-                      width: 315,
-                      height: 647,
-                    }}
-                    initial={{
-                      x: server.x - 90 * server.scale,
-                      y: server.y,
-                      scale: server.scale,
-                      scaleY: 0.75,
-                      opacity: 0,
-                    }}
-                    animate={{
-                      x: server.x - 9 * server.scale,
-                      y: server.y - 9 * server.scale,
-                      scale: server.scale,
-                      scaleY: 0.75,
-                      opacity: 1,
-                    }}
-                    transition={{
-                      type: "spring",
-                      stiffness: CONFIG.springStiffness,
-                      damping: CONFIG.springDamping,
-                      delay: hasAnimated ? 0 : server.delay,
-                    }}
-                  ></motion.div>
-                  <motion.img
-                    src="/assets/server-trimmed.png"
-                    className="absolute pointer-events-auto"
-                    style={{
-                      zIndex: angledServersLeft.length - index,
-                      filter: `brightness(${1 - index / angledServersLeft.length + 0.25})`,
-                    }}
-                    initial={{
-                      x: server.x - 90,
-                      y: server.y,
-                      scale: server.scale,
-                      opacity: 0,
-                    }}
-                    animate={{
-                      x: server.x,
-                      y: server.y,
-                      scale: server.scale,
-                      scaleX: -1,
-                      opacity: 1,
-                    }}
-                    whileHover={
-                      hasAnimated
-                        ? { x: server.x - server.hoverOffset }
-                        : undefined
+                  return (
+                    <React.Fragment key={serverKey}>
+                      <motion.div
+                        className="absolute pointer-events-auto bg-[#191510] border-y-4 border-l-4 border-black"
+                        style={{
+                          zIndex: angledServersLeft.length - index,
+                          width: 315,
+                          height: 647,
+                        }}
+                        initial={{
+                          x: server.x - 90 * server.scale,
+                          y: server.y,
+                          scale: server.scale,
+                          scaleY: 0.75,
+                          opacity: 0,
+                        }}
+                        animate={
+                          isExiting
+                            ? {
+                                x: server.x - 9 * server.scale,
+                                y: server.y + 100,
+                                scale: server.scale,
+                                scaleY: 0.75,
+                                opacity: 0,
+                              }
+                            : {
+                                x: server.x - 9 * server.scale,
+                                y: server.y - 9 * server.scale,
+                                scale: server.scale,
+                                scaleY: 0.75,
+                                opacity: 1,
+                              }
+                        }
+                        transition={{
+                          type: isExiting ? "tween" : "spring",
+                          stiffness: isExiting
+                            ? undefined
+                            : CONFIG.springStiffness,
+                          damping: isExiting ? undefined : CONFIG.springDamping,
+                          delay: getServerDelay(
+                            server.delay,
+                            index,
+                            hasAnimated,
+                          ),
+                          duration: isExiting ? 0.3 : undefined,
+                        }}
+                      ></motion.div>
+                      <motion.img
+                        src="/assets/server-trimmed.png"
+                        className="absolute pointer-events-auto"
+                        style={{
+                          zIndex: angledServersLeft.length - index,
+                          filter: `brightness(${1 - index / angledServersLeft.length + 0.25})`,
+                        }}
+                        initial={{
+                          x: server.x - 90,
+                          y: server.y,
+                          scale: server.scale,
+                          opacity: 0,
+                        }}
+                        animate={
+                          isExiting
+                            ? {
+                                x: server.x,
+                                y: server.y + 100,
+                                scale: server.scale,
+                                scaleX: -1,
+                                opacity: 0,
+                              }
+                            : {
+                                x: server.x,
+                                y: server.y,
+                                scale: server.scale,
+                                scaleX: -1,
+                                opacity: 1,
+                              }
+                        }
+                        whileHover={
+                          !isExiting && hasAnimated
+                            ? { x: server.x - server.hoverOffset }
+                            : undefined
+                        }
+                        transition={{
+                          type: isExiting ? "tween" : "spring",
+                          stiffness: isExiting
+                            ? undefined
+                            : CONFIG.springStiffness,
+                          damping: isExiting ? undefined : CONFIG.springDamping,
+                          delay: getServerDelay(
+                            server.delay,
+                            index,
+                            hasAnimated,
+                          ),
+                          duration: isExiting ? 0.3 : undefined,
+                        }}
+                        onAnimationComplete={() => {
+                          setServersAnimated(
+                            (prev) => new Set([...prev, serverKey]),
+                          );
+                        }}
+                        onMouseEnter={() =>
+                          !isExiting && setHoveredServer(serverKey)
+                        }
+                        onMouseLeave={() => setHoveredServer(null)}
+                      />
+                      {/* LEDs */}
+                      {Array.from({ length: CONFIG.led.count }).map(
+                        (_, ledIndex) => (
+                          <ServerLED
+                            key={`${serverKey}-led-${ledIndex}`}
+                            serverIndex={index}
+                            totalServers={angledServersLeft.length}
+                            serverX={server.x}
+                            serverY={server.y}
+                            serverScale={server.scale}
+                            serverKey={serverKey}
+                            ledIndex={ledIndex}
+                            zIndex={angledServersLeft.length - index + 1}
+                            hasAnimated={hasAnimated}
+                            delay={server.delay}
+                            side="left"
+                          />
+                        ),
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </foreignObject>
+          </g>
+
+          <g>
+            <foreignObject x={600} y={200} width={"100%"} height={"100%"}>
+              <div className="pointer-events-none">
+                {angledServersRight.map((server, index) => {
+                  const serverKey = `right-${index}`;
+                  const hasAnimated = serversAnimated.has(serverKey);
+                  const isHovered = hoveredServer === serverKey;
+
+                  return (
+                    <React.Fragment key={serverKey}>
+                      <motion.div
+                        className="absolute pointer-events-auto bg-[#191510] border-y-4 border-l-4 border-black"
+                        style={{
+                          zIndex: angledServersRight.length - index,
+                          width: 315,
+                          height: 647,
+                        }}
+                        initial={{
+                          x: server.x + 90 * server.scale,
+                          y: server.y,
+                          scale: server.scale,
+                          scaleY: 0.75,
+                          opacity: 0,
+                        }}
+                        animate={
+                          isExiting
+                            ? {
+                                x: server.x + 9 * server.scale,
+                                y: server.y + 100,
+                                scale: server.scale,
+                                scaleY: 0.75,
+                                opacity: 0,
+                              }
+                            : {
+                                x: server.x + 9 * server.scale,
+                                y: server.y - 9 * server.scale,
+                                scale: server.scale,
+                                scaleY: 0.75,
+                                opacity: 1,
+                              }
+                        }
+                        transition={{
+                          type: isExiting ? "tween" : "spring",
+                          stiffness: isExiting
+                            ? undefined
+                            : CONFIG.springStiffness,
+                          damping: isExiting ? undefined : CONFIG.springDamping,
+                          delay: getServerDelay(
+                            server.delay,
+                            index,
+                            hasAnimated,
+                          ),
+                          duration: isExiting ? 0.3 : undefined,
+                        }}
+                      ></motion.div>
+                      <motion.img
+                        src="/assets/server-trimmed.png"
+                        className="absolute pointer-events-auto"
+                        style={{
+                          zIndex: angledServersRight.length - index,
+                          filter: `brightness(${1 - index / angledServersRight.length + 0.25})`,
+                        }}
+                        initial={{
+                          x: server.x + 90 * server.scale,
+                          y: server.y,
+                          scale: server.scale,
+                          opacity: 0,
+                        }}
+                        animate={
+                          isExiting
+                            ? {
+                                x: server.x,
+                                y: server.y + 100,
+                                scale: server.scale,
+                                opacity: 0,
+                              }
+                            : {
+                                x: server.x,
+                                y: server.y,
+                                scale: server.scale,
+                                opacity: 1,
+                              }
+                        }
+                        whileHover={
+                          !isExiting && hasAnimated
+                            ? { x: server.x + server.hoverOffset }
+                            : undefined
+                        }
+                        transition={{
+                          type: isExiting ? "tween" : "spring",
+                          stiffness: isExiting
+                            ? undefined
+                            : CONFIG.springStiffness,
+                          damping: isExiting ? undefined : CONFIG.springDamping,
+                          delay: getServerDelay(
+                            server.delay,
+                            index,
+                            hasAnimated,
+                          ),
+                          duration: isExiting ? 0.3 : undefined,
+                        }}
+                        onAnimationComplete={() => {
+                          setServersAnimated(
+                            (prev) => new Set([...prev, serverKey]),
+                          );
+                        }}
+                        onMouseEnter={() =>
+                          !isExiting && setHoveredServer(serverKey)
+                        }
+                        onMouseLeave={() => setHoveredServer(null)}
+                      />
+                      {/* LEDs */}
+                      {Array.from({ length: CONFIG.led.count }).map(
+                        (_, ledIndex) => (
+                          <ServerLED
+                            key={`${serverKey}-led-${ledIndex}`}
+                            serverIndex={index}
+                            totalServers={angledServersRight.length}
+                            serverX={server.x}
+                            serverY={server.y}
+                            serverScale={server.scale}
+                            serverKey={serverKey}
+                            ledIndex={ledIndex}
+                            zIndex={angledServersRight.length - index + 1}
+                            hasAnimated={hasAnimated}
+                            delay={server.delay}
+                            side="right"
+                          />
+                        ),
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </foreignObject>
+          </g>
+
+          {/* Ferrari Video with scale-in animation */}
+          <g>
+            <foreignObject
+              x={90}
+              y={300}
+              width={1280}
+              height={720}
+              style={{ overflow: "visible" }}
+              className="pointer-events-none"
+            >
+              <div className="flex justify-center items-center h-full">
+                <motion.video
+                  key={isReturning ? "return" : "initial"}
+                  ref={videoRef}
+                  className="ferrari object-cover aspect-video h-96"
+                  src={ferrariUrl}
+                  muted
+                  playsInline
+                  initial={
+                    isReturning
+                      ? { scale: 0.5, y: 0, x: 0, opacity: 0 }
+                      : { scale: 0.05, opacity: 0, y: -30, x: -15 }
+                  }
+                  animate={
+                    isExiting
+                      ? { scale: 0.5, y: 0, x: 0, opacity: 0 }
+                      : isReturning
+                        ? { scale: 0.5, y: 0, x: 0, opacity: 1 }
+                        : { scale: 0.5, opacity: 1, y: 0, x: 0 }
+                  }
+                  transition={
+                    isExiting
+                      ? {
+                          type: "tween",
+                          delay: 0.1,
+                          duration: 0.4,
+                        }
+                      : isReturning
+                        ? {
+                            type: "tween",
+                            delay: 0.3,
+                            duration: 0.3,
+                          }
+                        : {
+                            duration: 2,
+                            delay: 0.8,
+                            ease: "easeIn",
+                          }
+                  }
+                  onUpdate={(latest) => {
+                    // Start video 200ms before animation ends
+                    // Animation: 1.25s delay + 1.5s duration = 2.75s total
+                    // Start at 2.55s which is scale ~0.47 (93% of 0.5)
+                    const scale =
+                      typeof latest.scale === "number" ? latest.scale : 0;
+                    if (
+                      !isExiting &&
+                      !isReturning &&
+                      scale > 0.47 &&
+                      videoRef.current?.paused
+                    ) {
+                      videoRef.current?.play();
                     }
-                    transition={{
-                      type: "spring",
-                      stiffness: CONFIG.springStiffness,
-                      damping: CONFIG.springDamping,
-                      delay: hasAnimated ? 0 : server.delay,
-                    }}
-                    onAnimationComplete={() => {
-                      setServersAnimated(
-                        (prev) => new Set([...prev, serverKey]),
-                      );
-                    }}
-                    onMouseEnter={() => setHoveredServer(serverKey)}
-                    onMouseLeave={() => setHoveredServer(null)}
-                  />
-                  {/* LEDs */}
-                  {Array.from({ length: CONFIG.led.count }).map((_, ledIndex) => (
-                    <ServerLED
-                      key={`${serverKey}-led-${ledIndex}`}
-                      serverIndex={index}
-                      totalServers={angledServersLeft.length}
-                      serverX={server.x}
-                      serverY={server.y}
-                      serverScale={server.scale}
-                      serverKey={serverKey}
-                      ledIndex={ledIndex}
-                      zIndex={angledServersLeft.length - index + 1}
-                      hasAnimated={hasAnimated}
-                      delay={server.delay}
-                      side="left"
-                    />
-                  ))}
-                </React.Fragment>
-              );
-            })}
-          </div>
-        </foreignObject>
-      </g>
-
-      <g>
-        <foreignObject x={600} y={200} width={"100%"} height={"100%"}>
-          <div className="pointer-events-none">
-            {angledServersRight.map((server, index) => {
-              const serverKey = `right-${index}`;
-              const hasAnimated = serversAnimated.has(serverKey);
-              const isHovered = hoveredServer === serverKey;
-
-              return (
-                <React.Fragment key={serverKey}>
-                  <motion.div
-                    className="absolute pointer-events-auto bg-[#191510] border-y-4 border-l-4 border-black"
-                    style={{
-                      zIndex: angledServersRight.length - index,
-                      width: 315,
-                      height: 647,
-                    }}
-                    initial={{
-                      x: server.x + 90 * server.scale,
-                      y: server.y,
-                      scale: server.scale,
-                      scaleY: 0.75,
-                      opacity: 0,
-                    }}
-                    animate={{
-                      x: server.x + 9 * server.scale,
-                      y: server.y - 9 * server.scale,
-                      scale: server.scale,
-                      scaleY: 0.75,
-                      opacity: 1,
-                    }}
-                    transition={{
-                      type: "spring",
-                      stiffness: CONFIG.springStiffness,
-                      damping: CONFIG.springDamping,
-                      delay: hasAnimated ? 0 : server.delay,
-                    }}
-                  ></motion.div>
-                  <motion.img
-                    src="/assets/server-trimmed.png"
-                    className="absolute pointer-events-auto"
-                    style={{
-                      zIndex: angledServersRight.length - index,
-                      filter: `brightness(${1 - index / angledServersRight.length + 0.25})`,
-                    }}
-                    initial={{
-                      x: server.x + 90 * server.scale,
-                      y: server.y,
-                      scale: server.scale,
-                      opacity: 0,
-                    }}
-                    animate={{
-                      x: server.x,
-                      y: server.y,
-                      scale: server.scale,
-                      opacity: 1,
-                    }}
-                    whileHover={
-                      hasAnimated
-                        ? { x: server.x + server.hoverOffset }
-                        : undefined
+                  }}
+                  onLoadedData={(e) => {
+                    const video = e.currentTarget;
+                    if (isReturning) {
+                      // Start 2 seconds from end for return animation
+                      const endTime = video.duration || 10;
+                      video.currentTime = Math.max(0, endTime - 2);
+                      // Play immediately for return
+                      video.play();
+                    } else {
+                      // Start at beginning for initial load
+                      video.currentTime = 0;
                     }
-                    transition={{
-                      type: "spring",
-                      stiffness: CONFIG.springStiffness,
-                      damping: CONFIG.springDamping,
-                      delay: hasAnimated ? 0 : server.delay,
-                    }}
-                    onAnimationComplete={() => {
-                      setServersAnimated(
-                        (prev) => new Set([...prev, serverKey]),
-                      );
-                    }}
-                    onMouseEnter={() => setHoveredServer(serverKey)}
-                    onMouseLeave={() => setHoveredServer(null)}
-                  />
-                  {/* LEDs */}
-                  {Array.from({ length: CONFIG.led.count }).map((_, ledIndex) => (
-                    <ServerLED
-                      key={`${serverKey}-led-${ledIndex}`}
-                      serverIndex={index}
-                      totalServers={angledServersRight.length}
-                      serverX={server.x}
-                      serverY={server.y}
-                      serverScale={server.scale}
-                      serverKey={serverKey}
-                      ledIndex={ledIndex}
-                      zIndex={angledServersRight.length - index + 1}
-                      hasAnimated={hasAnimated}
-                      delay={server.delay}
-                      side="right"
-                    />
-                  ))}
-                </React.Fragment>
-              );
-            })}
-          </div>
-        </foreignObject>
-      </g>
+                  }}
+                  style={{
+                    transformOrigin: "center center",
+                    filter:
+                      "brightness(0.85) contrast(1.5) drop-shadow(0px 8px 2px rgba(0, 0, 0, 0.5))",
+                    translate: "-170px",
+                  }}
+                />
+              </div>
+            </foreignObject>
+          </g>
 
-      {/* Ferrari Video with scale-in animation */}
-      <g>
-        <foreignObject
-          x={90}
-          y={300}
-          width={1280}
-          height={720}
-          style={{ overflow: "visible" }}
-          className="pointer-events-none"
-        >
-          <div className="flex justify-center items-center h-full">
-            <motion.video
-              ref={videoRef}
-              className="ferrari object-cover aspect-video h-96"
-              src={ferrariUrl}
-              muted
-              playsInline
-              initial={{ scale: 0.05, opacity: 0, y: -30, x: -25 }}
-              animate={{ scale: 0.5, opacity: 1, y: 0, x: 0 }}
-              transition={{
-                duration: 3,
-                delay: 1,
-                ease: "easeIn",
-              }}
-              onAnimationComplete={() => setFerrariReady(true)}
-              style={{
-                transformOrigin: "center center",
-                filter:
-                  "brightness(0.85) contrast(1.5) drop-shadow(0px 8px 2px rgba(0, 0, 0, 0.5))",
-                translate: "-170px",
-              }}
-            />
-          </div>
-        </foreignObject>
-      </g>
-
-      {/* Texture Overlays */}
-      <rect
-        x="0"
-        y="0"
-        width={width}
-        height={height}
-        filter="url(#noiseFilter)"
-        opacity="0.12"
-        pointerEvents="none"
-      />
-    </svg>
+          {/* Texture Overlays */}
+          <rect
+            x="0"
+            y="0"
+            width={width}
+            height={height}
+            filter="url(#noiseFilter)"
+            opacity="0.12"
+            pointerEvents="none"
+          />
+        </svg>
       </motion.div>
     </AnimatePresence>
   );
