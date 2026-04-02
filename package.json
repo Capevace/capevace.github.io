@@ -18,7 +18,8 @@
     "meshline": "^3.3.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "three": "^0.182.0"
+    "three": "^0.182.0",
+    "wouter": "^3.9.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

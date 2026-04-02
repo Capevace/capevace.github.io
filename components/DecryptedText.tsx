@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useMemo } from 'react';
+import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 
 const styles = {
@@ -30,19 +30,20 @@ interface DecryptedTextProps {
   parentClassName?: string;
   encryptedClassName?: string;
   animateOn?: 'hover' | 'view';
+  /**
+   * Three-phase animation: type-in → scramble → resolve.
+   * When enabled, characters appear one by one (scrambled), hold scrambling,
+   * then resolve left-to-right.
+   */
+  typeIn?: boolean;
+  /** Ms between each character appearing during type-in phase */
+  typeSpeed?: number;
+  /** Ms to hold scrambling after all characters are visible */
+  scrambleDuration?: number;
+  /** Ms between each character resolving during resolve phase */
+  resolveSpeed?: number;
   [key: string]: unknown;
 }
-
-// Generate fully scrambled text
-const generateScrambledText = (text: string, chars: string[]): string => {
-  return text
-    .split('')
-    .map((char) => {
-      if (char === ' ') return ' ';
-      return chars[Math.floor(Math.random() * chars.length)];
-    })
-    .join('');
-};
 
 export default function DecryptedText({
   text,
@@ -56,6 +57,10 @@ export default function DecryptedText({
   parentClassName = '',
   encryptedClassName = '',
   animateOn = 'hover',
+  typeIn = false,
+  typeSpeed = 80,
+  scrambleDuration = 1500,
+  resolveSpeed = 100,
   ...props
 }: DecryptedTextProps) {
   const availableChars = useMemo(() => {
@@ -64,17 +69,139 @@ export default function DecryptedText({
       : characters.split('');
   }, [useOriginalCharsOnly, text, characters]);
 
-  // Start with scrambled text, not the original
-  const [displayText, setDisplayText] = useState(() => 
-    generateScrambledText(text, availableChars)
-  );
+  const [displayText, setDisplayText] = useState('');
+  const [visibleCount, setVisibleCount] = useState(0);
+  const [revealedIndices, setRevealedIndices] = useState<Set<number>>(new Set<number>());
   const [isHovering, setIsHovering] = useState(false);
   const [isScrambling, setIsScrambling] = useState(false);
-  const [revealedIndices, setRevealedIndices] = useState<Set<number>>(new Set<number>());
   const [hasAnimated, setHasAnimated] = useState(false);
   const containerRef = useRef<HTMLSpanElement>(null);
 
+  const randomChar = useCallback(() => {
+    return availableChars[Math.floor(Math.random() * availableChars.length)];
+  }, [availableChars]);
+
+  // Initialize display text based on mode
   useEffect(() => {
+    if (typeIn) {
+      setDisplayText('');
+      setVisibleCount(0);
+    } else {
+      // Legacy: start fully scrambled
+      setDisplayText(
+        text.split('').map(c => c === ' ' ? ' ' : availableChars[Math.floor(Math.random() * availableChars.length)]).join('')
+      );
+    }
+  }, [text, typeIn, availableChars]);
+
+  // ── Three-phase animation (typeIn mode) ──
+  useEffect(() => {
+    if (!typeIn || !isHovering) return;
+
+    let cancelled = false;
+    const textLen = text.length;
+    // Count non-space characters for type-in pacing
+    const nonSpaceIndices = text.split('').map((c, i) => c !== ' ' ? i : -1).filter(i => i >= 0);
+    const totalNonSpace = nonSpaceIndices.length;
+
+    // Scramble tick: runs continuously, updating all visible non-resolved characters
+    let currentVisible = 0;
+    let resolvedSet = new Set<number>();
+    let scrambleInterval: ReturnType<typeof setInterval>;
+
+    const buildDisplay = () => {
+      return text.split('').map((char, i) => {
+        if (char === ' ') return ' ';
+        if (resolvedSet.has(i)) return text[i];
+        if (i < currentVisible) return availableChars[Math.floor(Math.random() * availableChars.length)];
+        return '\u200B'; // zero-width space for not-yet-visible
+      }).join('');
+    };
+
+    const tick = () => {
+      if (cancelled) return;
+      setDisplayText(buildDisplay());
+      setVisibleCount(currentVisible);
+      setRevealedIndices(new Set(resolvedSet));
+    };
+
+    // Start scramble tick
+    scrambleInterval = setInterval(tick, speed);
+
+    // Phase 1: Type-in — reveal characters one by one
+    const typeInPhase = () => new Promise<void>((resolve) => {
+      let charIdx = 0;
+      const typeInterval = setInterval(() => {
+        if (cancelled) { clearInterval(typeInterval); resolve(); return; }
+        // Advance visible count, skipping spaces (they're always visible)
+        currentVisible++;
+        // Skip over any spaces
+        while (currentVisible < textLen && text[currentVisible] === ' ') {
+          currentVisible++;
+        }
+        charIdx++;
+        if (currentVisible >= textLen) {
+          currentVisible = textLen;
+          clearInterval(typeInterval);
+          resolve();
+        }
+      }, typeSpeed);
+    });
+
+    // Phase 2: Hold scramble
+    const scramblePhase = () => new Promise<void>((resolve) => {
+      setTimeout(() => {
+        if (!cancelled) resolve();
+      }, scrambleDuration);
+    });
+
+    // Phase 3: Resolve left-to-right
+    const resolvePhase = () => new Promise<void>((resolve) => {
+      let resolveIdx = 0;
+      const resolveInterval = setInterval(() => {
+        if (cancelled) { clearInterval(resolveInterval); resolve(); return; }
+        // Find next non-space character to resolve
+        while (resolveIdx < textLen && text[resolveIdx] === ' ') {
+          resolvedSet.add(resolveIdx);
+          resolveIdx++;
+        }
+        if (resolveIdx < textLen) {
+          resolvedSet.add(resolveIdx);
+          resolveIdx++;
+        }
+        if (resolveIdx >= textLen) {
+          clearInterval(resolveInterval);
+          resolve();
+        }
+      }, resolveSpeed);
+    });
+
+    // Run phases sequentially
+    (async () => {
+      await typeInPhase();
+      if (cancelled) return;
+      await scramblePhase();
+      if (cancelled) return;
+      await resolvePhase();
+      if (cancelled) return;
+      // Final state
+      clearInterval(scrambleInterval);
+      setDisplayText(text);
+      setVisibleCount(textLen);
+      setRevealedIndices(new Set(text.split('').map((_, i) => i)));
+      setIsScrambling(false);
+    })();
+
+    return () => {
+      cancelled = true;
+      clearInterval(scrambleInterval);
+    };
+  }, [typeIn, isHovering, text, speed, typeSpeed, scrambleDuration, resolveSpeed, availableChars]);
+
+  // ── Legacy animation (non-typeIn mode) ──
+  useEffect(() => {
+    if (typeIn) return;
+
     let interval: ReturnType<typeof setInterval>;
     let currentIteration = 0;
 
@@ -154,7 +281,6 @@ export default function DecryptedText({
             } else {
               clearInterval(interval);
               setIsScrambling(false);
-              // Ensure final text is exactly correct
               setDisplayText(text);
               return prevRevealed;
             }
@@ -178,8 +304,9 @@ export default function DecryptedText({
     }
 
     return () => clearInterval(interval);
-  }, [isHovering, text, speed, maxIterations, sequential, revealDirection, useOriginalCharsOnly, availableChars]);
+  }, [typeIn, isHovering, text, speed, maxIterations, sequential, revealDirection, useOriginalCharsOnly, availableChars]);
 
+  // ── IntersectionObserver trigger for animateOn="view" ──
   useEffect(() => {
     if (animateOn === 'view' && !hasAnimated && containerRef.current) {
       const observer = new IntersectionObserver(
@@ -187,9 +314,11 @@ export default function DecryptedText({
           if (entry.isIntersecting) {
             setIsHovering(true);
             setHasAnimated(true);
-            // Calculate timeout based on sequential mode (text length) or maxIterations
-            const iterations = sequential ? text.length + 2 : maxIterations + 2;
-            setTimeout(() => setIsHovering(false), speed * iterations);
+            if (!typeIn) {
+              // Legacy: auto-stop after calculated duration
+              const iterations = sequential ? text.length + 2 : maxIterations + 2;
+              setTimeout(() => setIsHovering(false), speed * iterations);
+            }
           }
         },
         { threshold: 0.1 }
@@ -197,7 +326,7 @@ export default function DecryptedText({
       observer.observe(containerRef.current);
       return () => observer.disconnect();
     }
-  }, [animateOn, hasAnimated, speed, maxIterations, sequential, text.length]);
+  }, [animateOn, hasAnimated, speed, maxIterations, sequential, text.length, typeIn]);
 
   return (
     <motion.span
@@ -211,14 +340,26 @@ export default function DecryptedText({
       <span style={styles.srOnly}>{text}</span>
       {/* Visual text - scrambled/decrypted animation */}
       <span aria-hidden="true" style={styles.wrapper}>
-        {displayText.split('').map((char, i) => (
-          <motion.span
-            key={i}
-            className={`${revealedIndices.has(i) ? className : encryptedClassName}`}
-          >
-            {char}
-          </motion.span>
-        ))}
+        {typeIn ? (
+          // typeIn mode: only render up to visibleCount characters
+          displayText.slice(0, visibleCount).split('').map((char, i) => (
+            <motion.span
+              key={i}
+              className={revealedIndices.has(i) ? className : encryptedClassName}
+            >
+              {char}
+            </motion.span>
+          ))
+        ) : (
+          displayText.split('').map((char, i) => (
+            <motion.span
+              key={i}
+              className={`${revealedIndices.has(i) ? className : encryptedClassName}`}
+            >
+              {char}
+            </motion.span>
+          ))
+        )}
       </span>
     </motion.span>
   );

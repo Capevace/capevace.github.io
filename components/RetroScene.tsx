@@ -1,10 +1,16 @@
 import React, { useMemo, useState, useEffect, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import ferrariUrl from "../assets/ferrari-transparent-2.webm";
 
-interface RetroSceneProps {
+export type SceneMode = "servers" | "projects";
+
+export interface RetroSceneProps {
   frequencyData?: Uint8Array;
   isMuted?: boolean;
+  isExiting?: boolean;
+  mode?: SceneMode;
+  projects?: Array<{ id: string; title: string; description: string; link: string }>;
+  svgRef?: React.RefObject<SVGSVGElement | null>;
 }
 
 // Palm Tree SVG Component with wave animation
@@ -60,7 +66,14 @@ const PalmTree: React.FC<{
   );
 };
 
-export const RetroScene: React.FC<RetroSceneProps> = ({ frequencyData, isMuted = true }) => {
+export const RetroScene: React.FC<RetroSceneProps> = ({ 
+  frequencyData, 
+  isMuted = true, 
+  isExiting = false,
+  mode = "servers",
+  projects = [],
+  svgRef 
+}) => {
   // Configuration - easily adjustable
   const CONFIG = {
     // Minimum frequency value to register (0-255)
@@ -593,7 +606,17 @@ export const RetroScene: React.FC<RetroSceneProps> = ({ frequencyData, isMuted =
   );
 
   return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 1, y: 0 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 50 }}
+        transition={{ duration: 0.5, ease: "easeInOut" }}
+        className="w-full h-full"
+        style={{ display: isExiting ? 'block' : 'block' }}
+      >
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${width} ${height}`}
       className="w-full h-full block bg-[#fcf5e5] pointer-events-none"
       preserveAspectRatio="xMidYMid slice"
@@ -1014,5 +1037,7 @@ export const RetroScene: React.FC<RetroSceneProps> = ({ frequencyData, isMuted =
         pointerEvents="none"
       />
     </svg>
+      </motion.div>
+    </AnimatePresence>
   );
 };

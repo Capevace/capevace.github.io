@@ -1,10 +1,14 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
+import { Router } from 'wouter';
 import App from './App';
 
-// Server entry point - renders the app to a string for prerendering
-export function render() {
-  return renderToString(<App />);
+export function render(url: string = '/') {
+  return renderToString(
+    <Router ssrPath={url}>
+      <App />
+    </Router>
+  );
 }
 
 export default App;

@@ -1,8 +1,48 @@
-import React, { useRef, useState, useEffect, useCallback } from "react";
-import { RetroScene } from "./components/RetroScene";
+import React, { useRef, useState, useEffect } from "react";
+import { useLocation, useRoute } from "wouter";
+import { RetroScene, type SceneMode } from "./components/RetroScene";
 import { Logo } from "./components/Logo";
-import Lanyard from "./components/Lanyard";
+import { AboutContent } from "./components/AboutContent";
+import { ContactContent } from "./components/ContactContent";
+import { ProjectsContent } from "./components/ProjectsContent";
+import { DevCoordinatePicker } from "./components/DevCoordinatePicker";
+import type { Project } from "./components/ProjectCard";
+import { projectsData as modalProjectsData } from "./data/projects";
 import "./assets/style.css";
+
+// Project data for RetroScene cards (visual display in scene)
+const sceneProjectsData: Project[] = [
+  {
+    id: "struktur",
+    title: "Struktur",
+    description: "Structured data extraction engine for parsing complex documents",
+    link: "#",
+  },
+  {
+    id: "open-storage",
+    title: "Open Storage",
+    description: "File abstraction layer for S3 and other providers with CLI, API & Web UI",
+    link: "#",
+  },
+  {
+    id: "beer-robot",
+    title: "Beer Robot",
+    description: "Robotic arm that grabs beers from a crate and opens them",
+    link: "#",
+  },
+  {
+    id: "imocore",
+    title: "Imocore",
+    description: "Modern commercial real estate management database tool",
+    link: "#",
+  },
+  {
+    id: "music-ai",
+    title: "Music AI",
+    description: "AI-powered music library management application",
+    link: "#",
+  },
+];
 
 const App: React.FC = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -12,7 +52,19 @@ const App: React.FC = () => {
   const [isMuted, setIsMuted] = useState(true);
   const [hasStarted, setHasStarted] = useState(false);
   const [frequencyData, setFrequencyData] = useState<Uint8Array>(new Uint8Array(0));
-  const [showLanyard, setShowLanyard] = useState(false);
+  const [location, setLocation] = useLocation();
+  const [isAbout] = useRoute("/about");
+  const [isContact] = useRoute("/contact");
+  const [isProjects] = useRoute("/projects");
+  const showAbout = isAbout;
+  const showContact = isContact;
+  const showProjects = isProjects;
+  const isContentPage = showAbout || showContact || showProjects;
+  const sceneMode: SceneMode = showProjects ? "projects" : "servers";
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  // Dev mode: check URL for ?dev query param
+  const isDevMode = typeof window !== 'undefined' && window.location.search.includes('dev');
 
   // Initialize Web Audio API - only once when audio element is available
   useEffect(() => {
@@ -92,11 +144,29 @@ const App: React.FC = () => {
 
   const handleAboutClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    setShowLanyard(true);
+    setLocation("/about");
   };
 
-  const handleCloseLanyard = () => {
-    setShowLanyard(false);
+  const handleContactClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setLocation("/contact");
+  };
+
+  const handleProjectsClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setLocation("/projects");
+  };
+
+  const handleCloseAbout = () => {
+    setLocation("/");
+  };
+
+  const handleCloseContact = () => {
+    setLocation("/");
+  };
+
+  const handleCloseProjects = () => {
+    setLocation("/");
   };
 
   return (
@@ -104,29 +174,31 @@ const App: React.FC = () => {
       <audio loop ref={audioRef}>
         <source src="/assets/bg.mp3" type="audio/mpeg" />
       </audio>
-      <RetroScene frequencyData={frequencyData} isMuted={isMuted} />
-      <Logo />
-      <Lanyard 
-        isOpen={showLanyard} 
-        onClose={handleCloseLanyard}
-        position={[0, 0, 30]}
-        gravity={[0, -40, 0]}
-        fov={20}
-        transparent={true}
+      <RetroScene 
+        frequencyData={frequencyData} 
+        isMuted={isMuted} 
+        isExiting={isContentPage}
+        mode={sceneMode}
+        projects={sceneProjectsData}
+        svgRef={svgRef}
       />
-      <nav className="absolute top-0 right-0 px-8 py-8 md:px-18 md:py-14">
+      <Logo isVisible={true} />
+      <AboutContent isVisible={showAbout} onClose={handleCloseAbout} />
+      <ContactContent isVisible={showContact} onClose={handleCloseContact} />
+      <ProjectsContent isVisible={showProjects} onClose={handleCloseProjects} projects={modalProjectsData} />
+      <nav className={`absolute top-0 right-0 px-8 py-8 md:px-18 md:py-14 ${showProjects ? 'z-30' : ''}`}>
         <ul className="flex flex-col md:flex-row text-right md:text-left md:justify-center md:items-center gap-2 md:gap-10 font-mono font-semibold [&_a]:opacity-50 [&_a]:hover:opacity-100">
           <li>
-            <a href="#about" onClick={handleAboutClick}>About</a>
+            <a href="/about" onClick={handleAboutClick}>About</a>
           </li>
           <li>
-            <a href="/contact">Projects</a>
+            <a href="/projects" onClick={handleProjectsClick}>Projects</a>
           </li>
           <li>
             <a href="https://mateffy.org">Research</a>
           </li>
           <li>
-            <a href="/contact">Contact</a>
+            <a href="/contact" onClick={handleContactClick}>Contact</a>
           </li>
           <li className="md:ml-0 text-right md:text-left flex items-center">
             <button
@@ -150,6 +222,7 @@ const App: React.FC = () => {
           </li>
         </ul>
       </nav>
+      {isDevMode && <DevCoordinatePicker targetSvgRef={svgRef} />}
     </div>
   );
 };

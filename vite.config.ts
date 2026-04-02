@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 3000,
       host: "0.0.0.0",
+      allowedHosts: ["localhost", "127.0.0.1", "matmac"],
     },
     assetsInclude: ["**/*.glb"],
     plugins: [react()],
