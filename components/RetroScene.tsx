@@ -160,7 +160,12 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
     (serverDelay: number, index: number, hasAnimated: boolean) => {
       if (isExiting) return index * 0.03;
       if (hasAnimated) return 0;
-      if (isReturning) return 0.6 + serverDelay * 0.5;
+      if (isReturning) {
+        // Return animation: wait for mountains to start, then animate servers
+        // Use serverDelay to preserve depth order (far servers first) but compressed
+        // Original delays are ~5s to ~6.8s, compress to 0.5s to ~2.5s range
+        return 0.5 + (serverDelay - 5) * 0.6;
+      }
       // Initial load: base 3.25s + stagger with 0.75x multiplier (offset by ~5s from original delay calculation)
       return Math.max(0, 3.25 + (serverDelay - 5) * 0.75);
     },
@@ -855,9 +860,10 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
                   }
                 : isReturning
                   ? {
-                      type: "tween",
-                      delay: 0.15,
-                      duration: 0.4,
+                      type: "spring",
+                      stiffness: 150,
+                      damping: 20,
+                      delay: 0.1,
                     }
                   : {
                       duration: 2,
@@ -884,9 +890,10 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
                   }
                 : isReturning
                   ? {
-                      type: "tween",
-                      delay: 0.2,
-                      duration: 0.4,
+                      type: "spring",
+                      stiffness: 150,
+                      damping: 20,
+                      delay: 0.15,
                     }
                   : {
                       duration: 2,
