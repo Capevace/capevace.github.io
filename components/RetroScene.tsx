@@ -155,6 +155,11 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
   const prevIsExitingRef = useRef(isExiting);
   const [isReturning, setIsReturning] = useState(false);
 
+  // Track if user loaded directly on a content page (not via home)
+  const loadedOnContentPageRef = useRef(isExiting);
+  // Track if we've done the first return animation from content page
+  const hasReturnedFromContentPageRef = useRef(false);
+
   // Helper to calculate server animation delays
   const getServerDelay = useCallback(
     (serverDelay: number, index: number, hasAnimated: boolean) => {
@@ -178,9 +183,19 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
     prevIsExitingRef.current = isExiting;
 
     if (prevIsExiting && !isExiting) {
-      // Coming back from About/Projects -> Home (returning mode with compressed timing)
-      setIsReturning(true);
-      // Clear serversAnimated so entrance animations replay with compressed delays
+      // Coming back from About/Projects -> Home
+      const isFirstReturnFromContentPage = loadedOnContentPageRef.current && !hasReturnedFromContentPageRef.current;
+      
+      if (isFirstReturnFromContentPage) {
+        // First return after loading on content page: use FULL animation (not returning mode)
+        setIsReturning(false);
+        hasReturnedFromContentPageRef.current = true;
+      } else {
+        // Subsequent returns: use compressed timing
+        setIsReturning(true);
+      }
+      
+      // Clear serversAnimated so entrance animations replay
       setServersAnimated(new Set());
     } else if (isExiting) {
       // Going to About/Projects
