@@ -50,7 +50,7 @@ const COLS = 3;
 /** Rough height of a featured window before it can be measured */
 const estimateHeight = (p: Project) => {
   const descLines = Math.ceil((p.description?.length ?? 0) / 52);
-  const snippetLines = p.snippet ? p.snippet.split("\n").length + 1 : 0;
+  const snippetLines = p.video ? 11 : p.snippet ? p.snippet.split("\n").length + 1 : 0;
   return 30 + 18 + descLines * 20 + 210 + 16 + 54 + snippetLines * 18 + 46 + 28;
 };
 
@@ -131,7 +131,19 @@ const ProjectWindow: React.FC<{
           <ProjectArt project={p} aspect={2} title className="block w-full aspect-[2/1] h-auto" />
         </div>
 
-        {p.install && (
+        {p.video ? (
+          <div className="os-sunken bg-black p-[2px]">
+            <video
+              className="block w-full aspect-video h-auto bg-black"
+              src={p.video.src}
+              poster={p.video.poster}
+              controls
+              playsInline
+              preload="none"
+              aria-label={p.video.label}
+            />
+          </div>
+        ) : p.install && (
           <div className="os-sunken os-term p-[2px]">
             <div className="flex items-center justify-between px-2 h-[20px] bg-[#2b1a44] text-[10px] text-[#b9a2d4]">
               <span>{p.snippet ? `usage.${ext}` : "install.sh"}</span>

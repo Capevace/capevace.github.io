@@ -20,6 +20,8 @@ export interface Project {
   /** Short usage snippet shown under the install command */
   snippet?: string;
   snippetLang?: string;
+  /** Demo video shown in the featured window instead of the install/usage block */
+  video?: { src: string; poster: string; label: string };
   links?: { label: string; url: string }[];
   /** Optional image paths (e.g. "/projects/struktur.webp" in public/) */
   icon?: string;

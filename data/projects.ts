@@ -414,7 +414,7 @@ export const projectsData: Project[] = [
     stars: 3,
     featured: 13,
     install: "npm install && node server/index.mjs",
-    links: [{"label": "Demo video", "url": "https://github.com/Capevace/beer-robot#demo"}],
+    video: { src: "/beer-robot/demo.mp4", poster: "/beer-robot/poster.webp", label: "Demo video: the UR5e robot arm takes a beer from the crate and opens it" },
   },
   {
     name: "passport-apple-sign-in",
