@@ -138,7 +138,7 @@ const Readme: React.FC<{ projects: number; since: number; onOpen: (id: WinId) =>
           Hi, I'm <strong>{PERSON.name}</strong>.
         </p>
         <p className="ao-sub">
-          {PERSON.title} <span aria-hidden="true">·</span> {PERSON.tagline}
+          {PERSON.tagline}
         </p>
 
         <h3>

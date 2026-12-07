@@ -430,10 +430,7 @@ const DataPage: React.FC<{ copy: string }> = ({ copy }) => (
         <Field en="Given name" alt={["givenName", "$given"]} className="pp-big">
           {PERSON.givenName.toUpperCase()}
         </Field>
-        <Field en="Title" alt={["title", "$title"]}>
-          {PERSON.title}
-        </Field>
-        <Field en="Profession" alt={["tagline"]}>
+        <Field en="Profession" alt={["title", "$title"]}>
           {PERSON.tagline}
         </Field>
         <div className="pp-row">

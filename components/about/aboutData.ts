@@ -16,7 +16,7 @@ export const PERSON = {
   /** Subtitle under the site logo */
   title: "Software Researcher",
   /** Tagline from the old CV */
-  tagline: "Software Architect, Developer & Inventor",
+  tagline: "Software Researcher / Engineer / Architect",
   basedIn: "Germany",
   /** Places from the CV, in order */
   places: ["Lübeck", "Lüneburg"],

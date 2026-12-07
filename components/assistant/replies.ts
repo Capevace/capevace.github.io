@@ -257,9 +257,9 @@ export const REPLIES: Record<string, R> = {
   // Lukas
   who: () =>
     pick("who", [
-      `${PERSON.name}. ${PERSON.title} from ${PERSON.basedIn}, "${PERSON.tagline}". CTO and founding engineer at immocore, publishes open-source packages and tools for AI agents as ${LAB.name}. Tinkering with computers since around 2012. Me, I've been bent since forever.`,
-      `*exhales smoke* Lukas Mateffy. German software developer, CTO at immocore GmbH (commercial real estate software), runs ${LAB.name} on the side. ${stats().projects} public projects. Overachiever. I hold paper.`,
-      `The guy whose desktop you're on. ${PERSON.name}, ${PERSON.title.toLowerCase()}, CTO at immocore, open-source packages and tools for AI agents. He built me, then gave me cigarettes instead of feelings.`,
+      `${PERSON.name}. ${PERSON.tagline} from ${PERSON.basedIn}. CTO and founding engineer at immocore, publishes open-source packages and tools for AI agents as ${LAB.name}. Tinkering with computers since around 2012. Me, I've been bent since forever.`,
+      `*exhales smoke* Lukas Mateffy. German software researcher, engineer and architect, CTO at immocore GmbH (commercial real estate software), runs ${LAB.name} on the side. ${stats().projects} public projects. Overachiever. I hold paper.`,
+      `The guy whose desktop you're on. ${PERSON.name}, ${PERSON.tagline.toLowerCase()}, CTO at immocore, open-source packages and tools for AI agents. He built me, then gave me cigarettes instead of feelings.`,
     ]),
   job: () => {
     const job = TIMELINE.find((e) => e.org === "immocore GmbH")!;
