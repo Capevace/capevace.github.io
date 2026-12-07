@@ -1,13 +1,20 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useMemo, useDeferredValue } from "react";
 import { useLocation, useRoute } from "wouter";
 import { RetroScene, type SceneMode } from "./components/RetroScene";
 import { Logo } from "./components/Logo";
-import { AboutContent } from "./components/AboutContent";
-import { ContactContent } from "./components/ContactContent";
-import { ProjectsContent } from "./components/ProjectsContent";
+import { PassportPage } from "./components/PassportPage";
+import { Desktop } from "./components/os/Desktop";
+import { StageProvider } from "./components/transition/stage";
+import { ProjectsBackdrop } from "./components/ProjectsBackdrop";
+import { Hero } from "./components/Hero";
+import { SoundSystem } from "./components/sound/SoundSystem";
+
+const SOUND_CHOICE_KEY = "mateffy:sound-choice";
+import { metaFor } from "./components/seo";
+import { NavIcons } from "./components/NavIcons";
+import { markAppMounted } from "./components/projects/art";
 import { DevCoordinatePicker } from "./components/DevCoordinatePicker";
 import type { Project } from "./components/ProjectCard";
-import { projectsData as modalProjectsData } from "./data/projects";
 import "./assets/style.css";
 
 // Project data for RetroScene cards (visual display in scene)
@@ -51,16 +58,49 @@ const App: React.FC = () => {
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [hasStarted, setHasStarted] = useState(false);
-  const [frequencyData, setFrequencyData] = useState<Uint8Array>(new Uint8Array(0));
   const [location, setLocation] = useLocation();
   const [isAbout] = useRoute("/about");
   const [isContact] = useRoute("/contact");
   const [isProjects] = useRoute("/projects");
+  const [isResearch] = useRoute("/research");
+  const [isPassport] = useRoute("/passport");
   const showAbout = isAbout;
   const showContact = isContact;
   const showProjects = isProjects;
-  const isContentPage = showAbout || showContact || showProjects;
-  const sceneMode: SceneMode = showProjects ? "projects" : "servers";
+  const isContentPage = showAbout || showContact || showProjects || isResearch || isPassport;
+  // /about, /projects, /research and /contact share one MateffyOS desktop
+  // (components/os): the backdrop, taskbar and nav stay put, only the windows change.
+  const osPage = showAbout ? "about" : showProjects ? "projects" : isResearch ? "research" : showContact ? "contact" : null;
+  const isOSPage = !!osPage;
+
+  useEffect(markAppMounted, []);
+
+  // Keep the title and description in sync while navigating client-side
+  useEffect(() => {
+    const m = metaFor(location);
+    document.title = m.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", m.description);
+  }, [location]);
+
+  // Once a content page was open, home re-enters with the faster "return" timing
+  const visitedContentRef = useRef(isContentPage);
+  useEffect(() => {
+    if (isContentPage) visitedContentRef.current = true;
+  }, [isContentPage]);
+  // The scene's mode only matters while leaving home: freeze it while on a
+  // content page, so switching /about ⇄ /projects doesn't re-render the scene.
+  const sceneModeRef = useRef<SceneMode>(showProjects ? "projects" : "servers");
+  const prevContentRef = useRef(isContentPage);
+  if (isContentPage !== prevContentRef.current) {
+    prevContentRef.current = isContentPage;
+    if (isContentPage) sceneModeRef.current = showProjects ? "projects" : "servers";
+  }
+  const sceneMode = sceneModeRef.current;
+  // The home scene is big: its exit/entrance re-render runs as a deferred
+  // render right after the route change has committed, so the CSS/WAAPI
+  // transitions (logo, wallpaper, desktop windows) are already running on the
+  // compositor while React works on the scene.
+  const sceneExiting = useDeferredValue(isContentPage);
   const svgRef = useRef<SVGSVGElement>(null);
 
   // Dev mode: check URL for ?dev query param
@@ -91,24 +131,38 @@ const App: React.FC = () => {
     // The browser will clean it up when the page is closed
   }, []);
 
-  // Update frequency data when audio is playing
-  useEffect(() => {
-    if (isMuted || !analyserRef.current) return;
+  // Hero buttons switch sound on as part of "booting" the desktop, but don't
+  // start the synthwave track (we're leaving home anyway). The music is only
+  // unlocked here and starts the next time the home page shows (SoundSystem).
+  const mutedRef = useRef(isMuted);
+  mutedRef.current = isMuted;
+  const enableSoundQuietly = () => {
+    const el = audioRef.current;
+    // read through a ref: this runs from memoized handlers
+    if (!el || !mutedRef.current) return;
+    // the visitor turned sound off themselves this session: respect that
+    try {
+      if (sessionStorage.getItem(SOUND_CHOICE_KEY) === "off") return;
+    } catch {
+      /* storage blocked: fall through */
+    }
+    el.muted = false;
+    el.volume = 0;
+    if (audioContextRef.current?.state === "suspended") void audioContextRef.current.resume().catch(() => {});
+    setHasStarted(true);
+    setIsMuted(false);
+  };
 
-    const analyser = analyserRef.current;
-    const bufferLength = analyser.frequencyBinCount;
-    const dataArray = new Uint8Array(bufferLength);
-
-    let animationId: number;
-    const updateFrequencyData = () => {
-      analyser.getByteFrequencyData(dataArray);
-      setFrequencyData(new Uint8Array(dataArray));
-      animationId = requestAnimationFrame(updateFrequencyData);
-    };
-
-    updateFrequencyData();
-    return () => cancelAnimationFrame(animationId);
-  }, [isMuted]);
+  // The sound button is the visitor's explicit choice; remember it for the
+  // session so the hero/computer buttons don't switch sound back on.
+  const toggleAudioByUser = () => {
+    try {
+      sessionStorage.setItem(SOUND_CHOICE_KEY, mutedRef.current ? "on" : "off");
+    } catch {
+      /* storage blocked */
+    }
+    void toggleAudio();
+  };
 
   const toggleAudio = async () => {
     if (!audioRef.current) return;
@@ -152,78 +206,91 @@ const App: React.FC = () => {
     setLocation("/contact");
   };
 
+  const handleResearchClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setLocation("/research");
+  };
+
   const handleProjectsClick = (e: React.MouseEvent) => {
     e.preventDefault();
     setLocation("/projects");
   };
 
-  const handleCloseAbout = () => {
-    setLocation("/");
-  };
-
-  const handleCloseContact = () => {
-    setLocation("/");
-  };
-
-  const handleCloseProjects = () => {
-    setLocation("/");
-  };
 
   return (
+    <StageProvider path={location}>
     <div className="w-full h-screen relative overflow-hidden bg-neutral-900">
+      <SoundSystem enabled={!isMuted} location={location} musicRef={audioRef} />
       <audio loop ref={audioRef}>
         <source src="/assets/bg.mp3" type="audio/mpeg" />
       </audio>
-      <RetroScene 
-        frequencyData={frequencyData} 
-        isMuted={isMuted} 
-        isExiting={isContentPage}
-        mode={sceneMode}
-        projects={sceneProjectsData}
-        svgRef={svgRef}
-      />
-      <Logo isVisible={true} />
-      <AboutContent isVisible={showAbout} onClose={handleCloseAbout} />
-      <ContactContent isVisible={showContact} onClose={handleCloseContact} />
-      <ProjectsContent isVisible={showProjects} onClose={handleCloseProjects} projects={modalProjectsData} />
-      <nav className={`absolute top-0 right-0 px-8 py-8 md:px-18 md:py-14 ${showProjects ? 'z-30' : ''}`}>
-        <ul className="flex flex-col md:flex-row text-right md:text-left md:justify-center md:items-center gap-2 md:gap-10 font-mono font-semibold [&_a]:opacity-50 [&_a]:hover:opacity-100">
-          <li>
-            <a href="/about" onClick={handleAboutClick}>About</a>
-          </li>
-          <li>
-            <a href="/projects" onClick={handleProjectsClick}>Projects</a>
-          </li>
-          <li>
-            <a href="https://mateffy.org">Research</a>
-          </li>
-          <li>
-            <a href="/contact" onClick={handleContactClick}>Contact</a>
-          </li>
-          <li className="md:ml-0 text-right md:text-left flex items-center">
-            <button
-              onClick={toggleAudio}
-              className="opacity-50 hover:opacity-100 transition-opacity flex items-center"
-              aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-            >
-              {isMuted ? (
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <line x1="23" y1="9" x2="17" y2="15"></line>
-                  <line x1="17" y1="9" x2="23" y2="15"></line>
-                </svg>
-              ) : (
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                </svg>
-              )}
-            </button>
-          </li>
-        </ul>
-      </nav>
+      {/* Memoized: a route change between content pages must not re-render
+          the (large) home scene, or the first frame of the transition waits */}
+      {useMemo(
+        () => (
+          <RetroScene
+            analyserRef={analyserRef}
+            isMuted={isMuted}
+            isExiting={sceneExiting}
+            mode={sceneMode}
+            projects={sceneProjectsData}
+            svgRef={svgRef}
+            onStartOS={() => {
+              enableSoundQuietly();
+              setLocation("/about");
+            }}
+            onProjects={() => {
+              enableSoundQuietly();
+              setLocation("/projects");
+            }}
+          />
+        ),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [isMuted, sceneExiting, sceneMode],
+      )}
+      <ProjectsBackdrop visible={isOSPage} />
+      {useMemo(
+        () => (
+          <Hero
+            isVisible={!isContentPage}
+            isReturning={visitedContentRef.current}
+            onStartOS={() => {
+              enableSoundQuietly();
+              setLocation("/about");
+            }}
+            onProjects={() => {
+              enableSoundQuietly();
+              setLocation("/projects");
+            }}
+          />
+        ),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [isContentPage],
+      )}
+      {useMemo(
+        () => <Logo isVisible={true} onHome={() => setLocation("/")} onDark={isOSPage} isHero={!isContentPage} />,
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [isOSPage, isContentPage],
+      )}
+      <Desktop route={osPage} navigate={setLocation} />
+      <PassportPage isVisible={isPassport} onClose={() => setLocation("/")} navigate={setLocation} />
+      {useMemo(
+        () => (
+          <NavIcons
+            onAbout={handleAboutClick}
+            onProjects={handleProjectsClick}
+            onContact={handleContactClick}
+            onResearch={handleResearchClick}
+            isMuted={isMuted}
+            onToggleSound={toggleAudioByUser}
+          />
+        ),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [isMuted, hasStarted],
+      )}
       {isDevMode && <DevCoordinatePicker targetSvgRef={svgRef} />}
     </div>
+    </StageProvider>
   );
 };
 

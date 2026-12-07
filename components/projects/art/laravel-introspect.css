@@ -1,0 +1,24 @@
+/* Laravel Introspect art: static rules. Per-layout keyframes are generated in
+   laravel-introspect.tsx and only attached under .li-run (while active). */
+.li-root {
+  background: #1e1433;
+  contain: layout paint;
+}
+.li-root svg text {
+  font-variant-ligatures: none;
+}
+/* transient things (packets, row flashes, link arrow) are hidden at rest */
+.li-root .li-pk {
+  opacity: 0;
+}
+.li-root .li-card {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.li-run .li-caret {
+  animation: li-blink 0.7s steps(2, jump-none) infinite;
+}
+@keyframes li-blink {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}

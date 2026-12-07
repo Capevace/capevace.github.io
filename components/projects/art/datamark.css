@@ -1,0 +1,87 @@
+/* Datamark art: a plan.md Notepad and a typed property grid mirror each other.
+   Every keyframe here only runs while the art is active (elements carrying
+   these classes are only mounted / keyed during a step). */
+
+.dm-root {
+  --dm-pink: #f7b6d2;
+  --dm-pink-hot: #ff8fc4;
+  --dm-ink: #1e1433;
+}
+
+.dm-serif {
+  font-family: "Instrument Serif", "Iowan Old Style", "Times New Roman", Georgia, serif;
+}
+
+.dm-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.dm-ui {
+  font-family: Tahoma, Verdana, "Segoe UI", sans-serif;
+}
+
+/* pointer travels between targets (transition only fires on state change) */
+.dm-cursor {
+  transition: transform 520ms cubic-bezier(0.55, 0.05, 0.25, 1);
+}
+.dm-press {
+  animation: dm-press 260ms ease-out both;
+  transform-box: fill-box;
+  transform-origin: 0 0;
+}
+@keyframes dm-press {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(0.8); }
+}
+.dm-ring {
+  animation: dm-ring 420ms ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes dm-ring {
+  from { transform: scale(0.3); opacity: 0.95; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* a token travelling between the two panes */
+.dm-chip {
+  animation: dm-fly 760ms cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+@keyframes dm-fly {
+  from { transform: translate(var(--x0), var(--y)); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  to { transform: translate(var(--x1), var(--y)); opacity: 0; }
+}
+.dm-hop {
+  animation: dm-hop 760ms ease-in-out both;
+}
+@keyframes dm-hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.dm-ghost-1 { animation-delay: 55ms; }
+.dm-ghost-2 { animation-delay: 110ms; }
+
+/* row / line highlight after a change lands */
+.dm-flash {
+  animation: dm-flash 900ms ease-out both;
+}
+@keyframes dm-flash {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* mirror rail lighting up while a token crosses */
+.dm-rail {
+  animation: dm-rail 900ms ease-in-out both;
+}
+@keyframes dm-rail {
+  0%, 100% { opacity: 0; }
+  30%, 70% { opacity: 1; }
+}
+
+.dm-label {
+  transition: opacity 250ms ease;
+}

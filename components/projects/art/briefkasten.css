@@ -1,0 +1,55 @@
+.bk-root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #fbf2d6;
+  overflow: hidden;
+}
+.bk-root svg {
+  display: block;
+}
+
+/* actors only exist while animating (WAAPI drives their opacity) */
+.bk-actor {
+  opacity: 0;
+}
+.bk-badge {
+  transform: scale(0);
+  opacity: 1;
+}
+
+.bk-still {
+  transition: opacity 0.3s;
+}
+.bk-on .bk-still {
+  opacity: 0;
+  transition-duration: 0.15s;
+}
+
+/* firewall flicker: two frames, only while active */
+.bk-flame-b {
+  opacity: 0;
+}
+.bk-on .bk-flame-a {
+  animation: bk-flicker 0.36s steps(1, end) infinite;
+}
+.bk-on .bk-flame-b {
+  animation: bk-flicker-b 0.36s steps(1, end) infinite;
+}
+@keyframes bk-flicker {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes bk-flicker-b {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}

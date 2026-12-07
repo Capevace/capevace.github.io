@@ -1,0 +1,730 @@
+/* Retro OS variant of /about. Builds on ../projects/os.css (bevels, buttons,
+   title bars, taskbar). Everything is static: no idle animation. */
+
+/* ── Desktop layout ─────────────────────────────────────────────────────── */
+
+.ao-desktop {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.ao-area {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: relative;
+}
+.ao-win {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .ao-desktop {
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .ao-area {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 22px;
+    row-gap: 26px;
+    align-items: start;
+  }
+  .ao-win-readme {
+    grid-column: 1 / 8;
+    grid-row: 1;
+  }
+  .ao-win-portrait {
+    grid-column: 8 / 13;
+    grid-row: 1;
+    margin: 38px 0 0 -6px;
+  }
+  .ao-win-system {
+    grid-column: 1 / 7;
+    grid-row: 2;
+    margin: -6px 10px 0 18px;
+  }
+  .ao-win-history {
+    grid-column: 7 / 13;
+    grid-row: 2 / span 3;
+    margin: 26px 0 0 -6px;
+  }
+  .ao-win-quests {
+    grid-column: 1 / 7;
+    grid-row: 3;
+  }
+  .ao-win-mail {
+    grid-column: 1 / 7;
+    grid-row: 4;
+    margin: 0 36px 0 52px;
+  }
+  .ao-empty {
+    grid-column: 1 / -1;
+  }
+}
+
+.ao-empty {
+  color: #fff;
+  font-size: 13px;
+  text-shadow: 1px 1px 0 #2b1055;
+  padding: 40px 0;
+}
+
+
+/* ── Menu bar (decorative) ──────────────────────────────────────────────── */
+
+.ao-menubar {
+  display: flex;
+  gap: 2px;
+  padding: 2px 2px 1px;
+  font-size: 12px;
+  user-select: none;
+}
+.ao-menubar span {
+  padding: 1px 6px;
+}
+.ao-menubar u {
+  text-underline-offset: 2px;
+}
+
+/* ── Notepad ────────────────────────────────────────────────────────────── */
+
+.ao-notepad {
+  padding: 16px 20px 18px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #2b1a40;
+}
+.ao-notepad > * + * {
+  margin-top: 10px;
+}
+.ao-hello {
+  font-size: 22px;
+  line-height: 1.25;
+  color: #1e1433;
+}
+.ao-hello strong {
+  background: linear-gradient(transparent 62%, #ffd36e 62%, #ffd36e 92%, transparent 92%);
+}
+.ao-notepad .ao-sub {
+  margin-top: 4px;
+  color: #5a4870;
+  font-size: 12px;
+}
+.ao-notepad h3 {
+  margin-top: 22px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #1e1433;
+  line-height: 1.3;
+}
+.ao-rule {
+  display: block;
+  color: #9d4edd;
+  letter-spacing: 0;
+}
+.ao-notepad a,
+.ao-root .ao-inline-link,
+.ao-dl a,
+.ao-log-title a {
+  color: #7a2fc0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ao-notepad a:hover,
+.ao-root .ao-inline-link:hover,
+.ao-dl a:hover,
+.ao-log-title a:hover {
+  background: #7a2fc0;
+  color: #fff;
+  text-decoration: none;
+}
+.ao-route li {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 10px;
+}
+.ao-route li + li {
+  margin-top: 4px;
+}
+.ao-route-place {
+  font-weight: 700;
+  color: #c2267a;
+  position: relative;
+}
+.ao-route-place::after {
+  content: "→";
+  position: absolute;
+  right: 0;
+  color: #9583ad;
+  font-weight: 400;
+}
+.ao-bullets li {
+  padding-left: 18px;
+  position: relative;
+}
+.ao-bullets li::before {
+  content: "*";
+  position: absolute;
+  left: 2px;
+  color: #9d4edd;
+}
+.ao-notepad .ao-motto {
+  margin-top: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e1433;
+}
+.ao-caret {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-left: 4px;
+  vertical-align: -2px;
+  background: #1e1433;
+}
+.ao-notepad .ao-ps {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px dashed #d8cde4;
+  font-size: 12px;
+  color: #5a4870;
+}
+
+/* ── Image viewer ───────────────────────────────────────────────────────── */
+
+.ao-checker {
+  background-color: #f4eef8;
+  background-image:
+    linear-gradient(180deg, rgba(255, 158, 109, 0) 55%, rgba(255, 122, 224, 0.12) 100%),
+    repeating-conic-gradient(#e4d9ee 0 25%, #f8f3fb 0 50%);
+  background-size:
+    100% 100%,
+    16px 16px;
+  min-height: 300px;
+}
+.ao-portrait {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ── Tabs / dialog bits ─────────────────────────────────────────────────── */
+
+.ao-tabs {
+  display: flex;
+  align-items: flex-end;
+  padding-left: 2px;
+  position: relative;
+  z-index: 1;
+}
+.ao-tab {
+  height: 24px;
+  padding: 0 12px;
+  margin-right: -1px;
+  font-size: 12px;
+  background: var(--os-face);
+  border-radius: 3px 3px 0 0;
+  box-shadow:
+    inset 1px 1px 0 var(--os-light),
+    inset -1px 0 0 var(--os-dark),
+    inset -2px 0 0 var(--os-shadow);
+  cursor: pointer;
+}
+/* many tabs: wrap into rows like the old multi-row tab controls */
+.ao-tabs-wrap {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.ao-tab {
+  white-space: nowrap;
+}
+.ao-tab[aria-selected="true"] {
+  height: 28px;
+  margin: 0 -2px -2px;
+  padding: 0 14px 2px;
+  position: relative;
+  z-index: 2;
+  font-weight: 700;
+}
+.ao-tabpanel {
+  background: var(--os-face);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow);
+  min-height: 260px;
+}
+
+.ao-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 14px;
+  align-content: start;
+}
+.ao-dl dt {
+  color: #5a4870;
+}
+.ao-dl dd {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .ao-dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .ao-dl dd {
+    margin-bottom: 8px;
+  }
+}
+
+.ao-monitor {
+  width: 112px;
+  flex: none;
+}
+.ao-monitor-screen {
+  padding: 6px;
+  background: var(--os-face);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow),
+    inset 2px 2px 0 var(--os-hi);
+}
+.ao-monitor-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: linear-gradient(180deg, #2b1055 0%, #7a2fc0 45%, #d4418e 78%, #ff9e6d 100%);
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+  outline: 2px solid var(--os-dark);
+  outline-offset: -2px;
+}
+.ao-monitor-stand {
+  width: 44px;
+  height: 10px;
+  margin: 0 auto;
+  background: var(--os-face-2);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 0 0 var(--os-light);
+  position: relative;
+}
+.ao-monitor-stand::after {
+  content: "";
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  bottom: -6px;
+  height: 6px;
+  background: var(--os-face);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light);
+}
+
+.ao-group {
+  border: 1px solid var(--os-shadow);
+  box-shadow:
+    1px 1px 0 var(--os-light),
+    inset 1px 1px 0 var(--os-light);
+  padding: 6px 8px 8px;
+  min-width: 0;
+}
+.ao-group legend {
+  padding: 0 4px;
+  font-size: 12px;
+}
+
+.ao-comp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.ao-comp:hover {
+  background: #f1e6fb;
+}
+.ao-comp a {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.ao-comp a:hover {
+  color: #7a2fc0;
+}
+.ao-check {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  background: #fff;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 var(--os-dark);
+  position: relative;
+}
+.ao-check-on::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 7px;
+  height: 7px;
+  background: #1e1433;
+  clip-path: polygon(0 43%, 14% 43%, 14% 57%, 29% 57%, 29% 71%, 43% 71%, 43% 57%, 57% 57%, 57% 43%, 71% 43%, 71% 29%, 86% 29%, 86% 14%, 100% 14%, 100% 29%, 86% 29%, 86% 43%, 71% 43%, 71% 57%, 57% 57%, 57% 71%, 43% 71%, 43% 86%, 29% 86%, 29% 71%, 14% 71%, 14% 57%, 0 57%);
+}
+
+.ao-lcd {
+  background: var(--os-term);
+  color: var(--os-term-ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 8px 8px 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 #000;
+}
+
+.ao-histo {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 128px;
+  padding: 6px 6px 2px;
+  background: var(--os-term);
+  background-image:
+    linear-gradient(rgba(78, 232, 245, 0.12) 1px, transparent 1px);
+  background-size: 100% 12px;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 #000;
+}
+.ao-histo li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+.ao-histo-bar {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.ao-histo-bar i {
+  display: block;
+  height: 6px;
+  background: #ff7ae0;
+}
+.ao-histo-bar i:nth-child(n + 5) {
+  background: #ff9e6d;
+}
+.ao-histo-bar i:nth-child(n + 9) {
+  background: #ffd36e;
+}
+.ao-histo-y {
+  margin-top: 4px;
+  font-size: 9px;
+  line-height: 1;
+  text-align: center;
+  color: #b9a2d4;
+}
+
+/* ── Setup log ──────────────────────────────────────────────────────────── */
+
+.ao-gantt {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 5px 8px;
+  align-items: center;
+  font-size: 11px;
+}
+.ao-gantt-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #3d2c55;
+}
+.ao-gantt-track {
+  position: relative;
+  height: 12px;
+  background-image: linear-gradient(90deg, #e9e0f1 1px, transparent 1px);
+  background-size: calc(100% / var(--years)) 100%;
+}
+.ao-gantt-bar {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: calc(100% * var(--from) / var(--years));
+  width: calc(100% * var(--len) / var(--years));
+  background: var(--c);
+  box-shadow:
+    inset -1px -1px 0 rgba(30, 20, 51, 0.55),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.55);
+}
+.ao-gantt-open {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3px, rgba(255, 255, 255, 0.35) 3px 4px) right / 16px 100% no-repeat,
+    var(--c);
+}
+.ao-gantt-open::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: -1px;
+  border-left: 6px solid var(--c);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+.ao-gantt-axis {
+  display: grid;
+  grid-template-columns: repeat(var(--years), minmax(0, 1fr));
+  font-size: 10px;
+  color: #7d6b95;
+  border-top: 1px solid #9583ad;
+  padding-top: 2px;
+}
+.ao-gantt-axis span {
+  white-space: nowrap;
+}
+.ao-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dotted #d8cde4;
+  font-size: 11px;
+  color: #5a4870;
+}
+.ao-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ao-legend i {
+  width: 10px;
+  height: 10px;
+  box-shadow: inset -1px -1px 0 rgba(30, 20, 51, 0.55);
+}
+
+.ao-log-entry {
+  padding: 12px 12px 14px;
+  border-bottom: 1px dotted #c9bcd8;
+}
+.ao-log-entry:last-child {
+  border-bottom: 0;
+}
+.ao-log-entry:nth-child(even) {
+  background: #faf6fd;
+}
+/* picked from the taskbar's lukas.log menu */
+.ao-log-entry[data-hit] {
+  background: #f3e6ff;
+  box-shadow: inset 3px 0 0 #7a2fc0;
+}
+.ao-log-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+.ao-log-years {
+  font-weight: 700;
+  color: #1e1433;
+  font-variant-numeric: tabular-nums;
+}
+.ao-kind {
+  padding: 1px 6px;
+  font-size: 10px;
+  line-height: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #1e1433;
+  background: color-mix(in srgb, var(--c) 35%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, #1e1433);
+}
+.ao-log-title {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #1e1433;
+}
+.ao-log-org {
+  font-size: 12px;
+  color: #7a2fc0;
+}
+.ao-log-text {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #2b1a40;
+}
+.ao-root .ao-chip {
+  min-height: 24px;
+  font-size: 11px;
+  padding: 2px 8px;
+  white-space: normal;
+  text-align: left;
+}
+.ao-chip-plain {
+  display: inline-flex;
+  align-items: center;
+  color: #5a4870;
+  box-shadow: inset 0 0 0 1px #c9bcd8;
+  background: #fff;
+}
+
+/* ── Side Quests ────────────────────────────────────────────────────────── */
+
+.ao-folders li + li {
+  margin-top: 1px;
+}
+.ao-folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 6px 3px 4px;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.ao-folder:hover:not([aria-pressed="true"]) {
+  background: #f1e6fb;
+}
+.ao-folder[aria-pressed="true"] {
+  background: var(--os-sel);
+  color: var(--os-sel-ink);
+}
+.ao-root .ao-folder:focus-visible {
+  outline-color: #fff;
+}
+.ao-root .ao-folder:not([aria-pressed="true"]):focus-visible {
+  outline-color: var(--os-dark);
+}
+.ao-files-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--os-face);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ao-file {
+  padding: 8px 8px 9px;
+  font-size: 12px;
+  border-bottom: 1px dotted #d8cde4;
+}
+.ao-file:last-child {
+  border-bottom: 0;
+}
+.ao-file a {
+  color: #1e1433;
+  text-decoration: underline;
+  text-decoration-color: #c9bcd8;
+  text-underline-offset: 3px;
+}
+.ao-file a:hover {
+  color: #7a2fc0;
+  text-decoration-color: currentColor;
+}
+.ao-file-desc {
+  margin-top: 3px;
+  padding-left: 24px;
+  line-height: 1.5;
+  color: #3d2c55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Mail ───────────────────────────────────────────────────────────────── */
+
+.ao-mailgrid {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 4px 6px;
+  align-items: center;
+}
+.ao-mailgrid > * {
+  height: 26px;
+}
+.ao-mail-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: #3d2c55;
+}
+.ao-recipient {
+  display: inline-block;
+  padding: 0 6px;
+  background: #f1e6fb;
+  box-shadow: inset 0 0 0 1px #c9bcd8;
+  line-height: 18px;
+}
+.ao-root .ao-textarea {
+  height: auto;
+  min-height: 108px;
+  padding: 6px 8px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.ao-contact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  font-size: 12px;
+}
+.ao-contact:hover {
+  background: var(--os-sel);
+  color: var(--os-sel-ink);
+}
+.ao-contact:hover .text-\[\#5a4870\] {
+  color: #e9dcf7;
+}
+.ao-root .ao-contact:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ── Start menu avatar ──────────────────────────────────────────────────── */
+
+.ao-avatar {
+  width: 34px;
+  height: 36px;
+  object-fit: cover;
+  object-position: top;
+  background: linear-gradient(180deg, #7a2fc0 0%, #d4418e 70%, #ff9e6d 100%);
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+  outline: 1px solid var(--os-dark);
+}

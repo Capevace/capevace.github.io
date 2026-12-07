@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:client && npm run build:prerender",
+    "build": "rm -rf dist && npm run build:client && npm run build:prerender",
     "build:client": "vite build --ssrManifest --outDir dist/client",
     "build:prerender": "node prerender.js",
     "preview": "vite preview"

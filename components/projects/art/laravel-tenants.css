@@ -1,0 +1,218 @@
+/* Laravel Tenants art: one shared 8s timeline. Every animated element sits at
+   the same negative delay, so while inactive (paused) the art rests on the
+   composed still frame at 56%: acme's courier at acme's floor, invoice filed,
+   the keyless courier dazed under "Err: no tenant". */
+.lt-root {
+  --lt-t: 8s;
+  --lt-d: -4.48s;
+}
+.lt-root .lt-a,
+.lt-root .lt-env,
+.lt-root .lt-cab,
+.lt-root .lt-cable,
+.lt-root .lt-plate,
+.lt-root .lt-door,
+.lt-root .lt-ledok,
+.lt-root .lt-lederr,
+.lt-root .lt-hlA,
+.lt-root .lt-hlB,
+.lt-root .lt-hl,
+.lt-root .lt-unlock,
+.lt-root .lt-lockok,
+.lt-root .lt-newrow,
+.lt-root .lt-plus,
+.lt-root .lt-shake,
+.lt-root .lt-b,
+.lt-root .lt-bflip,
+.lt-root .lt-dizzy,
+.lt-root .lt-spin,
+.lt-root .lt-stamp,
+.lt-root .lt-beacon,
+.lt-root .lt-legA1,
+.lt-root .lt-legA2,
+.lt-root .lt-legB1,
+.lt-root .lt-legB2 {
+  animation-duration: var(--lt-t);
+  animation-delay: var(--lt-d);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: ease-in-out;
+  animation-play-state: paused;
+}
+.lt-root.lt-on * {
+  animation-play-state: running !important;
+}
+
+.lt-root .lt-a { animation-name: lt-a; }
+.lt-root .lt-env { animation-name: lt-env; }
+.lt-root .lt-cab { animation-name: lt-cab; }
+.lt-root .lt-cable { animation-name: lt-cable; transform-box: fill-box; transform-origin: 50% 0; }
+.lt-root .lt-plate { animation-name: lt-plate; }
+.lt-root .lt-door { animation-name: lt-door; transform-box: fill-box; transform-origin: 50% 0; }
+.lt-root .lt-ledok { animation-name: lt-ledok; animation-timing-function: steps(1, end); }
+.lt-root .lt-lederr { animation-name: lt-lederr; animation-timing-function: steps(1, end); }
+.lt-root .lt-hlA { animation-name: lt-hlA; }
+.lt-root .lt-hlB { animation-name: lt-hlB; }
+.lt-root .lt-hl { animation-name: lt-hl; transform-box: fill-box; transform-origin: 0 50%; }
+.lt-root .lt-unlock { animation-name: lt-unlock; }
+.lt-root .lt-lockok { animation-name: lt-lockok; }
+.lt-root .lt-newrow { animation-name: lt-newrow; transform-box: fill-box; transform-origin: 0 50%; }
+.lt-root .lt-plus { animation-name: lt-plus; }
+.lt-root .lt-shake { animation-name: lt-shake; transform-box: fill-box; transform-origin: 50% 100%; }
+.lt-root .lt-b { animation-name: lt-b; }
+.lt-root .lt-bflip { animation-name: lt-bflip; animation-timing-function: steps(1, end); }
+.lt-root .lt-dizzy { animation-name: lt-dizzy; }
+.lt-root .lt-spin { animation-name: lt-spin; animation-timing-function: linear; transform-box: fill-box; transform-origin: 50% 50%; }
+.lt-root .lt-stamp { animation-name: lt-stamp; transform-box: fill-box; transform-origin: 50% 100%; }
+.lt-root .lt-beacon { animation-name: lt-beacon; animation-timing-function: steps(1, end); }
+.lt-root .lt-legA1 { animation-name: lt-legA1; animation-timing-function: steps(1, end); }
+.lt-root .lt-legA2 { animation-name: lt-legA2; animation-timing-function: steps(1, end); }
+.lt-root .lt-legB1 { animation-name: lt-legB1; animation-timing-function: steps(1, end); }
+.lt-root .lt-legB2 { animation-name: lt-legB2; animation-timing-function: steps(1, end); }
+
+/* courier A: street → swipe → lobby → elevator up → deliver → down → gone */
+@keyframes lt-a {
+  0% { transform: translate(0, 0); opacity: 0; animation-timing-function: linear; }
+  3% { opacity: 1; }
+  15% { transform: translate(-20px, 0); }
+  20% { transform: translate(-20px, 0); animation-timing-function: linear; }
+  32% { transform: translate(-156px, 0); animation-timing-function: ease-in-out; }
+  46% { transform: translate(-156px, -93px); }
+  60% { transform: translate(-156px, -93px); animation-timing-function: ease-in-out; }
+  74% { transform: translate(-156px, 0); opacity: 1; }
+  79% { transform: translate(-156px, 0); opacity: 0; }
+  80%, 100% { transform: translate(0, 0); opacity: 0; }
+}
+@keyframes lt-cab {
+  0%, 32% { transform: translateY(0); animation-timing-function: ease-in-out; }
+  46% { transform: translateY(-93px); }
+  60% { transform: translateY(-93px); animation-timing-function: ease-in-out; }
+  74%, 100% { transform: translateY(0); }
+}
+@keyframes lt-cable {
+  0%, 32% { transform: scaleY(1); animation-timing-function: ease-in-out; }
+  46% { transform: scaleY(0.2119); }
+  60% { transform: scaleY(0.2119); animation-timing-function: ease-in-out; }
+  74%, 100% { transform: scaleY(1); }
+}
+/* the envelope leaves the cabin and drops into acme's database */
+@keyframes lt-env {
+  0%, 47% { transform: translate(0, 0); opacity: 1; animation-timing-function: ease-out; }
+  50% { transform: translate(58px, -10px); animation-timing-function: ease-in; }
+  53% { transform: translate(113px, -2px); opacity: 1; }
+  54%, 99% { transform: translate(113px, -2px); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes lt-plate {
+  0%, 17% { opacity: 0; }
+  19%, 74% { opacity: 1; }
+  78%, 100% { opacity: 0; }
+}
+@keyframes lt-door {
+  0%, 15% { transform: scaleY(1); }
+  18%, 29% { transform: scaleY(0.08); }
+  33%, 100% { transform: scaleY(1); }
+}
+@keyframes lt-ledok {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+@keyframes lt-lederr {
+  0% { opacity: 0; }
+  44% { opacity: 1; }
+  47% { opacity: 0; }
+  49% { opacity: 1; }
+  52% { opacity: 0; }
+  54% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+@keyframes lt-hlA {
+  0%, 16% { opacity: 0; }
+  20%, 64% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+@keyframes lt-hlB {
+  0%, 41% { opacity: 0; }
+  44%, 70% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+@keyframes lt-hl {
+  0%, 46% { opacity: 0; transform: scaleX(0); }
+  47% { opacity: 1; transform: scaleX(0); animation-timing-function: ease-out; }
+  51% { opacity: 1; transform: scaleX(1); }
+  64% { opacity: 1; transform: scaleX(1); }
+  72%, 100% { opacity: 0; transform: scaleX(1); }
+}
+@keyframes lt-unlock {
+  0%, 45% { transform: translateY(0); }
+  48%, 64% { transform: translateY(-2.4px); }
+  68%, 100% { transform: translateY(0); }
+}
+@keyframes lt-lockok {
+  0%, 45% { opacity: 0; }
+  48%, 64% { opacity: 1; }
+  68%, 100% { opacity: 0; }
+}
+@keyframes lt-newrow {
+  0%, 52% { opacity: 0; transform: scaleX(0); }
+  55% { opacity: 1; transform: scaleX(1); }
+  93% { opacity: 1; transform: scaleX(1); }
+  98%, 100% { opacity: 0; transform: scaleX(1); }
+}
+@keyframes lt-plus {
+  0%, 52% { opacity: 0; transform: translateY(3px); }
+  55% { opacity: 1; transform: translateY(0); }
+  63% { opacity: 1; transform: translateY(-3px); }
+  67%, 100% { opacity: 0; transform: translateY(-5px); }
+}
+/* every other tenant's lock rattles but holds when the keyless query tries */
+@keyframes lt-shake {
+  0%, 45% { transform: rotate(0); }
+  46.5% { transform: rotate(-14deg); }
+  48% { transform: rotate(12deg); }
+  49.5% { transform: rotate(-8deg); }
+  51% { transform: rotate(5deg); }
+  52.5%, 100% { transform: rotate(0); }
+}
+/* courier B: walks in, no keycard, bounces off, dazed, leaves */
+@keyframes lt-b {
+  0%, 28% { transform: translate(40px, 0); animation-timing-function: linear; }
+  44% { transform: translate(0, 0); }
+  47% { transform: translate(-1px, 0); animation-timing-function: ease-out; }
+  50.5% { transform: translate(7px, -8px); animation-timing-function: ease-in; }
+  54% { transform: translate(12px, 0); }
+  66% { transform: translate(12px, 0); animation-timing-function: linear; }
+  82%, 100% { transform: translate(44px, 0); }
+}
+@keyframes lt-bflip {
+  0% { transform: scaleX(1); }
+  65% { transform: scaleX(-1); }
+  99% { transform: scaleX(1); }
+}
+@keyframes lt-dizzy {
+  0%, 50% { opacity: 0; }
+  52%, 64% { opacity: 1; }
+  67%, 100% { opacity: 0; }
+}
+@keyframes lt-spin {
+  0%, 50% { transform: rotate(0); }
+  67%, 100% { transform: rotate(540deg); }
+}
+@keyframes lt-stamp {
+  0%, 44% { opacity: 0; transform: scale(0.2); }
+  46.5% { opacity: 1; transform: scale(1.18); }
+  49% { opacity: 1; transform: scale(1); }
+  72% { opacity: 1; transform: scale(1); }
+  77%, 100% { opacity: 0; transform: scale(0.9); }
+}
+@keyframes lt-beacon {
+  0% { opacity: 1; }
+  12% { opacity: 0.25; }
+  25% { opacity: 1; }
+  37% { opacity: 0.25; }
+  50% { opacity: 1; }
+  62% { opacity: 0.25; }
+  75% { opacity: 1; }
+  87% { opacity: 0.25; }
+}

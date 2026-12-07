@@ -1,0 +1,370 @@
+/* Clippo, the MateffyOS desktop assistant: a classic yellow tooltip
+   balloon holding a mini chat, above a pixel paperclip, bottom right, just
+   above the taskbar. Static at idle: the only CSS animation (thinking dots)
+   exists only while an answer is on its way. */
+
+.klm-root {
+  position: fixed;
+  z-index: 290;
+  right: max(14px, calc((100vw - 1320px) / 2 - 2px));
+  bottom: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  color: #1e1433;
+}
+.klm-root > * {
+  pointer-events: auto;
+}
+
+/* ── the balloon ── */
+.klm-bubble {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  margin: 0 70px -6px 0;
+  padding: 8px 10px 7px;
+  background: #ffffe1;
+  border: 1px solid #1e1433;
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 rgba(30, 20, 51, 0.28);
+  font-size: 12px;
+  line-height: 1.45;
+}
+/* tail pointing down-right at Clippo */
+.klm-bubble::before,
+.klm-bubble::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+.klm-bubble::before {
+  right: -1px;
+  bottom: -17px;
+  border-width: 17px 0 0 22px;
+  border-color: #1e1433 transparent transparent transparent;
+}
+.klm-bubble::after {
+  right: 1px;
+  bottom: -14px;
+  border-width: 15px 0 0 19px;
+  border-color: #ffffe1 transparent transparent transparent;
+}
+
+.klm-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 5px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed #c9b98a;
+}
+.klm-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.klm-title span {
+  font-weight: 400;
+  font-style: italic;
+  color: #5a4870;
+}
+.klm-x {
+  width: 18px;
+  height: 18px;
+  font-size: 16px;
+  line-height: 16px;
+  color: #5a4870;
+  cursor: pointer;
+}
+.klm-x:hover {
+  color: #1e1433;
+}
+
+/* ── the chat ── */
+.klm-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  min-height: 40px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -4px 8px 0;
+  padding: 2px 4px 2px 0;
+  list-style: none;
+}
+.klm-msg {
+  max-width: 92%;
+  overflow-wrap: anywhere;
+}
+.klm-msg[data-role="assistant"] {
+  align-self: flex-start;
+}
+.klm-msg[data-role="user"] {
+  align-self: flex-end;
+  padding: 3px 8px;
+  background: #e6dcee;
+  border: 1px solid #9583ad;
+  border-radius: 8px 8px 2px 8px;
+  color: #2b1055;
+}
+.klm-link {
+  color: #7a2fc0;
+  text-decoration: underline;
+}
+
+.klm-dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px 0;
+}
+.klm-dots i {
+  width: 5px;
+  height: 5px;
+  background: #9583ad;
+  animation: klm-dot 0.45s steps(1, end) infinite alternate;
+}
+.klm-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.klm-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes klm-dot {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .klm-dots i {
+    animation: none;
+  }
+}
+
+.klm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+.klm-chip {
+  padding: 1px 8px;
+  border: 1px solid #c9b98a;
+  border-radius: 999px;
+  background: #fff7c2;
+  font-size: 11px;
+  cursor: pointer;
+}
+.klm-chip:hover {
+  background: #ffef99;
+  border-color: #1e1433;
+}
+
+.klm-form {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.klm-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 2px 6px;
+  background: #fffaff;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  box-shadow:
+    inset 1px 1px 0 #9583ad,
+    inset -1px -1px 0 #fffaff,
+    inset 2px 2px 0 #1e1433,
+    inset -2px -2px 0 #f4eef8;
+  outline: none;
+}
+.klm-small {
+  min-height: 24px !important;
+  padding: 2px 8px !important;
+  font-size: 11px;
+}
+
+.klm-brain {
+  font-size: 10.5px;
+  color: #5a4870;
+  border-top: 1px dashed #c9b98a;
+  padding-top: 5px;
+}
+.klm-dl {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.klm-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.klm-note > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.klm-x-sm {
+  width: 14px;
+  height: 14px;
+  font-size: 13px;
+  line-height: 12px;
+  flex: none;
+}
+.klm-why summary {
+  cursor: pointer;
+  text-decoration: underline;
+  width: max-content;
+}
+/* Win98 progress bar: chunky blocks in a sunken well */
+.klm-progress {
+  display: block;
+  height: 16px;
+  padding: 2px;
+  background: #fffaff;
+  box-shadow:
+    inset 1px 1px 0 #9583ad,
+    inset -1px -1px 0 #fffaff;
+}
+.klm-progress > span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #7a2fc0 0 8px, transparent 8px 10px);
+}
+
+.klm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+.klm-linkbtn {
+  font-size: 10.5px;
+  color: #5a4870;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.klm-linkbtn:hover {
+  color: #1e1433;
+}
+
+.klm-root :is(button, a, input, summary):focus-visible {
+  outline: 1px dotted #1e1433;
+  outline-offset: 1px;
+}
+
+/* ── Clippo himself ── */
+.klm-char {
+  display: block;
+  padding: 0;
+  cursor: pointer;
+  filter: drop-shadow(3px 3px 0 rgba(30, 20, 51, 0.35));
+}
+.klm-char img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* ── small screens: compact, full-width balloon, smaller Clippo ── */
+@media (max-width: 1023px) {
+  .klm-root {
+    right: 8px;
+    left: 12px;
+    bottom: 52px;
+  }
+  .klm-bubble {
+    width: auto;
+    max-width: 440px;
+    align-self: stretch;
+    margin: 0 44px -4px auto;
+  }
+  .klm-log {
+    max-height: 32vh;
+  }
+  .klm-char img {
+    width: 66px;
+    height: 75px;
+  }
+}
+
+/* ── easter eggs (one-off; their elements are removed when done) ── */
+.klm-char[data-away] {
+  visibility: hidden;
+}
+.klm-brb {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px 5px;
+  background: #e6dcee;
+  color: #1e1433;
+  font-size: 10px;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px 0 #1e1433,
+    inset 1px 1px 0 #fffaff,
+    inset -2px -2px 0 #9583ad,
+    3px 3px 0 rgba(30, 20, 51, 0.3);
+  transform: rotate(-4deg);
+}
+.klm-brb b {
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: #c2267a;
+}
+.klm-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* a pixel cigarette: white paper, orange filter, glowing tip */
+.klm-rain i {
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 6px;
+  background: linear-gradient(90deg, #ff9e6d 0 6px, #fffaf3 6px 22px, #f0486c 22px 24px, #ffd36e 24px);
+  box-shadow: 0 0 0 1px #1e1433;
+}
+.klm-matrix {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(0, 10, 0, 0.82);
+  pointer-events: none;
+}
+.klm-matrix span {
+  position: absolute;
+  top: 0;
+  width: 6.25%;
+  white-space: pre;
+  text-align: center;
+  font-size: 12px;
+  line-height: 14px;
+  color: #3dff7a;
+  text-shadow: 0 0 4px #3dff7a;
+}

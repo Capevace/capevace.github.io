@@ -1,0 +1,164 @@
+/* Thesis: Data Wizard art. Base styles = the still (finished) frame;
+   everything under .tw-on only runs while the art is active. */
+
+.tw-root .tw-cover,
+.tw-root .tw-focus,
+.tw-root .tw-down,
+.tw-root .tw-next,
+.tw-root .tw-s2,
+.tw-root .tw-prog,
+.tw-root .tw-sp,
+.tw-root .tw-scan {
+  opacity: 0;
+}
+
+.tw-root .tw-wand {
+  transform-origin: 62px 68px;
+}
+.tw-root .tw-cover,
+.tw-root .tw-prog {
+  transform-box: fill-box;
+  transform-origin: right center;
+}
+
+/* ── active ───────────────────────────────────────────────────────────── */
+
+.tw-on .tw-rest {
+  opacity: 0;
+}
+
+.tw-on .tw-wand {
+  animation: tw-wave 1.2s ease-in-out infinite;
+}
+@keyframes tw-wave {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-22deg); }
+  60% { transform: rotate(10deg); }
+}
+
+.tw-on .tw-twinkle {
+  animation: tw-twinkle 1.4s steps(2, jump-none) infinite alternate;
+}
+.tw-on .tw-twinkle.tw-d1 { animation-delay: -0.5s; }
+.tw-on .tw-twinkle.tw-d2 { animation-delay: -1s; }
+@keyframes tw-twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.15; }
+}
+
+.tw-on .tw-scan {
+  opacity: 1;
+  animation: tw-scan 1.6s linear infinite;
+}
+@keyframes tw-scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(78px); }
+}
+
+.tw-on .tw-dot {
+  animation: tw-dot 0.9s steps(1, end) infinite;
+}
+.tw-on .tw-dot.tw-d1 { animation-delay: 0.3s; }
+.tw-on .tw-dot.tw-d2 { animation-delay: 0.6s; }
+@keyframes tw-dot {
+  0% { opacity: 1; }
+  33% { opacity: 0.2; }
+}
+
+.tw-on .tw-chip {
+  animation: tw-chip 0.5s steps(1, end) infinite;
+}
+@keyframes tw-chip {
+  0% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* sparkles fly along a 3-point arc given by CSS vars */
+.tw-on .tw-sp {
+  animation: tw-fly 1.2s ease-in infinite;
+}
+.tw-on .tw-sp1 { animation-delay: 0.2s; }
+.tw-on .tw-sp2 { animation-delay: 0.4s; }
+.tw-on .tw-sp3 { animation-delay: 0.8s; }
+.tw-on .tw-sp4 { animation-delay: 0.8s; }
+.tw-on .tw-sp5 { animation-delay: 0.5s; }
+@keyframes tw-fly {
+  0% { opacity: 0; transform: translate(var(--x0), var(--y0)) scale(0.7) rotate(0deg); }
+  12% { opacity: 1; }
+  50% { transform: translate(var(--xm), var(--ym)) scale(1.5) rotate(45deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x1), var(--y1)) scale(0.4) rotate(90deg); }
+}
+
+/* 5s extraction cycle: fields type in, progress fills, valid, Next → Finish */
+.tw-on .tw-cover,
+.tw-on .tw-focus,
+.tw-on .tw-prog,
+.tw-on .tw-valid,
+.tw-on .tw-down,
+.tw-on .tw-label,
+.tw-on .tw-next,
+.tw-on .tw-finish,
+.tw-on .tw-s2,
+.tw-on .tw-s3 {
+  animation-duration: 5s;
+  animation-iteration-count: infinite;
+}
+.tw-on .tw-cover { opacity: 1; }
+.tw-on .tw-cover.tw-f0 { animation-name: tw-type0; }
+.tw-on .tw-cover.tw-f1 { animation-name: tw-type1; }
+.tw-on .tw-cover.tw-f2 { animation-name: tw-type2; }
+.tw-on .tw-cover.tw-f3 { animation-name: tw-type3; }
+@keyframes tw-type0 {
+  0%, 12% { transform: scaleX(1); animation-timing-function: steps(9, end); }
+  24%, 100% { transform: scaleX(0); }
+}
+@keyframes tw-type1 {
+  0%, 26% { transform: scaleX(1); animation-timing-function: steps(11, end); }
+  38%, 100% { transform: scaleX(0); }
+}
+@keyframes tw-type2 {
+  0%, 40% { transform: scaleX(1); animation-timing-function: steps(10, end); }
+  52%, 100% { transform: scaleX(0); }
+}
+@keyframes tw-type3 {
+  0%, 54% { transform: scaleX(1); animation-timing-function: steps(10, end); }
+  66%, 100% { transform: scaleX(0); }
+}
+.tw-on .tw-focus.tw-f0 { animation-name: tw-focus0; }
+.tw-on .tw-focus.tw-f1 { animation-name: tw-focus1; }
+.tw-on .tw-focus.tw-f2 { animation-name: tw-focus2; }
+.tw-on .tw-focus.tw-f3 { animation-name: tw-focus3; }
+@keyframes tw-focus0 { 0%, 11% { opacity: 0; } 12%, 25% { opacity: 1; } 26%, 100% { opacity: 0; } }
+@keyframes tw-focus1 { 0%, 25% { opacity: 0; } 26%, 39% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes tw-focus2 { 0%, 39% { opacity: 0; } 40%, 53% { opacity: 1; } 54%, 100% { opacity: 0; } }
+@keyframes tw-focus3 { 0%, 53% { opacity: 0; } 54%, 67% { opacity: 1; } 68%, 100% { opacity: 0; } }
+.tw-on .tw-focus { animation-timing-function: steps(1, end); }
+
+.tw-on .tw-prog {
+  opacity: 1;
+  animation-name: tw-prog;
+}
+@keyframes tw-prog {
+  0%, 8% { transform: scaleX(1); animation-timing-function: steps(10, end); }
+  68%, 100% { transform: scaleX(0); }
+}
+
+.tw-on .tw-valid { animation-name: tw-valid; animation-timing-function: steps(1, end); }
+@keyframes tw-valid { 0% { opacity: 0; } 70%, 100% { opacity: 1; } }
+
+.tw-on .tw-down { animation-name: tw-down; animation-timing-function: steps(1, end); }
+@keyframes tw-down { 0% { opacity: 0; } 78% { opacity: 1; } 84%, 100% { opacity: 0; } }
+.tw-on .tw-label { animation-name: tw-press; animation-timing-function: steps(1, end); }
+@keyframes tw-press {
+  0% { transform: translate(0, 0); }
+  78% { transform: translate(1px, 1px); }
+  84%, 100% { transform: translate(0, 0); }
+}
+
+.tw-on .tw-next,
+.tw-on .tw-s2 { animation-name: tw-before; animation-timing-function: steps(1, end); }
+.tw-on .tw-finish,
+.tw-on .tw-s3 { animation-name: tw-after; animation-timing-function: steps(1, end); }
+@keyframes tw-before { 0% { opacity: 1; } 82%, 100% { opacity: 0; } }
+@keyframes tw-after { 0% { opacity: 0; } 82%, 100% { opacity: 1; } }

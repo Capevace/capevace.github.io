@@ -1,0 +1,66 @@
+/* Laravel Job Progress art — only animates while the root has .jp-run */
+
+.jp-root .jp-sheet {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.jp-root .jp-cursor {
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.jp-run .jp-sheet {
+  animation: jp-arc 1.2s linear infinite;
+}
+
+.jp-run .jp-led {
+  animation: jp-blink 0.4s steps(1) infinite;
+}
+
+@keyframes jp-arc {
+  0% {
+    transform: translate(0px, 0px) rotate(-24deg) scale(0.5);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  15% {
+    transform: translate(calc(var(--jp-dx) * 0.15), -7.6px) rotate(-14deg) scaleX(1);
+  }
+  32% {
+    transform: translate(calc(var(--jp-dx) * 0.32), -13px) rotate(-6deg) scaleX(0.2);
+  }
+  50% {
+    transform: translate(calc(var(--jp-dx) * 0.5), -15px) rotate(0deg) scaleX(-1);
+  }
+  68% {
+    transform: translate(calc(var(--jp-dx) * 0.68), -13px) rotate(6deg) scaleX(0.2);
+  }
+  85% {
+    transform: translate(calc(var(--jp-dx) * 0.85), -7.6px) rotate(14deg) scaleX(1);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--jp-dx), 0px) rotate(24deg) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes jp-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jp-run .jp-sheet,
+  .jp-run .jp-led {
+    animation: none;
+  }
+}

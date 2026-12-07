@@ -7,11 +7,15 @@ import React, {
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ferrariUrl from "../assets/ferrari-transparent-2.webm";
+import { RetroMac } from "./RetroMac";
+import { CRT_FILTER_ID, CrtFilter, CrtGlass } from "./Crt";
+import { ambient, setAmbientPaused, stopAmbient } from "./ambientClock";
 
 export type SceneMode = "servers" | "projects";
 
 export interface RetroSceneProps {
-  frequencyData?: Uint8Array;
+  /** Live analyser for the background music (unused since the server LEDs were removed) */
+  analyserRef?: React.RefObject<AnalyserNode | null>;
   isMuted?: boolean;
   isExiting?: boolean;
   mode?: SceneMode;
@@ -22,7 +26,125 @@ export interface RetroSceneProps {
     link: string;
   }>;
   svgRef?: React.RefObject<SVGSVGElement | null>;
+  /** Clicking the little computer in the scene ("Start MateffyOS") */
+  onStartOS?: () => void;
+  /** Projects icon / sticky note on the little computer */
+  onProjects?: () => void;
 }
+
+const CONFIG = {
+  // Animation spring stiffness (higher = snappier)
+  springStiffness: 400,
+  // Animation spring damping (lower = more bounce)
+  springDamping: 25,
+
+};
+
+
+// Grid geometry (shared by render and the rAF loop)
+const GRID = {
+  width: 1200,
+  height: 900,
+  horizonY: 630,
+  linesH: 14,
+  linesV: 55,
+  baseSpeed: 0.08,
+};
+
+// Position of a horizontal grid line for a given phase (same curves as before)
+const gridLineAt = (phase: number) => {
+  const t = Math.pow(phase % 1, 1.5);
+  const perspectiveT = Math.pow(t, 2.2);
+  return {
+    y: GRID.horizonY + (GRID.height - GRID.horizonY) * perspectiveT,
+    width: 1 + perspectiveT * 2,
+    opacity: 0.6 * (t < 0.1 ? t / 0.1 : 1),
+  };
+};
+
+// Moving horizontal grid lines. They used to be SVG lines updated every frame,
+// which re-rasterized the floor at display refresh rate (~45% CPU on a 120Hz
+// screen). Now each line is a div with a transform + opacity Web Animation
+// (no repaint), stepped by the ambient clock at a capped frame rate.
+// Keyframes are rebuilt (in px) when the viewport resizes.
+const GridLines: React.FC<{ paused: boolean }> = ({ paused }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const animations = useRef<Animation[]>([]);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const period = 1000 / GRID.baseSpeed;
+    const steps = 40;
+
+    const build = () => {
+      animations.current.forEach(stopAmbient);
+      const W = root.clientWidth;
+      const H = root.clientHeight;
+      // viewBox "slice" mapping: scene unit -> px
+      const S = Math.max(W / GRID.width, H / GRID.height);
+      const toPx = (y: number) => H / 2 + (y - GRID.height / 2) * S;
+      const frames: Keyframe[] = [];
+      for (let k = 0; k <= steps; k++) {
+        const { y, width, opacity } = gridLineAt(Math.min(k / steps, 0.9999));
+        frames.push({
+          offset: k / steps,
+          transform: `translateY(${toPx(y).toFixed(2)}px) scaleY(${width.toFixed(3)})`,
+          opacity,
+        });
+      }
+      const lines = Array.from(root.children) as HTMLElement[];
+      animations.current = lines.map((line, i) => {
+        line.style.height = `${S}px`;
+        line.style.marginTop = `${-S / 2}px`;
+        const anim = ambient(
+          line.animate(frames, {
+            duration: period,
+            iterations: Infinity,
+            delay: -(i / GRID.linesH) * period,
+          }),
+        );
+        setAmbientPaused(anim, pausedRef.current);
+        return anim;
+      });
+    };
+
+    build();
+    const ro = new ResizeObserver(build);
+    ro.observe(root);
+    return () => {
+      ro.disconnect();
+      animations.current.forEach(stopAmbient);
+    };
+  }, []);
+
+  useEffect(() => {
+    animations.current.forEach((a) => setAmbientPaused(a, paused));
+  }, [paused]);
+
+  return (
+    <div ref={ref} className="absolute inset-0">
+      {Array.from({ length: GRID.linesH }, (_, i) => (
+        <div
+          key={i}
+          className="absolute left-0 right-0 top-0"
+          style={{
+            background: "#ff7ae0",
+            boxShadow: "0 0 4px 1px rgba(255, 122, 224, 0.7)",
+            opacity: 0,
+            willChange: "transform, opacity",
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
+const NOISE_URL = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch' result='noise'/><feColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.4 0' in='noise' result='coloredNoise'/><feBlend in='SourceGraphic' in2='coloredNoise' mode='overlay'/></filter><rect width='256' height='256' filter='url(#n)'/></svg>`,
+)}")`;
 
 // Palm Tree SVG Component with wave animation
 const PalmTree: React.FC<{
@@ -43,6 +165,32 @@ const PalmTree: React.FC<{
   isReturning = false,
 }) => {
   const treeScale = flip ? -scale : scale;
+  const swayRef = useRef<SVGGElement>(null);
+  const swayAnim = useRef<Animation | null>(null);
+
+  // Idle sway, stepped by the ambient clock; frozen while the scene is exited
+  useEffect(() => {
+    const el = swayRef.current;
+    if (!el) return;
+    const deg = flip ? 2 : -2;
+    const anim = ambient(
+      el.animate(
+        [
+          { transform: "rotate(0deg)" },
+          { transform: `rotate(${deg}deg)` },
+          { transform: "rotate(0deg)" },
+        ],
+        { duration: 6000, iterations: Infinity, easing: "ease-in-out", delay: (delay + 1.2) * 1000 },
+      ),
+    );
+    swayAnim.current = anim;
+    setAmbientPaused(anim, isExiting);
+    return () => stopAmbient(anim);
+  }, [flip, delay]);
+
+  useEffect(() => {
+    if (swayAnim.current) setAmbientPaused(swayAnim.current, isExiting);
+  }, [isExiting]);
 
   // Calculate delays: compressed for return, normal for entrance
   const entranceDelay = isReturning ? delay * 0.5 : delay;
@@ -78,16 +226,7 @@ const PalmTree: React.FC<{
       }
       style={{ transformOrigin: `${x}px ${y}px` }}
     >
-      <motion.g
-        animate={isExiting ? { rotate: 0 } : { rotate: [0, flip ? 2 : -2, 0] }}
-        transition={{
-          duration: 6,
-          repeat: isExiting ? 0 : Infinity,
-          ease: "easeInOut",
-          delay: delay + 1.2,
-        }}
-        style={{ transformOrigin: `${x}px ${y}px` }}
-      >
+      <g ref={swayRef} style={{ transformOrigin: `${x}px ${y}px` }}>
         <g transform={`translate(${x}, ${y}) scale(${treeScale}, ${scale})`}>
           {/* Trunk */}
           <path
@@ -105,55 +244,28 @@ const PalmTree: React.FC<{
             <path d="M0,0 Q-20,-10 -35,-25 Q-18,-15 0,-5 Z" fill="#4a8a5d" />
           </g>
         </g>
-      </motion.g>
+      </g>
     </motion.g>
   );
 };
 
 export const RetroScene: React.FC<RetroSceneProps> = ({
-  frequencyData,
-  isMuted = true,
   isExiting = false,
   mode = "servers",
   projects = [],
   svgRef,
+  onStartOS,
+  onProjects,
 }) => {
-  // Configuration - easily adjustable
-  const CONFIG = {
-    // Minimum frequency value to register (0-255)
-    frequencyThreshold: 30,
-    // Animation spring stiffness (higher = snappier)
-    springStiffness: 400,
-    // Animation spring damping (lower = more bounce)
-    springDamping: 25,
-    // LED configuration
-    led: {
-      // Base LED color (cyan)
-      baseColor: "0, 255, 255",
-      // Minimum opacity when music is quiet
-      minOpacity: 0.1,
-      // Maximum glow intensity
-      maxOpacity: 1,
-      // LED size in pixels (before scaling)
-      size: 8,
-      // Number of LEDs per server
-      count: 5,
-      // Vertical spacing between LEDs
-      spacing: 40,
-    },
-  };
-
-  // Animation State
-  const [time, setTime] = useState(0);
   const [serversAnimated, setServersAnimated] = useState<Set<string>>(
     new Set(),
   );
-  const [hoveredServer, setHoveredServer] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   // Track previous isExiting to detect Home->About vs About->Home transitions
   const prevIsExitingRef = useRef(isExiting);
   const [isReturning, setIsReturning] = useState(false);
+  const [crtReady, setCrtReady] = useState(false);
 
   // Track if user loaded directly on a content page (not via home)
   const loadedOnContentPageRef = useRef(isExiting);
@@ -203,128 +315,29 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
     }
   }, [isExiting]);
 
-  // Calculate LED intensity for a server based on frequency
-  const getLedIntensity = useCallback(
-    (serverIndex: number, totalServers: number) => {
-      if (isMuted || !frequencyData || frequencyData.length === 0)
-        return CONFIG.led.minOpacity;
-
-      // Map server index to frequency bin
-      // Back servers (index 0) = lower frequencies
-      // Front servers (index 12) = higher frequencies
-      const frequencyBinCount = frequencyData.length;
-      const binIndex = Math.floor(
-        (serverIndex / (totalServers - 1)) * (frequencyBinCount - 1),
-      );
-      const frequencyValue = frequencyData[binIndex];
-
-      // Apply threshold
-      if (frequencyValue < CONFIG.frequencyThreshold)
-        return CONFIG.led.minOpacity;
-
-      // Normalize frequency value (0-255) to opacity range
-      const normalizedValue =
-        (frequencyValue - CONFIG.frequencyThreshold) /
-        (255 - CONFIG.frequencyThreshold);
-      return (
-        CONFIG.led.minOpacity +
-        normalizedValue * (CONFIG.led.maxOpacity - CONFIG.led.minOpacity)
-      );
-    },
-    [frequencyData, isMuted],
-  );
-
-  // LED Component that animates with frequency
-  const ServerLED: React.FC<{
-    serverIndex: number;
-    totalServers: number;
-    serverX: number;
-    serverY: number;
-    serverScale: number;
-    serverKey: string;
-    ledIndex: number;
-    zIndex: number;
-    hasAnimated: boolean;
-    delay: number;
-    side: "left" | "right";
-  }> = ({
-    serverIndex,
-    totalServers,
-    serverX,
-    serverY,
-    serverScale,
-    serverKey,
-    ledIndex,
-    zIndex,
-    hasAnimated,
-    delay,
-    side,
-  }) => {
-    const ledRow = Math.floor(ledIndex / 3);
-    const ledCol = ledIndex % 3;
-
-    // Position LEDs on the server face (relative to server image)
-    // Server image is positioned at serverX, serverY
-    // LEDs should be placed on the visible face of the server
-    const baseOffsetX = side === "left" ? 60 : 180; // Left vs right side of server face
-    const baseOffsetY = 80;
-    const spacingX = 30;
-    const spacingY = 40;
-
-    const ledOffsetX = (baseOffsetX + ledCol * spacingX) * serverScale;
-    const ledOffsetY = (baseOffsetY + ledRow * spacingY) * serverScale;
-
-    // Calculate final position
-    const finalX = serverX + ledOffsetX;
-    const finalY = serverY + ledOffsetY;
-
-    // Get current intensity - this updates when frequencyData changes
-    const intensity = getLedIntensity(serverIndex, totalServers);
-
-    return (
-      <motion.div
-        key={`${serverKey}-led-${ledIndex}`}
-        className="absolute rounded-full pointer-events-none"
-        style={{
-          zIndex,
-          left: 0,
-          top: 0,
-          width: CONFIG.led.size,
-          height: CONFIG.led.size,
-        }}
-        initial={{
-          x: finalX - (side === "left" ? 90 : -90) * serverScale,
-          y: finalY,
-          scale: 0,
-          opacity: 0,
-        }}
-        animate={{
-          x: finalX,
-          y: finalY,
-          scale: serverScale,
-          opacity: 1,
-          backgroundColor: `rgba(${CONFIG.led.baseColor}, ${intensity})`,
-          boxShadow: `0 0 ${10 * intensity}px ${5 * intensity}px rgba(${CONFIG.led.baseColor}, ${intensity * 0.6})`,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: CONFIG.springStiffness,
-          damping: CONFIG.springDamping,
-          delay: hasAnimated ? 0 : delay,
-        }}
-      />
-    );
-  };
-
+  // Grid lines and sun pulse are driven outside React (refs + CSS), so the
+  // scene only re-renders on real state changes, never per frame.
+  // Sun halo breathing: scale ±5% with a period of ~π s (as before), applied to
+  // the pre-rasterized halo layer so the blur filter never re-runs.
+  const haloRef = useRef<SVGSVGElement>(null);
+  const haloAnim = useRef<Animation | null>(null);
   useEffect(() => {
-    let animationFrameId: number;
-    const animate = (timestamp: number) => {
-      setTime(timestamp * 0.001);
-      animationFrameId = requestAnimationFrame(animate);
-    };
-    animationFrameId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationFrameId);
+    const el = haloRef.current;
+    if (!el) return;
+    const anim = ambient(
+      el.animate(
+        Array.from({ length: 25 }, (_, k) => ({
+          transform: `scale(${(1 + Math.sin((k / 24) * 2 * Math.PI) * 0.05).toFixed(4)})`,
+        })),
+        { duration: 1000 * Math.PI, iterations: Infinity, easing: "linear" },
+      ),
+    );
+    haloAnim.current = anim;
+    return () => stopAmbient(anim);
   }, []);
+  useEffect(() => {
+    if (haloAnim.current) setAmbientPaused(haloAnim.current, isExiting);
+  }, [isExiting]);
 
   // Scene Dimensions
   const width = 1200;
@@ -358,77 +371,6 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
     gridLine: "#ff7ae0",
     border: "#e6d3a3",
   };
-
-  // Sun Pulsation
-  const pulseSpeed = 2.0;
-  const pulseAmount = 0.05;
-  const sunGlowScale = 1 + Math.sin(time * pulseSpeed) * pulseAmount;
-
-  // Grid Movement - all lines share same speed curve but different starting offsets
-  const baseSpeed = 0.08;
-
-  // Speed function: determines how fast a line moves based on its position t (0=horizon, 1=bottom)
-  // This is shared by all lines - they just start at different offsets
-  const getVelocityAtPosition = (t: number) => {
-    // Lines near horizon (t=0) move at 0.3x base speed
-    // Lines near bottom (t=1) move at 2x base speed
-    return 0.3 + Math.pow(t, 0.4) * 1.7;
-  };
-
-  // Pre-compute cumulative distance mapping for consistent speed curve
-  // This maps "virtual time" to "position t" using the velocity function
-  const virtualTimeToPosition = (virtualTime: number) => {
-    // Normalize virtualTime to [0, 1]
-    const normalizedTime = virtualTime % 1;
-    // Use a warping function that matches our velocity curve
-    // Higher exponent = lines spend more time near horizon
-    const warpedT = Math.pow(normalizedTime, 1.5);
-    return warpedT;
-  };
-
-  // Generate Horizontal Grid Lines with position-based speed
-  const horizontalGridLines = useMemo(() => {
-    const lines = [];
-
-    for (let i = 0; i < gridLinesH; i++) {
-      // Each line has a fixed phase offset (initial position in the cycle)
-      const phaseOffset = i / gridLinesH;
-
-      // Calculate virtual time that has passed
-      const virtualTime = time * baseSpeed;
-
-      // Map virtual time to position using the warping function
-      // Each line is offset by its phase
-      let t = virtualTimeToPosition(virtualTime + phaseOffset);
-
-      // Perspective curve for y-position
-      const perspectiveT = Math.pow(t, 2.2);
-      const y = gridVanishY + (gridBottomY - gridVanishY) * perspectiveT;
-      const opacity = t < 0.1 ? t / 0.1 : 1;
-
-      lines.push(
-        <line
-          key={`h-${i}`}
-          x1={0}
-          y1={y}
-          x2={width}
-          y2={y}
-          stroke={colors.gridLine}
-          strokeWidth={1 + perspectiveT * 2}
-          strokeOpacity={0.6 * opacity}
-        />,
-      );
-    }
-    return lines;
-  }, [
-    gridVanishY,
-    gridBottomY,
-    gridLinesH,
-    colors.gridLine,
-    width,
-    time,
-    baseSpeed,
-  ]);
 
   // Generate Vertical Grid Lines
   const verticalGridLines = useMemo(() => {
@@ -715,10 +657,20 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
         className="w-full h-full"
         style={{ display: isExiting ? "block" : "block" }}
       >
+        {/*
+          The scene is split into stacked SVG layers that share one viewBox.
+          Static layers (sky, sun core, mountains, grid verticals) rasterize
+          once; only the small animated layers (sun halo pulse, moving grid
+          lines, palm sway) repaint, and their filters never re-run.
+        */}
+        <div
+          className="relative w-full h-full bg-[#fcf5e5] pointer-events-none"
+          // CRT barrel distortion over the whole picture (see Crt.tsx)
+          style={crtReady ? { filter: `url(#${CRT_FILTER_ID})` } : undefined}
+        >
         <svg
-          ref={svgRef}
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-full block bg-[#fcf5e5] pointer-events-none"
+          className="absolute inset-0 w-full h-full block pointer-events-none"
           preserveAspectRatio="xMidYMid slice"
         >
           <defs>
@@ -760,22 +712,6 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
               </feMerge>
             </filter>
 
-            <filter id="noiseFilter">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.8"
-                numOctaves="3"
-                stitchTiles="stitch"
-                result="noise"
-              />
-              <feColorMatrix
-                type="matrix"
-                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.4 0"
-                in="noise"
-                result="coloredNoise"
-              />
-              <feBlend in="SourceGraphic" in2="coloredNoise" mode="overlay" />
-            </filter>
 
             <clipPath id="gridClip">
               <rect
@@ -796,16 +732,19 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
           </defs>
 
           {/* Background / Sky */}
-          <rect
-            x="0"
-            y="0"
-            width={width}
-            height={height}
-            fill="url(#skyGradient)"
-            className="pointer-events-none"
-          />
-
-          {/* Sun with sunrise animation */}
+          <rect x="0" y="0" width={width} height={height} fill="url(#skyGradient)" />
+        </svg>
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          ref={haloRef}
+          className="absolute inset-0 w-full h-full block pointer-events-none"
+          preserveAspectRatio="xMidYMid slice"
+          style={{
+            willChange: "transform",
+            transformOrigin: "50% calc(50% + max(100vw / 1200, 100vh / 900) * 130)",
+          }}
+        >
+          {/* Sun halo: pulses as a compositor-only CSS scale on this layer */}
           <motion.g
             initial={{ y: 150, opacity: 0, filter: "blur(20px)" }}
             animate={
@@ -834,21 +773,50 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
                     }
             }
           >
-            <g
-              style={{
-                transformOrigin: `${sunCenterX}px ${sunCenterY}px`,
-                transform: `scale(${sunGlowScale})`,
-              }}
-            >
-              <circle
-                cx={sunCenterX}
-                cy={sunCenterY}
-                r={sunRadius + 20}
-                fill="url(#sunGradient)"
-                opacity="0.4"
-                filter="url(#sunGlow)"
-              />
-            </g>
+            <circle
+              cx={sunCenterX}
+              cy={sunCenterY}
+              r={sunRadius + 20}
+              fill="url(#sunGradient)"
+              opacity="0.4"
+              filter="url(#sunGlow)"
+            />
+          </motion.g>
+        </svg>
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="absolute inset-0 w-full h-full block pointer-events-none"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          {/* Sun core */}
+          <motion.g
+            initial={{ y: 150, opacity: 0, filter: "blur(20px)" }}
+            animate={
+              isExiting
+                ? { y: 200, opacity: 0, filter: "blur(10px)" }
+                : { y: 0, opacity: 1, filter: "blur(5px)" }
+            }
+            transition={
+              isExiting
+                ? {
+                    type: "tween",
+                    delay: 0.1,
+                    duration: 0.5,
+                  }
+                : isReturning
+                  ? {
+                      type: "spring",
+                      stiffness: 100,
+                      damping: 20,
+                      delay: 0.2,
+                    }
+                  : {
+                      duration: 5,
+                      delay: 0.75,
+                      ease: [0.25, 0.46, 0.45, 0.94],
+                    }
+            }
+          >
             <circle
               cx={sunCenterX}
               cy={sunCenterY}
@@ -857,7 +825,6 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
               filter="url(#sunGlow)"
             />
           </motion.g>
-
           {/* Mountains - animate in from left and right */}
           <motion.g
             initial={{ opacity: 0, x: -150, y: 50 }}
@@ -920,7 +887,12 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
             {rightMountainRanges}
           </motion.g>
 
-          {/* Grid Floor */}
+        </svg>
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="absolute inset-0 w-full h-full block pointer-events-none"
+          preserveAspectRatio="xMidYMid slice"
+        >
           <motion.g
             clipPath="url(#gridClip)"
             initial={{ opacity: 0 }}
@@ -952,12 +924,41 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
               height={height - horizonY}
               fill={colors.gridBg}
             />
-            <g filter="url(#gridGlow)">
-              {verticalGridLines}
-              {horizontalGridLines}
-            </g>
+            <g filter="url(#gridGlow)">{verticalGridLines}</g>
           </motion.g>
-
+        </svg>
+        {/* Moving horizontal grid lines: compositor-only (see GridLines) */}
+        <motion.div
+          className="absolute inset-0 pointer-events-none overflow-hidden"
+          initial={{ opacity: 0 }}
+            animate={isExiting ? { opacity: 0 } : { opacity: 1 }}
+            transition={
+              isExiting
+                ? {
+                    type: "tween",
+                    delay: 0.1,
+                    duration: 0.4,
+                  }
+                : isReturning
+                  ? {
+                      type: "spring",
+                      stiffness: 200,
+                      damping: 25,
+                      delay: 0.35,
+                    }
+                  : {
+                      duration: 1,
+                      delay: 0.2,
+                    }
+            }
+        >
+          <GridLines paused={isExiting} />
+        </motion.div>
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="absolute inset-0 w-full h-full block pointer-events-none"
+          preserveAspectRatio="xMidYMid slice" style={{ willChange: "transform" }}
+        >
           {/* Palm Trees */}
           {palmTrees.map((palm, i) => (
             <PalmTree
@@ -972,6 +973,13 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
             />
           ))}
 
+        </svg>
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${width} ${height}`}
+          className="absolute inset-0 w-full h-full block pointer-events-none"
+          preserveAspectRatio="xMidYMid slice" style={{ willChange: "transform" }}
+        >
           {/*<g>
         <foreignObject
           x={400}
@@ -990,7 +998,6 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
                 {angledServersLeft.map((server, index) => {
                   const serverKey = `left-${index}`;
                   const hasAnimated = serversAnimated.has(serverKey);
-                  const isHovered = hoveredServer === serverKey;
 
                   return (
                     <React.Fragment key={serverKey}>
@@ -1092,30 +1099,7 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
                             (prev) => new Set([...prev, serverKey]),
                           );
                         }}
-                        onMouseEnter={() =>
-                          !isExiting && setHoveredServer(serverKey)
-                        }
-                        onMouseLeave={() => setHoveredServer(null)}
                       />
-                      {/* LEDs */}
-                      {Array.from({ length: CONFIG.led.count }).map(
-                        (_, ledIndex) => (
-                          <ServerLED
-                            key={`${serverKey}-led-${ledIndex}`}
-                            serverIndex={index}
-                            totalServers={angledServersLeft.length}
-                            serverX={server.x}
-                            serverY={server.y}
-                            serverScale={server.scale}
-                            serverKey={serverKey}
-                            ledIndex={ledIndex}
-                            zIndex={angledServersLeft.length - index + 1}
-                            hasAnimated={hasAnimated}
-                            delay={server.delay}
-                            side="left"
-                          />
-                        ),
-                      )}
                     </React.Fragment>
                   );
                 })}
@@ -1129,7 +1113,6 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
                 {angledServersRight.map((server, index) => {
                   const serverKey = `right-${index}`;
                   const hasAnimated = serversAnimated.has(serverKey);
-                  const isHovered = hoveredServer === serverKey;
 
                   return (
                     <React.Fragment key={serverKey}>
@@ -1229,30 +1212,7 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
                             (prev) => new Set([...prev, serverKey]),
                           );
                         }}
-                        onMouseEnter={() =>
-                          !isExiting && setHoveredServer(serverKey)
-                        }
-                        onMouseLeave={() => setHoveredServer(null)}
                       />
-                      {/* LEDs */}
-                      {Array.from({ length: CONFIG.led.count }).map(
-                        (_, ledIndex) => (
-                          <ServerLED
-                            key={`${serverKey}-led-${ledIndex}`}
-                            serverIndex={index}
-                            totalServers={angledServersRight.length}
-                            serverX={server.x}
-                            serverY={server.y}
-                            serverScale={server.scale}
-                            serverKey={serverKey}
-                            ledIndex={ledIndex}
-                            zIndex={angledServersRight.length - index + 1}
-                            hasAnimated={hasAnimated}
-                            delay={server.delay}
-                            side="right"
-                          />
-                        ),
-                      )}
                     </React.Fragment>
                   );
                 })}
@@ -1339,8 +1299,11 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
                   }}
                   style={{
                     transformOrigin: "center center",
+                    // Tone the flat cartoon red into the sunset palette: less
+                    // saturation, a warm cast, softer contrast and a faint
+                    // pink rim light from the grid, plus the ground shadow.
                     filter:
-                      "brightness(0.85) contrast(1.5) drop-shadow(0px 8px 2px rgba(0, 0, 0, 0.5))",
+                      "saturate(0.92) sepia(0.18) hue-rotate(-8deg) contrast(1.18) brightness(0.92) drop-shadow(0 0 5px rgba(255, 122, 224, 0.35)) drop-shadow(0px 8px 2px rgba(0, 0, 0, 0.5))",
                     translate: "-170px",
                   }}
                 />
@@ -1348,17 +1311,25 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
             </foreignObject>
           </g>
 
-          {/* Texture Overlays */}
-          <rect
-            x="0"
-            y="0"
-            width={width}
-            height={height}
-            filter="url(#noiseFilter)"
-            opacity="0.12"
-            pointerEvents="none"
+          {/* Retro computer on a desk in the near foreground: pops up after the
+              Ferrari has arrived; its screen runs a tiny MateffyOS. */}
+          <RetroMac
+            isExiting={isExiting}
+            isReturning={isReturning}
+            onStartOS={onStartOS}
+            onProjects={onProjects}
           />
+
         </svg>
+        {/* Film grain: same turbulence filter, but rendered once as a tiled image
+            instead of a live full-screen SVG filter that re-ran on every repaint. */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ backgroundImage: NOISE_URL, opacity: 0.12, willChange: "transform" }}
+        />
+        </div>
+        <CrtFilter onReady={setCrtReady} />
+        <CrtGlass />
       </motion.div>
     </AnimatePresence>
   );
