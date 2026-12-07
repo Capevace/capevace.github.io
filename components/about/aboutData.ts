@@ -21,7 +21,7 @@ export const PERSON = {
   /** Places from the CV, in order */
   places: ["Lübeck", "Lüneburg"],
   bio: [
-    "I'm a software developer from Germany. I'm CTO and founding engineer at immocore GmbH, where we build software for commercial real estate.",
+    "I'm a software researcher from Germany with over 15 years of development experience. I'm CTO and founding engineer at immocore GmbH, where we build software for commercial real estate.",
     "Under Mátéffy Software Research I publish open-source packages, mostly for Laravel and for AI coding agents.",
     "I started tinkering with computers around 2012, and simply never stopped. I started out building websites and mobile apps and have since built countless open-source libraries, SaaS apps and plenty of other experiments.",
   ],
