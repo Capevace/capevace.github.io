@@ -37,7 +37,7 @@ export const PERSON = {
     /** AI-generated scenes (Gemini image editing; only the face is kept), 720×964 */
     styles: [
       // Almost-seamless composites that are subtly off (deadpan)
-      { id: "missioncontrol", label: "mission-control.jpg", src: "/about/ai/off-missioncontrol.webp", file: "apollo_scan_017.webp", alt: "Lukas in a hoodie and headphones giving a thumbs up in a 1969 mission control room", caption: "Houston, I have force-pushed to main." },
+      { id: "missioncontrol", label: "houston.jpg", src: "/about/ai/off-missioncontrol.webp", file: "apollo_scan_017.webp", alt: "Lukas in a hoodie and headphones giving a thumbs up in a 1969 mission control room", caption: "Houston, I have force-pushed to main." },
       { id: "river", label: "nature.bmp", src: "/about/ai/off-river.webp", file: "remote_work.webp", alt: "Lukas working at an office desk placed in the middle of a forest river", caption: "I have good connection in nature." },
       { id: "cow", label: "dogs.gif", src: "/about/ai/off-cow.webp", file: "IMG_1879.webp", alt: "Lukas in a camel coat walking a cow on a leash down a busy shopping street while looking at his phone", caption: "I'm more of a dog person." },
       { id: "studio90s", label: "cyberduck.bmp", src: "/about/ai/off-studio90s.webp", file: "family_portrait_1996.webp", alt: "Lukas in a 90s photo studio with a laser background, posing next to a giant rubber duck on its own chair", caption: "Me and my favourite FTP client." },
