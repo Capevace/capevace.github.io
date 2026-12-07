@@ -161,21 +161,6 @@ export const APPS: AppDef[] = [
     credit: { label: "alula (WebAssembly port)", href: "https://github.com/alula/SpaceCadetPinball" },
   },
   {
-    id: "lego-island",
-    kind: "remote",
-    src: "https://isle.pizza/",
-    host: "isle.pizza",
-    // multithreaded WebAssembly: SharedArrayBuffer is unavailable in our iframe
-    ownTab: true,
-    title: "LEGO Island",
-    short: "LEGO Island",
-    icon: "bricks",
-    section: "games",
-    w: 800,
-    h: 600,
-    credit: { label: "isle.pizza", href: "https://isle.pizza/" },
-  },
-  {
     id: "surfd",
     kind: "remote",
     src: "https://surfd.net/",

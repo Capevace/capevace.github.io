@@ -307,10 +307,6 @@ test("programs: Start menu opens apps as windows that survive page switches", as
   const surfd = page.locator('.app-win[data-app="surfd"]');
   await expect(surfd).toContainText("surfd.net");
   await expect(surfd.locator("iframe")).toHaveCount(0);
-  // LEGO Island needs its own tab (SharedArrayBuffer): a plain link
-  await page.locator(".os-start").click();
-  await expect(page.getByRole("menuitem", { name: /^LEGO Island/ })).toHaveAttribute("href", "https://isle.pizza/");
-  await page.keyboard.press("Escape");
   // no taskbar buttons for programs; they stay open on another page
   await expect(page.locator(".os-taskbar")).not.toContainText("Zigtris");
   await openFromStart("Snake");

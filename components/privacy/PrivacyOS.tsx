@@ -152,8 +152,7 @@ const Policy: React.FC = () => (
         the Start menu (marked "web") are hosted by other people: 3D Pinball (pinball.alula.me),
         Surfd (surfd.net) and skate. (skate.aaddpp.lol). They only load after you press Start in their window, which tells
         you the host first. From then on your browser talks to that site directly: it sees your IP address and may store
-        data in your browser, under its own privacy policy. Nothing about you is passed on by this site. LEGO Island
-        (isle.pizza) simply opens in a new tab, like any other link.
+        data in your browser, under its own privacy policy. Nothing about you is passed on by this site.
       </p>
       <p className="pv-basis">Legal basis: your request to start the game (Art. 6(1)(b) and (f) GDPR).</p>
 
