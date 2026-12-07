@@ -10,14 +10,21 @@
     "build:prerender": "node prerender.js",
     "preview": "vite preview",
     "test:e2e": "playwright test",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:perf": "playwright test -c playwright.perf.config.ts",
+    "test:visual": "playwright test -c playwright.visual.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/mrs-saint-delafield": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
     "@react-three/rapier": "^2.2.0",
     "framer-motion": "^12.34.0",
     "meshline": "^3.3.1",
+    "posthog-js": "^1.457.12",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "three": "^0.182.0",
@@ -25,9 +32,11 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.14.0",
     "@types/three": "^0.182.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
   }

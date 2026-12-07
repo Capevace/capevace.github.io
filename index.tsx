@@ -1,7 +1,10 @@
+import './tailwind.css';
+import './assets/fonts.css';
 import React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { Router } from 'wouter';
 import App from './App';
+import { startAnalytics } from './components/analytics';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -24,3 +27,5 @@ hydrateRoot(
     </Router>
   </React.StrictMode>
 );
+
+startAnalytics();

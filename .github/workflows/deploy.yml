@@ -41,12 +41,35 @@ jobs:
         with:
           path: dist
 
+  # Performance budgets (tests/perf): frame rates, blocking time and bytes on
+  # a throttled phone, a desktop and Safari's engine. Needs a real GPU, so it
+  # runs on a macOS runner (Apple silicon, Metal).
+  perf:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install chromium webkit
+      - run: npm run test:perf
+        env:
+          E2E_SKIP_BUILD: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: perf-results
+          path: test-results/
+
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, perf]
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -1,11 +1,19 @@
-@import url("https://fonts.cdnfonts.com/css/lazer84");
 
 .logo-container {
     animation: logoEntrance 1.5s ease-out forwards;
 }
 
-.lazer84 {
+/* The 3D bevel (Logo.tsx #fakeHalftone) goes on each piece of the name, not
+   on the whole heading: "Mateffy" is moved below the heading with a
+   transform, and Safari only filters what lies inside the heading's own box,
+   so it cut the second line off. Each piece's box holds its own letters.
+   It sits on an inner span: Safari drops SVG filters from an element while
+   it is being animated, and the pieces are what animates. */
+.lazer84 .logo-glyphs {
+    display: inline-block;
     filter: url(#fakeHalftone);
+}
+.lazer84 {
     text-shadow:
         0 0 5px rgba(255, 158, 109, 0.3),
         0 0 10px rgba(157, 78, 221, 0.2);
@@ -66,29 +74,6 @@
         filter: blur(0);
     }
 }
-
-.main-nav {
-    @apply absolute top-0 right-0 p-8 px-10;
-}
-
-.main-nav ul {
-    @apply flex justify-center items-center gap-10 font-mono font-semibold list-none m-0 p-0;
-}
-
-.main-nav a {
-    @apply opacity-50 no-underline text-inherit;
-}
-
-.main-nav a:hover {
-    @apply opacity-100;
-}
-
-@media (max-width: 768px) {
-    .main-nav {
-        @apply relative top-16 right-0 p-4 justify-start;
-    }
-}
-
 
 /* ── Projects page ─────────────────────────────────────────────────────── */
 
@@ -291,6 +276,18 @@ html[data-header="dark"] .about-scroller,
         height: 26px;
     }
 }
+/* the five icons need ~366 px at the size above: tighten them on the
+   smallest phones (320 px wide) so none is cut off at the edges */
+@media (max-width: 360px) {
+    .nav-icon {
+        width: 60px;
+        font-size: 9.5px;
+    }
+    .nav-icon-img {
+        width: 24px;
+        height: 24px;
+    }
+}
 
 /* ── CRT glass over the home scene (same recipe as the little computer) ── */
 .crt-glass {
@@ -334,8 +331,23 @@ html[data-header="dark"] .about-scroller,
     --ls: 1.3;
     --ly: 78px;
 }
+.logo-scale {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 340px;
+    height: 160px;
+}
 .logo-stage.is-hero {
-    transform: translate(calc(50vw - 142px * var(--ls)), var(--ly)) scale(var(--ls));
+    transform: translate(calc(50vw - 142px * var(--ls)), var(--ly));
+}
+.logo-stage.is-hero .logo-scale {
+    zoom: var(--ls);
+}
+@media (prefers-reduced-motion: reduce) {
+    .logo-scale {
+        transition: zoom var(--logo-glide, 0.9s) cubic-bezier(0.22, 0.9, 0.25, 1);
+    }
 }
 /* The hero (tags + buttons) sits right under the big logo */
 .hero {
@@ -494,4 +506,60 @@ html[data-header="dark"] .about-scroller,
     .os-scroller .os-page > div:first-child {
         padding-top: 216px !important;
     }
+}
+
+/* Home scene before its first WebGL frame (and in the prerendered page): the
+   sky alone, cropped like the scene ("slice") and as saturated as the CRT
+   makes it. It is exactly the intro's first frame. */
+.scene-sky-fallback {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100vw, 133.3334vh);
+    height: max(75vw, 100vh);
+    transform: translate(-50%, -50%);
+    background: linear-gradient(#d98e58 0%, #f2c98a 60%, #ffaf7b 100%);
+    filter: saturate(1.18);
+}
+
+/* Loading indicator over the sky: invisible for fast loads (it fades in only
+   after 0.45 s), removed by React with the scene's first frame. Pure CSS, so
+   it also covers the time before the JavaScript has arrived. */
+.scene-loader {
+    position: absolute;
+    left: 50%;
+    top: 62%;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: scene-loader-in 0.4s ease-out 0.45s forwards;
+    pointer-events: none;
+}
+.scene-loader-bar {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border: 2px solid rgba(30, 20, 51, 0.55);
+    box-shadow: 3px 3px 0 rgba(30, 20, 51, 0.18);
+}
+.scene-loader-bar i {
+    display: block;
+    width: 12px;
+    height: 12px;
+    background: #1e1433;
+    opacity: 0.15;
+    animation: scene-loader-step 1.25s steps(1, end) infinite;
+}
+.scene-loader-bar i:nth-child(2) { animation-delay: 0.25s; }
+.scene-loader-bar i:nth-child(3) { animation-delay: 0.5s; }
+.scene-loader-bar i:nth-child(4) { animation-delay: 0.75s; }
+.scene-loader-bar i:nth-child(5) { animation-delay: 1s; }
+@keyframes scene-loader-in {
+    to { opacity: 1; }
+}
+@keyframes scene-loader-step {
+    0% { opacity: 0.7; }
+    20% { opacity: 0.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .scene-loader-bar i { animation: none; opacity: 0.45; }
 }

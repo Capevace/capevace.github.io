@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { TL } from "./transition/timeline";
 import { motion, AnimatePresence } from "framer-motion";
 import DecryptedText from "./DecryptedText";
@@ -12,6 +12,11 @@ interface LogoProps {
   /** Home page: the logo is the big centered hero title */
   isHero?: boolean;
 }
+
+/** One filter set; the hero's CSS zoom scales the filters along with the text */
+const LOGO_SCALES = [1];
+const bevelId = (k: number) => (k === 1 ? "fakeHalftone" : `fakeHalftone-${Math.round(k * 10)}`);
+const blurId = (k: number) => (k === 1 ? "sideBlur" : `sideBlur-${Math.round(k * 10)}`);
 
 /** The logo's animated pieces in order: "Lukas", the five parts of "Mateffy", the subtitle */
 const PIECES = 7;
@@ -96,109 +101,43 @@ export const Logo: React.FC<LogoProps> = ({ isVisible = true, onHome, onDark = f
               } as React.CSSProperties
             }
           >
+          {/* Hero size via CSS zoom on this inner box (the stage itself only
+              moves): the text is laid out at its real size, so it stays sharp;
+              a scale transform left Safari with a blown-up low-res bitmap */}
+          <div className="logo-scale">
           <svg style={{ position: "absolute", width: 0, height: 0 }}>
             <defs>
-              <pattern
-                id="halftonePattern"
-                x="0"
-                y="0"
-                width="4"
-                height="4"
-                patternUnits="userSpaceOnUse"
-              >
-                <circle cx="2" cy="2" r="1.5" fill="#9d4edd" />
-              </pattern>
-              <filter
-                id="fakeHalftone"
-                x="-50%"
-                y="-50%"
-                width="200%"
-                height="200%"
-              >
-                <feImage
-                  xlinkHref="#halftonePattern"
-                  x="0"
-                  y="0"
-                  width="100%"
-                  height="100%"
-                  result="pattern"
-                />
-                <feTurbulence
-                  type="fractalNoise"
-                  baseFrequency="0.8"
-                  numOctaves="1"
-                  seed="1"
-                  result="noise"
-                />
-                <feColorMatrix
-                  in="noise"
-                  type="saturate"
-                  values="0"
-                  result="desaturatedNoise"
-                />
-                <feComponentTransfer in="desaturatedNoise" result="mask">
-                  <feFuncA type="discrete" tableValues="0 0 1 1" />
-                </feComponentTransfer>
-                <feComposite
-                  in="pattern"
-                  in2="mask"
-                  operator="in"
-                  result="pattern1"
-                />
-                <feComposite
-                  in="pattern1"
-                  in2="SourceGraphic"
-                  operator="in"
-                  result="textured"
-                />
-                <feMerge result="halftone">
-                  <feMergeNode in="SourceGraphic" />
-                  <feMergeNode in="textured" />
-                </feMerge>
-                <feMorphology
-                  operator="dilate"
-                  radius="1"
-                  in="SourceAlpha"
-                  result="BEVEL_10"
-                />
-                <feOffset dx="1" dy="1" in="BEVEL_10" result="BEVEL_20" />
-                <feOffset dx="2" dy="2" in="BEVEL_10" result="BEVEL_30" />
-                <feOffset dx="3" dy="3" in="BEVEL_10" result="BEVEL_40" />
-                <feFlood floodColor="#ff9e6d" result="color1" />
-                <feFlood floodColor="#9d4edd" result="color2" />
-                <feFlood floodColor="#7c3aed" result="color3" />
-                <feComposite
-                  in2="BEVEL_20"
-                  in="color1"
-                  operator="in"
-                  result="bevel1"
-                />
-                <feComposite
-                  in2="BEVEL_30"
-                  in="color2"
-                  operator="in"
-                  result="bevel2"
-                />
-                <feComposite
-                  in2="BEVEL_40"
-                  in="color3"
-                  operator="in"
-                  result="bevel3"
-                />
-                <feMerge>
-                  <feMergeNode in="bevel3" />
-                  <feMergeNode in="bevel2" />
-                  <feMergeNode in="bevel1" />
-                  <feMergeNode in="halftone" />
-                </feMerge>
-              </filter>
-              <filter id="sideBlur" width="200%">
-                <feGaussianBlur
-                  in="SourceGraphic"
-                  stdDeviation="8 0"
-                  result="blurryEdge"
-                />
-              </filter>
+              {/* 3D bevel: the glyphs grown by 1 px and stacked 1, 2, 3 px down-right
+                  in three colours under the text. (A halftone texture branch
+                  used to start with an feImage of a <pattern>, which Chrome
+                  renders as nothing and Safari rejects, dropping the whole
+                  filter; without it both draw exactly what Chrome drew.) */}
+              {/* the bevel and the speed-line blur (the hero's CSS zoom scales them with the text) */}
+              {LOGO_SCALES.map((k) => (
+                <React.Fragment key={k}>
+                  <filter id={bevelId(k)} x="-50%" y="-100%" width="250%" height="400%">
+                    <feMorphology operator="dilate" radius={k} in="SourceAlpha" result="BEVEL_10" />
+                    <feOffset dx={k} dy={k} in="BEVEL_10" result="BEVEL_20" />
+                    <feOffset dx={2 * k} dy={2 * k} in="BEVEL_10" result="BEVEL_30" />
+                    <feOffset dx={3 * k} dy={3 * k} in="BEVEL_10" result="BEVEL_40" />
+                    <feFlood floodColor="#ff9e6d" result="color1" />
+                    <feFlood floodColor="#9d4edd" result="color2" />
+                    <feFlood floodColor="#7c3aed" result="color3" />
+                    <feComposite in2="BEVEL_20" in="color1" operator="in" result="bevel1" />
+                    <feComposite in2="BEVEL_30" in="color2" operator="in" result="bevel2" />
+                    <feComposite in2="BEVEL_40" in="color3" operator="in" result="bevel3" />
+                    <feMerge>
+                      <feMergeNode in="bevel3" />
+                      <feMergeNode in="bevel2" />
+                      <feMergeNode in="bevel1" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <filter id={blurId(k)} width="200%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation={`${8 * k} 0`} result="blurryEdge" />
+                  </filter>
+                </React.Fragment>
+              ))}
             </defs>
           </svg>
           <a
@@ -222,17 +161,19 @@ export const Logo: React.FC<LogoProps> = ({ isVisible = true, onHome, onDark = f
                   itemProp="givenName"
                   className="group-hover:translate-x-1 group-hover:translate-y-2 transition-transform duration-[3s]"
                 >
-                  <span className="logo-piece" style={piece(0)}>Lukas</span>
+                  <span className="logo-piece" style={piece(0)}><span className="logo-glyphs">Lukas</span></span>
                 </span>{" "}
+                {/* placed with left/top, not a transform: the hero zooms the
+                    logo, and Safari's zoom doesn't scale transforms */}
                 <span
-                  className="lazer84-last text-[1.5rem] group-hover:translate-x-[-7rem] group-hover:translate-y-[2.1rem] group-hover:sm:translate-y-[2.75rem] sm:group-hover:translate-x-[-10.7rem] transition-transform duration-[3s] sm:text-[2.2rem] tracking-[0.08rem] inline-block transform translate-x-[-7rem] sm:translate-x-[-11rem] translate-y-[2rem] sm:translate-y-[2.5rem]"
+                  className="lazer84-last text-[1.5rem] group-hover:translate-y-[0.1rem] group-hover:sm:translate-y-[0.25rem] sm:group-hover:translate-x-[0.3rem] transition-transform duration-[3s] sm:text-[2.2rem] tracking-[0.08rem] inline-block relative left-[-7rem] sm:left-[-11rem] top-[2rem] sm:top-[2.5rem]"
                   itemProp="familyName"
                 >
-                  <span className="lazer84-part logo-piece inline-block" style={piece(1)}>Ma</span>
-                  <span className="lazer84-part logo-piece inline-block" style={piece(2)}>te</span>
-                  <span className="lazer84-part logo-piece inline-block" style={piece(3)}>f</span>
-                  <span className="lazer84-part logo-piece inline-block" style={piece(4)}>f</span>
-                  <span className="lazer84-part logo-piece inline-block" style={piece(5)}>y</span>
+                  <span className="lazer84-part logo-piece inline-block" style={piece(1)}><span className="logo-glyphs">Ma</span></span>
+                  <span className="lazer84-part logo-piece inline-block" style={piece(2)}><span className="logo-glyphs">te</span></span>
+                  <span className="lazer84-part logo-piece inline-block" style={piece(3)}><span className="logo-glyphs">f</span></span>
+                  <span className="lazer84-part logo-piece inline-block" style={piece(4)}><span className="logo-glyphs">f</span></span>
+                  <span className="lazer84-part logo-piece inline-block" style={piece(5)}><span className="logo-glyphs">y</span></span>
                 </span>
               </span>
               <span className="sr-only">Lukas Mateffy</span>
@@ -257,6 +198,7 @@ export const Logo: React.FC<LogoProps> = ({ isVisible = true, onHome, onDark = f
                 characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*"
               />
             </span>
+          </div>
           </div>
           </div>
         </motion.div>

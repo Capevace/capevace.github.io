@@ -1,0 +1,9 @@
+/* Tailwind, compiled at build time (it used to be generated in the browser by
+   the @tailwindcss/browser CDN script: 280 KB of render-blocking JavaScript). */
+@import "tailwindcss";
+
+@theme {
+  --color-clifford: #da373d;
+  --font-mono:
+    "Jetbrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}

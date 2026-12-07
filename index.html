@@ -7,19 +7,6 @@
         <meta name="theme-color" content="#d98e58" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <!--head-meta-->
-        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" />
-        <style type="text/tailwindcss">
-            @theme {
-                --color-clifford: #da373d;
-                --font-mono:
-                    "Jetbrains Mono", ui-monospace, SFMono-Regular, Menlo,
-                    Monaco, Consolas, "Liberation Mono", "Courier New",
-                    monospace;
-            }
-        </style>
         <script type="importmap">
             {
                 "imports": {
@@ -30,13 +17,123 @@
             }
         </script>
         <link rel="stylesheet" href="/index.css" />
-        <!-- async, not defer: a deferred script runs in order with the app module, so a slow or
-             unreachable analytics server would hold back the whole app -->
-        <script async data-domain="mateffy.me" src="https://plausible.claw.events/js/script.file-downloads.hash.outbound-links.js"></script>
-        <script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
         <script type="module" src="/index.tsx"></script>
     </head>
     <body>
+        <!-- Without JavaScript: the MateffyOS wallpaper and one window saying so.
+             Plain HTML + CSS only (styles in here only apply when scripts are off). -->
+        <noscript>
+            <style>
+                .nojs {
+                    position: fixed;
+                    inset: 0;
+                    z-index: 2147483647;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 16px;
+                    background: #447fd8 url("/noscript/wallpaper.png") center / cover no-repeat;
+                    image-rendering: pixelated;
+                    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+                    color: #1e1433;
+                }
+                .nojs::after {
+                    content: "";
+                    position: absolute;
+                    inset: 0;
+                    pointer-events: none;
+                    background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px);
+                }
+                .nojs-win {
+                    position: relative;
+                    z-index: 1;
+                    width: min(440px, 100%);
+                    padding: 3px;
+                    background: #e6dcee;
+                    image-rendering: auto;
+                    box-shadow:
+                        inset -1px -1px 0 #1e1433,
+                        inset 1px 1px 0 #f4eef8,
+                        inset -2px -2px 0 #9583ad,
+                        inset 2px 2px 0 #fffaff,
+                        7px 7px 0 rgba(30, 20, 51, 0.28);
+                }
+                .nojs-title {
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    height: 26px;
+                    padding: 0 3px 0 6px;
+                    background: linear-gradient(90deg, #2b1055 0%, #7a2fc0 45%, #d4418e 80%, #f0486c 100%);
+                    color: #fff;
+                    font-size: 12px;
+                    font-weight: 700;
+                }
+                .nojs-title > span:first-child { flex: 1; }
+                .nojs-x {
+                    width: 18px;
+                    height: 16px;
+                    background: #e6dcee;
+                    box-shadow: inset -1px -1px 0 #1e1433, inset 1px 1px 0 #fffaff, inset -2px -2px 0 #9583ad;
+                    color: #1e1433;
+                    font-size: 11px;
+                    line-height: 16px;
+                    text-align: center;
+                }
+                .nojs-body {
+                    display: flex;
+                    gap: 14px;
+                    padding: 18px 16px 10px;
+                    font-size: 13px;
+                    line-height: 1.55;
+                }
+                .nojs-body h1 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
+                .nojs-body p { margin: 0 0 8px; }
+                .nojs-icon { flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
+                .nojs-btns { display: flex; justify-content: flex-end; gap: 8px; padding: 4px 12px 12px; }
+                .nojs-btn {
+                    min-width: 84px;
+                    padding: 5px 12px;
+                    background: #e6dcee;
+                    box-shadow:
+                        inset -1px -1px 0 #1e1433,
+                        inset 1px 1px 0 #fffaff,
+                        inset -2px -2px 0 #9583ad,
+                        inset 2px 2px 0 #f4eef8;
+                    color: #1e1433;
+                    font: inherit;
+                    font-size: 12px;
+                    text-align: center;
+                    text-decoration: none;
+                }
+                .nojs-btn:focus-visible { outline: 1px dotted #1e1433; outline-offset: -5px; }
+            </style>
+            <div class="nojs">
+                <div class="nojs-win" role="alertdialog" aria-labelledby="nojs-h">
+                    <div class="nojs-title"><span>MateffyOS</span><span class="nojs-x" aria-hidden="true">×</span></div>
+                    <div class="nojs-body">
+                        <svg class="nojs-icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                            <rect x="4" y="1" width="8" height="2" fill="#fffaaa" />
+                            <rect x="2" y="3" width="12" height="2" fill="#ffd36b" />
+                            <rect x="1" y="5" width="14" height="2" fill="#ff9e6d" />
+                            <rect x="1" y="8" width="14" height="1" fill="#f0486c" />
+                            <rect x="2" y="10" width="12" height="1" fill="#d4418e" />
+                            <rect x="4" y="12" width="8" height="1" fill="#9d4edd" />
+                            <rect x="0" y="14" width="16" height="2" fill="#1e1433" />
+                        </svg>
+                        <div>
+                            <h1 id="nojs-h">JavaScript required</h1>
+                            <p>MateffyOS runs on JavaScript, and it looks like yours is switched off.</p>
+                            <p>Turn it on and reload to see this page.</p>
+                        </div>
+                    </div>
+                    <div class="nojs-btns">
+                        <a class="nojs-btn" href="mailto:hello@mateffy.me">E-mail</a>
+                        <a class="nojs-btn" href="">Reload</a>
+                    </div>
+                </div>
+            </div>
+        </noscript>
         <div id="root"></div>
     </body>
 </html>

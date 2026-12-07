@@ -332,6 +332,27 @@ export const Assistant: React.FC<{ route: PageId | null; ready: boolean }> = ({ 
     }).finished.then(done, done);
   }, []);
 
+  /**
+   * The visitor closes it (×, Hide, Esc, the tray button, "no thanks"): gone
+   * right away, no parting pose or delay, and the conversation is cleared so
+   * the next visit starts fresh.
+   */
+  const close = useCallback(() => {
+    abortRef.current?.abort();
+    clearTimers();
+    const hadFocus = rootRef.current?.contains(document.activeElement);
+    if (rootRef.current) for (const a of rootRef.current.getAnimations()) a.cancel();
+    leaving.current = false;
+    setLive(null);
+    setChips([]);
+    setChat([]);
+    setOpen(false);
+    setAway(false);
+    setPose("idle");
+    if (hadFocus) document.querySelector<HTMLElement>("[data-clippo-tray]")?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const dontShowAgain = () => {
     store.setNever();
     setNever(true);
@@ -459,7 +480,7 @@ export const Assistant: React.FC<{ route: PageId | null; ready: boolean }> = ({ 
   // ── summons from the tray / start menu ──
   useEffect(() => {
     const onSummon = (kind: "open" | "toggle") => {
-      if (kind === "toggle" && open && !leaving.current) return hide();
+      if (kind === "toggle" && open && !leaving.current) return close();
       if (open && !leaving.current) {
         if (away) comeBack();
         setExpanded(true);
@@ -481,7 +502,7 @@ export const Assistant: React.FC<{ route: PageId | null; ready: boolean }> = ({ 
       assistantBus.take();
       onSummon(k);
     });
-  }, [open, away, appear, hide, comeBack]);
+  }, [open, away, appear, hide, close, comeBack]);
 
   // ── unprompted pop-up, once per page ──
   const autoOk = () => !never && !open && visit.auto < MAX_AUTO && window.matchMedia(WIDE_MQ).matches;
@@ -526,7 +547,7 @@ export const Assistant: React.FC<{ route: PageId | null; ready: boolean }> = ({ 
   // ── asking ──
   const ask = async (raw: string) => {
     const q = raw.trim();
-    if (/^no thanks$/i.test(q)) return hide();
+    if (/^no thanks$/i.test(q)) return close();
     wakeBrainCells();
     abortRef.current?.abort();
     clearTimers();
@@ -581,18 +602,18 @@ export const Assistant: React.FC<{ route: PageId | null; ready: boolean }> = ({ 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
       e.stopPropagation();
-      hide();
+      close();
     }
   };
   // Esc also works when focus is nowhere in particular
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && (document.activeElement === document.body || !document.activeElement)) hide();
+      if (e.key === "Escape" && (document.activeElement === document.body || !document.activeElement)) close();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, hide]);
+  }, [open, close]);
 
   useEffect(() => () => (abortRef.current?.abort(), clearTimers()), []);
 
@@ -632,7 +653,7 @@ export const Assistant: React.FC<{ route: PageId | null; ready: boolean }> = ({ 
                 <button type="button" className="klm-linkbtn" onClick={clearChat} title="Clear the chat">
                   Clear
                 </button>
-                <button type="button" className="klm-x" aria-label={`Hide ${NAME}`} title="Hide" onClick={() => hide()}>
+                <button type="button" className="klm-x" aria-label={`Hide ${NAME}`} title="Hide" onClick={close}>
                   ×
                 </button>
               </header>
@@ -690,7 +711,7 @@ export const Assistant: React.FC<{ route: PageId | null; ready: boolean }> = ({ 
               </form>
               {brainInfo() && <div className="klm-brain">{brainInfo()}</div>}
               <div className="klm-actions">
-                <button type="button" className="klm-linkbtn" onClick={() => hide()}>
+                <button type="button" className="klm-linkbtn" onClick={close}>
                   Hide
                 </button>
                 {!never && (

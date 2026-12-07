@@ -389,19 +389,8 @@ const Grid: React.FC<{
 
 // ── Main ────────────────────────────────────────────────────────────────────
 
-let fontRequested = false;
-function useSerifFont() {
-  useEffect(() => {
-    if (fontRequested || typeof document === "undefined") return;
-    fontRequested = true;
-    if (document.getElementById("dm-font")) return;
-    const l = document.createElement("link");
-    l.id = "dm-font";
-    l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap";
-    document.head.appendChild(l);
-  }, []);
-}
+/** Instrument Serif is declared in assets/fonts.css (self-hosted) and loads when used */
+function useSerifFont() {}
 
 interface Flight {
   id: number;

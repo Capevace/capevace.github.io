@@ -71,6 +71,31 @@ test("prerendered windows still appear when the app's JS never runs", async ({ p
   errors = errors.filter((e) => !/index\.js|Failed to load/i.test(e));
 });
 
+test("home: the WebGL scene draws, and browsers without WebGL2 get the SVG scene", async ({ page, browser }) => {
+  await page.goto("/");
+  const canvas = page.locator("canvas[aria-hidden]").first();
+  // the canvas is shown once its first frame is drawn
+  await expect.poll(() => canvas.evaluate((el) => getComputedStyle(el.parentElement!).opacity), { timeout: 15_000 }).toBe("1");
+  await expect(page.locator(".scene-loader")).toHaveCount(0);
+
+  const ctx = await browser.newContext();
+  const old = await ctx.newPage();
+  await old.route(/plausible\.|huggingface\.co|hf\.co|cdn-lfs/, (r) => r.abort());
+  await old.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type === "webgl2" ? null : (get as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof get;
+  });
+  const errs: string[] = [];
+  old.on("pageerror", (e) => errs.push(e.message));
+  await old.goto("/");
+  await expect(old.locator("video.ferrari")).toBeAttached({ timeout: 15_000 });
+  await expect(old.locator("img[src*='server-trimmed']").first()).toBeAttached();
+  expect(errs).toEqual([]);
+  await ctx.close();
+});
+
 test("home: hero buttons open MateffyOS and the projects", async ({ page }) => {
   await page.goto("/");
   await expectRendered(page);

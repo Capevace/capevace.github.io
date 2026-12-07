@@ -29,3 +29,4 @@ dist-ssr
 # Playwright
 /test-results/
 /playwright-report/
+tests/visual/reference/out

@@ -11,6 +11,7 @@ import { SoundSystem } from "./components/sound/SoundSystem";
 
 const SOUND_CHOICE_KEY = "mateffy:sound-choice";
 import { metaFor } from "./components/seo";
+import { pageview } from "./components/analytics";
 import { NavIcons } from "./components/NavIcons";
 import { markAppMounted } from "./components/projects/art";
 import { DevCoordinatePicker } from "./components/DevCoordinatePicker";
@@ -55,6 +56,15 @@ const App: React.FC = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
+  /** Music volume. A gain node, not audio.volume: iOS Safari ignores that, so fades did nothing there */
+  const gainRef = useRef<GainNode | null>(null);
+  const setMusicVolume = (v: number) => {
+    const g = gainRef.current;
+    if (g) {
+      g.gain.cancelScheduledValues(g.context.currentTime);
+      g.gain.value = v;
+    } else if (audioRef.current) audioRef.current.volume = v;
+  };
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [hasStarted, setHasStarted] = useState(false);
@@ -74,6 +84,16 @@ const App: React.FC = () => {
   const isOSPage = !!osPage;
 
   useEffect(markAppMounted, []);
+
+  // Page views after client-side navigation (the first is counted on load)
+  const firstLocation = useRef(true);
+  useEffect(() => {
+    if (firstLocation.current) {
+      firstLocation.current = false;
+      return;
+    }
+    pageview();
+  }, [location]);
 
   // Keep the title and description in sync while navigating client-side
   useEffect(() => {
@@ -117,8 +137,12 @@ const App: React.FC = () => {
       analyser.smoothingTimeConstant = 0.8;
 
       const source = audioContext.createMediaElementSource(audioRef.current);
+      const gain = audioContext.createGain();
+      gain.gain.value = 0;
       source.connect(analyser);
-      analyser.connect(audioContext.destination);
+      analyser.connect(gain);
+      gain.connect(audioContext.destination);
+      gainRef.current = gain;
 
       audioContextRef.current = audioContext;
       analyserRef.current = analyser;
@@ -147,7 +171,7 @@ const App: React.FC = () => {
       /* storage blocked: fall through */
     }
     el.muted = false;
-    el.volume = 0;
+    setMusicVolume(0);
     if (audioContextRef.current?.state === "suspended") void audioContextRef.current.resume().catch(() => {});
     setHasStarted(true);
     setIsMuted(false);
@@ -170,7 +194,7 @@ const App: React.FC = () => {
     if (!hasStarted) {
       // First time - start playing from beginning
       audioRef.current.currentTime = 0;
-      audioRef.current.volume = 0.5;
+      setMusicVolume(0.5);
       audioRef.current.muted = false;
       
       // Resume AudioContext if suspended (browser autoplay policy)
@@ -220,8 +244,8 @@ const App: React.FC = () => {
   return (
     <StageProvider path={location}>
     <div className="w-full h-screen relative overflow-hidden bg-neutral-900">
-      <SoundSystem enabled={!isMuted} location={location} musicRef={audioRef} />
-      <audio loop ref={audioRef}>
+      <SoundSystem enabled={!isMuted} location={location} musicRef={audioRef} gainRef={gainRef} />
+      <audio loop preload="none" ref={audioRef}>
         <source src="/assets/bg.mp3" type="audio/mpeg" />
       </audio>
       {/* Memoized: a route change between content pages must not re-render

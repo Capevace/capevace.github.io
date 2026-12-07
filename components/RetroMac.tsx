@@ -510,9 +510,16 @@ export interface RetroMacProps {
   isReturning?: boolean;
   onStartOS?: () => void;
   onProjects?: () => void;
+  /**
+   * Render into plain HTML (a div at the stage's scene position, for a parent
+   * that maps scene units with a CSS transform) instead of an SVG
+   * foreignObject. Safari places animated HTML inside a foreignObject without
+   * the SVG's scaling, which tore the computer apart.
+   */
+  html?: boolean;
 }
 
-export const RetroMac: React.FC<RetroMacProps> = ({ isExiting = false, isReturning = false, onStartOS, onProjects }) => {
+export const RetroMac: React.FC<RetroMacProps> = ({ isExiting = false, isReturning = false, onStartOS, onProjects, html = false }) => {
   const [dialogOpen, setDialogOpen] = useState(true);
 
   // Remount (and replay the entrance) when the scene switches to its short
@@ -563,7 +570,7 @@ export const RetroMac: React.FC<RetroMacProps> = ({ isExiting = false, isReturni
   const origin = `${f2(CONTACT[0] - O[0])}px ${f2(CONTACT[1] - O[1])}px`;
 
   return (
-    <foreignObject x={STAGE.x} y={STAGE.y} width={STAGE.w} height={STAGE.h} style={{ overflow: "visible" }}>
+    <Stage html={html}>
       <motion.div
         key={keyRef.current}
         className="retro-mac"
@@ -750,7 +757,8 @@ export const RetroMac: React.FC<RetroMacProps> = ({ isExiting = false, isReturni
           <div className="rm-glass" style={{ width: GLASS_PX.w, height: GLASS_PX.h, transform: GLASS_MATRIX }}>
             <div className="rm-tube">
               <motion.div className="rm-desktop" variants={tubeV}>
-                <PixelCanvas />
+                {/* drawn while idle: the screen only lights up ~6 s into the intro */}
+                <PixelCanvas eager={false} />
                 <div className="rm-menubar">
                   <Pixels art={SUNPIX} size={11} colors={SUN_COLORS} />
                   <span className="rm-menubar-title">MateffyOS</span>
@@ -819,6 +827,15 @@ export const RetroMac: React.FC<RetroMacProps> = ({ isExiting = false, isReturni
           </button>
         </motion.div>
       </motion.div>
-    </foreignObject>
+    </Stage>
   );
 };
+
+const Stage: React.FC<{ html: boolean; children: React.ReactNode }> = ({ html, children }) =>
+  html ? (
+    <div style={{ position: "absolute", left: STAGE.x, top: STAGE.y, width: STAGE.w, height: STAGE.h }}>{children}</div>
+  ) : (
+    <foreignObject x={STAGE.x} y={STAGE.y} width={STAGE.w} height={STAGE.h} style={{ overflow: "visible" }}>
+      {children}
+    </foreignObject>
+  );

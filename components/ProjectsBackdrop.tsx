@@ -50,19 +50,71 @@ const CLOUDS: [number, number, number][][] = [
   [[30, 78, 5], [39, 75, 7], [48, 78, 5]],
 ];
 
+/**
+ * The picture's pixels, computed once and shared by every canvas showing it
+ * (the /projects wallpaper and the little Macintosh's screen). Writing
+ * ImageData directly instead of 57,600 one-pixel fillRects is the same
+ * picture (opaque palette colours on whole pixels) for a fraction of the work.
+ */
+let PIXELS: ImageData | null = null;
+const rgb = new Map<string, [number, number, number]>();
+const toRgb = (c: string) => {
+  let v = rgb.get(c);
+  if (!v) rgb.set(c, (v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as [number, number, number]));
+  return v;
+};
+const cloudTops = () => CLOUDS.map((cloud) => Math.min(...cloud.map(([, cy, r]) => cy - r)));
+
 function draw(ctx: CanvasRenderingContext2D) {
+  if (!PIXELS) {
+    const img = new ImageData(W, H);
+    renderRows(img, 0, H);
+    PIXELS = img;
+  }
+  ctx.putImageData(PIXELS, 0, 0);
+}
+
+/** The same picture, computed a few rows at a time between other work (no long task) */
+let pending: Promise<ImageData> | null = null;
+function pixelsAsync(): Promise<ImageData> {
+  if (PIXELS) return Promise.resolve(PIXELS);
+  return (pending ??= new Promise((resolve) => {
+    const img = new ImageData(W, H);
+    let y = 0;
+    const step = () => {
+      if (PIXELS) return resolve(PIXELS);
+      const t0 = performance.now();
+      while (y < H && performance.now() - t0 < 8) {
+        renderRows(img, y, y + 6);
+        y += 6;
+      }
+      if (y < H) setTimeout(step, 0);
+      else resolve((PIXELS = img));
+    };
+    step();
+  }));
+}
+
+function renderRows(img: ImageData, fromY: number, toY: number) {
+  const data = img.data;
+  const tops = cloudTops();
   const px = (x: number, y: number, c: string) => {
-    ctx.fillStyle = c;
-    ctx.fillRect(x, y, 1, 1);
+    const [r, g, b] = toRgb(c);
+    const i = (y * W + x) * 4;
+    data[i] = r;
+    data[i + 1] = g;
+    data[i + 2] = b;
+    data[i + 3] = 255;
   };
 
-  for (let y = 0; y < H; y++) {
+  for (let y = fromY; y < Math.min(H, toY); y++) {
     for (let x = 0; x < W; x++) {
       // Sky: vertical gradient, lighter toward the horizon
       let c = dither(SKY, Math.pow(y / 125, 1.2), x, y);
 
       // Clouds: inside any circle of a cluster; shaded darker at the bottom
-      for (const cloud of CLOUDS) {
+      for (let ci = 0; ci < CLOUDS.length; ci++) {
+        const cloud = CLOUDS[ci];
         let best = Infinity;
         let lowest = 0;
         for (const [cx, cy, r] of cloud) {
@@ -71,7 +123,7 @@ function draw(ctx: CanvasRenderingContext2D) {
           lowest = Math.max(lowest, cy + r * 0.8);
         }
         if (best < 1) {
-          const top = Math.min(...cloud.map(([, cy, r]) => cy - r));
+          const top = tops[ci];
           const v = 1 - (y - top) / (lowest - top + 1) + 0.25 - best * 0.15;
           c = dither(CLOUD, v, x, y);
         }
@@ -143,9 +195,15 @@ export const PixelCanvas: React.FC<{ eager?: boolean }> = ({ eager = true }) => 
       if (ctx) draw(ctx);
     };
     if (eager) return go();
+    // computed in small slices, then drawn
+    const later = () =>
+      void pixelsAsync().then((p) => {
+        const ctx = ref.current?.getContext("2d");
+        if (ctx) ctx.putImageData(p, 0, 0);
+      });
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 1500 });
-    else setTimeout(go, 300);
+    if (w.requestIdleCallback) w.requestIdleCallback(later, { timeout: 1500 });
+    else setTimeout(later, 300);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
