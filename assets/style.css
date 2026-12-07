@@ -481,7 +481,7 @@ html[data-header="dark"] .about-scroller,
    the logo, with the sound toggle as a small bare icon on their left, so the
    page content can start right below the logo. */
 @media (max-width: 700px) {
-    body:has(.logo-stage.is-hero) .nav-icons {
+    .nav-icons.is-hero {
         left: 0;
         right: 0;
         top: 276px;
@@ -489,7 +489,7 @@ html[data-header="dark"] .about-scroller,
         display: flex;
         justify-content: center;
     }
-    body:has(.logo-stage.is-hero) .nav-icons ul {
+    .nav-icons.is-hero ul {
         justify-content: center;
     }
     /* the hero buttons move down below the nav row */
@@ -497,33 +497,33 @@ html[data-header="dark"] .about-scroller,
         top: 348px;
     }
 
-    body:not(:has(.logo-stage.is-hero)) .nav-icons {
+    .nav-icons.is-corner {
         padding: 14px 6px 0 0 !important;
     }
-    body:not(:has(.logo-stage.is-hero)) .nav-icons ul {
+    .nav-icons.is-corner ul {
         display: grid;
-        grid-template-columns: auto auto auto;
-        grid-auto-rows: auto;
+        grid-template-columns: auto auto;
         align-items: center;
         gap: 0;
     }
-    body:not(:has(.logo-stage.is-hero)) .nav-icons li:last-child {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-        align-self: center;
+    /* the sound toggle: a small bare icon below the grid, right aligned */
+    .nav-icons.is-corner li:last-child {
+        grid-column: 1 / -1;
+        justify-self: end;
+        margin-right: 4px;
     }
-    body:not(:has(.logo-stage.is-hero)) .nav-icons li:last-child .nav-icon {
+    .nav-icons.is-corner li:last-child .nav-icon {
         width: 30px;
         padding: 0;
     }
-    body:not(:has(.logo-stage.is-hero)) .nav-icons li:last-child .nav-icon-img {
+    .nav-icons.is-corner li:last-child .nav-icon-img {
         width: 22px;
         height: 22px;
     }
-    body:not(:has(.logo-stage.is-hero)) .nav-icons li:last-child .nav-icon-label {
+    .nav-icons.is-corner li:last-child .nav-icon-label {
         display: none;
     }
-    body:not(:has(.logo-stage.is-hero)) .nav-icons .nav-icon {
+    .nav-icons.is-corner .nav-icon {
         width: 64px;
         gap: 2px;
         padding: 3px 1px;
@@ -540,11 +540,11 @@ html[data-header="dark"] .about-scroller,
     }
 }
 @media (max-width: 360px) {
-    body:not(:has(.logo-stage.is-hero)) .nav-icons .nav-icon {
+    .nav-icons.is-corner .nav-icon {
         width: 54px;
         font-size: 9px;
     }
-    body:not(:has(.logo-stage.is-hero)) .nav-icons li:last-child .nav-icon {
+    .nav-icons.is-corner li:last-child .nav-icon {
         width: 24px;
     }
 }

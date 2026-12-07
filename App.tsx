@@ -318,10 +318,11 @@ const App: React.FC = () => {
             onResearch={handleResearchClick}
             isMuted={isMuted}
             onToggleSound={toggleAudioByUser}
+            corner={isContentPage}
           />
         ),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [isMuted, hasStarted],
+        [isMuted, hasStarted, isContentPage],
       )}
       {isDevMode && <DevCoordinatePicker targetSvgRef={svgRef} />}
     </div>
