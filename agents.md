@@ -242,7 +242,7 @@ Rules:
 
 ## Tests
 
-- `npm test` — end-to-end tests (`tests/e2e`) against the production build in Chrome, Android (Pixel 7), desktop Safari and iPhone (WebKit). Runs in CI before every deploy.
+- `npm test` — end-to-end tests (`tests/e2e`) against the production build in Chrome, Android (Pixel 7), desktop Safari and iPhone (WebKit). **Run it locally before every push.** CI runs it too (4 shards, beside the deploy), but a red CI run does not stop the deploy, so a broken test only shows up there after the site is already live.
 - `npm run test:visual` — the home scene at six sizes against golden screenshots (`tests/visual`). Goldens are per OS (macOS here); `tests/visual/reference/` rebuilds them from an old build of the original scene.
 - `npm run test:perf` — **performance budgets** (`tests/perf`, budgets in `tests/perf/README.md`): frame rate through the intro / idle / the transition to MateffyOS, main-thread time, blocking time while loading, and bytes downloaded, on a throttled phone, a desktop and WebKit.
   - **Local only, needs a GPU (run it on a Mac).** Chromium is launched on Metal like a real browser; on a machine without a GPU it would draw WebGL on the CPU and the numbers would mean nothing (the suite refuses to run then). GitHub's hosted runners have no GPU, so this is not part of CI.

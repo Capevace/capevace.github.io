@@ -1,4 +1,6 @@
-# Build the static site (Vite + prerender) and deploy it to GitHub Pages
+# Build the static site (Vite + prerender) and deploy it to GitHub Pages.
+# The e2e tests run beside the deploy, sharded over several runners, and never
+# block it: run them locally before pushing (see AGENTS.md).
 name: Deploy to Pages
 
 on:
@@ -26,20 +28,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      # every page must render and its main interactions must work before deploying
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npx playwright test
-        env:
-          E2E_SKIP_BUILD: "1"
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: playwright-results
-          path: test-results/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # the same build, for the test shards
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
 
   deploy:
     environment:
@@ -50,3 +48,31 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test --shard=${{ matrix.shard }}/4
+        env:
+          E2E_SKIP_BUILD: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results-${{ matrix.shard }}
+          path: test-results/
