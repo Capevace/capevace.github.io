@@ -148,9 +148,9 @@ const Policy: React.FC = () => (
 
       <h3>Programs and games</h3>
       <p>
-        The MS-DOS Prompt, the C and JSX IDEs, Snake, Chess, DOOM and the WASM-4 games run in your browser from this website; code you write in the IDEs is compiled and run on your device and never uploaded. A few games in
+        The MS-DOS Prompt, the C and JSX IDEs, Paint, the Task Manager, the screensaver, Snake, Chess, DOOM and the WASM-4 games run in your browser from this website; code you write in the IDEs is compiled and run on your device and never uploaded, and Paint saves drawings by downloading them. The Task Manager only reads the browser's own performance figures for this page and shows them to you. A few games and programs in
         the Start menu (marked "web") are hosted by other people: 3D Pinball (pinball.alula.me),
-        Surfd (surfd.net) and skate. (skate.aaddpp.lol). They only load after you press Start in their window, which tells
+        Surfd (surfd.net), skate. (skate.aaddpp.lol) and the Poolsuite FM radio (poolsuite.net). They only load after you press Start in their window, which tells
         you the host first. From then on your browser talks to that site directly: it sees your IP address and may store
         data in your browser, under its own privacy policy. Nothing about you is passed on by this site.
       </p>
@@ -264,10 +264,13 @@ const Policy: React.FC = () => (
           <tr>
             <td>
               <code>mateffyos.snake.hi</code>, <code>doom-help-seen</code>, <code>&lt;game&gt;-disk</code>,{" "}
-              <code>mateffyos.c-ide.*</code>, <code>mateffyos.jsx-ide.v1</code>
+              <code>mateffyos.c-ide.*</code>, <code>mateffyos.jsx-ide.v1</code>, <code>mateffyos.screensaver</code>,{" "}
+              <code>image#…</code>, <code>jspaint …</code>
             </td>
             <td>
-              your Snake high score, that you closed DOOM's key help, WASM-4 save games, your code in the C and JSX IDEs
+              your Snake high score, that you closed DOOM's key help, WASM-4 save games, your code in the C and JSX IDEs,
+              that you turned the screensaver on (removed when you turn it off), Paint's autosaved drawings (delete them via
+              File &gt; Manage Storage) and its theme and canvas size
             </td>
             <td>until you clear it (local storage)</td>
           </tr>

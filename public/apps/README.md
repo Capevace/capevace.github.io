@@ -48,3 +48,19 @@ Play pages: https://wasm4.org/play/<slug>/
 (https://github.com/tyfkda/xcc, MIT, see `c-ide/LICENSE-xcc.txt`): the
 C-to-WebAssembly compiler `wcc` (a WASI module), its headers and its libc.
 Details and provenance in `c-ide/NOTICE.txt`. Loaded only when the C IDE opens.
+
+## `paint/` — JS Paint
+
+A trimmed copy of **JS Paint** 1.1.0 by Isaiah Odhner (https://github.com/1j01/jspaint,
+MIT, see `paint/LICENSE.txt`), commit `53be67a` (2026-04-09). Upstream is a static app
+without a build step; this is its source with the network features removed (Imgur upload,
+loading images from URLs via CORS proxies, Firebase multi-user sessions, Discord, update
+check / news, speech recognition, YouTube easter egg, head tracker, PDF import) and a
+self-only CSP. Details, the list of patches (marked `MateffyOS:` in the code) and the
+bundled libraries' licences are in `paint/NOTICE.txt`.
+
+Save downloads the file; Open uses a file picker. Drawings autosave to localStorage
+(`image#<session id>`, manageable via File > Manage Storage), plus the settings keys
+`jspaint theme`, `jspaint disable seasonal theme`, `jspaint width`, `jspaint height`,
+`jspaint confirmed overwrite capable`. The registry loads `/apps/paint/index.html`
+because the Vite dev server doesn't serve directory indexes from `public/`.

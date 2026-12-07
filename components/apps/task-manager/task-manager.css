@@ -1,0 +1,360 @@
+/* MateffyOS Task Manager: Win2000 Task Manager layout in the OS's chrome.
+   Colours come from the MateffyOS tokens (../../projects/os.css). */
+
+.tm-root,
+.tm-root *,
+.tm-root *::before,
+.tm-root *::after {
+  box-sizing: border-box;
+}
+
+.tm-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--os-face, #e6dcee);
+  color: var(--os-ink, #1e1433);
+  font-size: 12px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tm-menubar {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px 2px 4px;
+}
+.tm-menubar span {
+  padding: 2px 8px;
+  color: var(--os-ink-soft, #5a4870);
+}
+
+/* tabs: same look as the System Properties tabs (about-os.css .ao-tab) */
+.tm-tabs {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  padding: 0 6px 0 8px;
+  position: relative;
+  z-index: 1;
+}
+.tm-tab {
+  height: 24px;
+  padding: 0 12px;
+  margin-right: -1px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: var(--os-face);
+  color: inherit;
+  border-radius: 3px 3px 0 0;
+  box-shadow:
+    inset 1px 1px 0 var(--os-light),
+    inset -1px 0 0 var(--os-dark),
+    inset -2px 0 0 var(--os-shadow);
+  cursor: pointer;
+}
+.tm-tab[aria-selected="true"] {
+  height: 28px;
+  margin: 0 -2px -2px;
+  padding: 0 14px 2px;
+  position: relative;
+  z-index: 2;
+  font-weight: 700;
+}
+.tm-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin: 0 6px;
+  background: var(--os-face);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow);
+}
+.tm-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 10px;
+}
+.tm-wait {
+  align-items: center;
+  justify-content: center;
+  color: var(--os-ink-soft);
+}
+
+/* ── lists ── */
+.tm-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px;
+  background: #fff;
+  overscroll-behavior: contain;
+}
+.tm-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.tm-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  text-align: left;
+  font-weight: 400;
+  background: var(--os-face);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow);
+}
+.tm-table th:not(:has(button)) {
+  padding: 3px 6px;
+}
+.tm-table th button {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  text-align: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tm-table th button:active {
+  transform: translate(1px, 1px);
+}
+.tm-table td {
+  padding: 2px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tm-table tbody tr {
+  cursor: default;
+}
+.tm-table tbody tr[aria-selected="true"] {
+  background: var(--os-sel, #7a2fc0);
+  color: var(--os-sel-ink, #fff);
+}
+.tm-table tbody tr:focus {
+  outline: 1px dotted var(--os-ink);
+  outline-offset: -1px;
+}
+.tm-table tbody tr[aria-selected="true"]:focus {
+  outline-color: #fff;
+}
+.tm-num {
+  text-align: right !important;
+}
+.tm-procs th:nth-child(2) {
+  width: 72px;
+}
+.tm-procs th:nth-child(3) {
+  width: 84px;
+}
+.tm-procs td[data-cached] {
+  font-style: italic;
+  opacity: 0.75;
+}
+.tm-procs th:nth-child(4) {
+  width: 72px;
+}
+.tm-task {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.tm-buttons {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.tm-hint {
+  flex: 1;
+  min-width: 0;
+  color: var(--os-ink-soft);
+}
+
+/* ── performance ── */
+.tm-perf {
+  gap: 4px;
+  padding-top: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tm-perf-row {
+  display: flex;
+  gap: 8px;
+  flex: 1 0 74px;
+  min-height: 74px;
+}
+.tm-perf-row > .tm-group {
+  flex: 1;
+  min-width: 0;
+}
+.tm-perf-row > .tm-meterbox {
+  flex: 0 0 76px;
+}
+.tm-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 6px 6px;
+  border: 0;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow);
+}
+.tm-group legend {
+  padding: 0 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.tm-graph {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  background: #000;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+}
+.tm-na {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00c040;
+  font-size: 11px;
+}
+.tm-meter {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: #000;
+}
+.tm-meter-leds {
+  flex: 1;
+  min-height: 0;
+  width: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tm-meter-leds span {
+  flex: 1;
+  background: #00401c;
+  background-image: linear-gradient(90deg, transparent 47%, #000 47% 53%, transparent 53%);
+}
+.tm-meter-leds span[data-on] {
+  background-color: #00ff00;
+}
+.tm-meter-text {
+  flex: none;
+  color: #00ff00;
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.tm-perf-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  flex: none;
+}
+.tm-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 1px 8px;
+  margin: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.tm-dl dt {
+  color: var(--os-ink-soft);
+}
+.tm-dl dd {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tm-fanbar {
+  height: 8px;
+  margin-top: 4px;
+  padding: 1px;
+  background: #fff;
+}
+.tm-fanbar span {
+  display: block;
+  height: 100%;
+  background: var(--os-title, #7a2fc0);
+}
+.tm-foot {
+  flex: none;
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--os-ink-soft);
+}
+
+/* ── status bar ── */
+.tm-statusbar {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 4px 6px 4px;
+}
+.tm-status-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+}
+.tm-status-field:first-child {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 520px) {
+  .tm-perf-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tm-perf-row {
+    flex-basis: 96px;
+  }
+  .tm-statusbar {
+    flex-wrap: wrap;
+  }
+}

@@ -37,6 +37,8 @@ export type MenuEntry =
       onSelect: () => void;
     }
   | { kind: "link"; label: string; icon?: IconName; hint?: string; href: string }
+  /** Win9x checked menu item (a setting): ✓ in the icon column when on */
+  | { kind: "check"; label: string; checked: boolean; onSelect: () => void }
   | { kind: "sep" }
   | { kind: "title"; label: string };
 

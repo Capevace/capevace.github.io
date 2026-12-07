@@ -693,6 +693,11 @@ select.os-input {
   font-size: 11px;
   color: var(--os-ink-soft);
 }
+.os-menu-check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
 .os-menu-mark {
   flex: none;
   font-size: 11px;

@@ -105,6 +105,30 @@ export const APPS: AppDef[] = [
     h: 720,
   },
   {
+    id: "paint",
+    kind: "frame",
+    // index.html spelled out: the Vite dev server doesn't serve directory indexes under public/
+    src: "/apps/paint/index.html",
+    title: "untitled - Paint",
+    short: "Paint",
+    icon: "image",
+    section: "programs",
+    w: 800,
+    h: 600,
+    credit: { label: "JS Paint by Isaiah Odhner (MIT)", href: "https://github.com/1j01/jspaint" },
+  },
+  {
+    id: "task-manager",
+    kind: "component",
+    load: () => import("./task-manager"),
+    title: "MateffyOS Task Manager",
+    short: "Task Manager",
+    icon: "taskmgr",
+    section: "programs",
+    w: 520,
+    h: 480,
+  },
+  {
     id: "snake",
     kind: "component",
     load: () => import("./snake"),
@@ -186,6 +210,22 @@ export const APPS: AppDef[] = [
     h: 560,
     note: "Needs your own copy of the original game's files.",
     credit: { label: "skate.aaddpp.lol", href: "https://skate.aaddpp.lol/" },
+  },
+  {
+    id: "poolsuite",
+    kind: "remote",
+    src: "https://poolsuite.net/",
+    host: "poolsuite.net",
+    title: "Poolsuite FM",
+    short: "Poolsuite FM",
+    icon: "sun",
+    section: "programs",
+    // poolsuite.net draws its own desktop around the player; at 1000×700 the
+    // player sits centred from y 50 - show its body without their title bar
+    crop: { frameW: 1000, frameH: 700, x: 204, y: 81, w: 594, h: 612 },
+    w: 594,
+    h: 612,
+    credit: { label: "poolsuite.net", href: "https://poolsuite.net/" },
   },
 ];
 

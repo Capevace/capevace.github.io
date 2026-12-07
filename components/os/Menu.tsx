@@ -34,7 +34,7 @@ export const Menu: React.FC<{
         duration: 120,
         easing: "ease-out",
       });
-    const first = el.querySelector<HTMLElement>("[role=menuitem]");
+    const first = el.querySelector<HTMLElement>("[role^=menuitem]");
     first?.focus({ preventScroll: true });
   }, [anchor]);
 
@@ -48,7 +48,7 @@ export const Menu: React.FC<{
   }, [anchor, onClose]);
 
   const onKey = (e: React.KeyboardEvent) => {
-    const items = [...(ref.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
+    const items = [...(ref.current?.querySelectorAll<HTMLElement>("[role^=menuitem]") ?? [])];
     const i = items.indexOf(document.activeElement as HTMLElement);
     const go = (n: number) => {
       const it = items[(n + items.length) % items.length];
@@ -102,6 +102,30 @@ export const Menu: React.FC<{
                 <div key={i} className="os-menu-title" role="presentation">
                   {e.label}
                 </div>
+              );
+            if (e.kind === "check")
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={e.checked}
+                  tabIndex={-1}
+                  className="os-menu-item"
+                  onClick={() => {
+                    onClose(false);
+                    e.onSelect();
+                  }}
+                >
+                  <span className="os-menu-check" aria-hidden="true">
+                    {e.checked && (
+                      <svg width="16" height="16" viewBox="0 0 16 16" shapeRendering="crispEdges">
+                        <path d="M10 4h1v1h-1zM9 5h2v1h-2zM4 6h1v1h-1zM8 6h3v1h-3zM4 7h2v1h-2zM7 7h3v1h-3zM4 8h5v1h-5zM5 9h3v1h-3zM6 10h1v1h-1z" fill="currentColor" />
+                      </svg>
+                    )}
+                  </span>
+                  <span className="flex-1 truncate">{e.label}</span>
+                </button>
               );
             const inner = (
               <>

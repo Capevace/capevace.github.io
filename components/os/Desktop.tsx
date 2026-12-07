@@ -21,6 +21,8 @@ import { Taskbar } from "./Taskbar";
 import { AssistantHost, AssistantTray, summonAssistant } from "../assistant";
 import { reducedMotion } from "./anim";
 import { AppsMount } from "../apps/mount";
+import { Screensaver, screensaverEntries } from "./screensaver";
+import { shutDown } from "./shutdown";
 import { APPS } from "../apps/registry";
 import { closeAllApps, openApp } from "../apps/store";
 import { TL } from "../transition/timeline";
@@ -314,9 +316,11 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
       { kind: "title", label: "Games" },
       ...app("games"),
       { kind: "sep" },
+      ...screensaverEntries(),
+      { kind: "sep" },
       { kind: "item", label: "Privacy & Imprint", icon: "doc", onSelect: () => navigate("/privacy") },
       { kind: "item", label: "Help (ask Clippo)", icon: "clippo", onSelect: () => summonAssistant("open") },
-      { kind: "item", label: "Shut down (back home)", icon: "power", onSelect: () => navigate("/") },
+      { kind: "item", label: "Shut down…", icon: "power", onSelect: () => shutDown(() => navigate("/")) },
     ];
   };
   const startHeader = (
@@ -376,6 +380,7 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
             />
           )}
           {barDef && <AssistantHost route={shown} ready={!settling && phase === "idle"} />}
+          {barDef && <Screensaver />}
         </div>
       </div>
     </WMContext.Provider>

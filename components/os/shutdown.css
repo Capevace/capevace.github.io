@@ -1,0 +1,106 @@
+/* Start → Shut down (components/os/shutdown.ts) */
+.sd-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  outline: none;
+}
+.sd-wait {
+  background: rgba(20, 8, 40, 0.55);
+  animation: sd-dim 0.6s ease-out both;
+}
+.sd-box {
+  padding: 14px 22px 16px;
+  font: 700 13px/1.4 ui-monospace, "JetBrains Mono", monospace;
+  color: #2b1055;
+  background: #e6dcf0;
+  box-shadow:
+    inset -1px -1px 0 #3a1f5c,
+    inset 1px 1px 0 #fffaff,
+    inset -2px -2px 0 #9583ad,
+    4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+.sd-bar {
+  margin-top: 10px;
+  height: 14px;
+  width: 240px;
+  padding: 2px;
+  background: #fff;
+  box-shadow:
+    inset 1px 1px 0 #9583ad,
+    inset -1px -1px 0 #fffaff;
+}
+.sd-bar span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #7a2fc0 0 10px, transparent 10px 12px);
+  animation: sd-fill 1.4s steps(20, end) both;
+}
+.sd-safe {
+  background: #000;
+  text-align: center;
+}
+.sd-safe-text {
+  margin: 0 16px;
+  font: 700 clamp(22px, 4.6vw, 52px) / 1.35 ui-monospace, "JetBrains Mono", monospace;
+  color: #ff9d2e;
+  text-shadow: 0 0 12px rgba(255, 140, 30, 0.45);
+  letter-spacing: 0.02em;
+}
+.sd-hint {
+  position: absolute;
+  bottom: 28px;
+  font: 12px ui-monospace, monospace;
+  color: #6b4a2a;
+  animation: sd-blink 0.8s steps(2, jump-none) 2s infinite alternate both;
+  opacity: 0;
+}
+.sd-out {
+  animation: sd-off 0.45s ease-in both;
+}
+@keyframes sd-dim {
+  from {
+    background: rgba(20, 8, 40, 0);
+  }
+}
+@keyframes sd-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@keyframes sd-blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+@keyframes sd-off {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-wait,
+  .sd-bar span,
+  .sd-hint {
+    animation: none;
+  }
+  .sd-bar span {
+    width: 100%;
+  }
+  .sd-hint {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,45 @@
+JS Paint — self-hosted copy for MateffyOS (mateffy.me)
+
+Upstream:  https://github.com/1j01/jspaint
+Version:   1.1.0, commit 53be67ab8c47cc0d2168899e7481bc04839c4c81 (2026-04-09)
+Author:    Isaiah Odhner and contributors
+License:   MIT, see LICENSE.txt in this folder
+
+JS Paint is a static web app (no build step); these are its source files, trimmed and
+patched so that nothing is loaded from other origins. Every patch is marked with a
+"MateffyOS:" comment.
+
+Removed (network features):
+- Imgur upload (api.imgur.com), File > Load From URL, and loading pictures from other
+  websites via paste / drag & drop / #load: (CORS proxies cors.bridged.cc and
+  jspaint-cors-proxy.herokuapp.com, web.archive.org). Only same-origin, data: and blob:
+  images can be loaded.
+- Multi-user sessions (Firebase at jspaint.firebaseio.com, REST sessions) and the
+  Discord Activity integration (Discord SDK from cdn.skypack.dev). #session: hashes
+  are treated as local sessions.
+- Update check / project news (fetch of https://jspaint.app/?news), the news HTML and
+  status-bar news indicator.
+- Speech recognition (browser speech recognition streams audio to the vendor; the
+  "draw a ..." command fetched images from Bing via a CORS proxy).
+- The Konami-code easter egg (YouTube iframe API).
+- Head tracker (camera face tracking, 16 MB of models). Dwell clicker remains.
+- PDF import (pdf.js, 12 MB).
+- Menu items: Fullscreen, Multi-User, Project News, Discord, Donate, Language,
+  Bubblegum theme (6.8 MB of images). File > Exit closes the MateffyOS window instead
+  of navigating to 98.js.org.
+- Localizations (only English), docs, tests, Electron files, screenshots, PWA manifest,
+  social meta tags, about page, privacy page.
+
+Other changes:
+- Strict Content-Security-Policy: everything 'self' (plus data:/blob:).
+- No December "winter" theme override.
+- An untouched blank canvas is no longer autosaved to localStorage.
+- Canvas size is stored as "jspaint width"/"jspaint height" instead of "width"/"height".
+
+Bundled third-party libraries (in lib/, unmodified unless upstream modified them):
+jQuery 3.4.1 (MIT), pako 2.0.3 (MIT and Zlib), UPNG.js (MIT), UTIF.js (MIT),
+bmp.js (MIT), anypalette.js 0.6.0 (MIT), FileSaver.js (MIT), font-detective (MIT),
+libtess.js (SGI Free Software License B 2.0), ImageTracer 1.2.5 (Unlicense),
+gif.js (MIT), OS-GUI (MIT), 98.css custom build (MIT), Tracky Mouse core (MIT, see
+lib/tracky-mouse/core/LICENSE.txt). The help files are upstream's recreation of the
+Windows 98 Paint help.

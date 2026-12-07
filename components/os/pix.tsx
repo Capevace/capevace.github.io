@@ -315,6 +315,8 @@ const ART = {
   pinball: [B, ".....kkkkkk.....", "...kkwwlllllkk..", "..kwwwllllllglk.", "..kwwlllllllggk.", ".kwllllllllllggk", ".klllllllllllggk", ".kllllllllllgggk", ".kllllllllllgggk", ".klllllllllgggk.", "..kllllllgggggk.", "..kgllllgggggk..", "...kkgggggggk...", ".....kkkkkk.....", B, B],
   dos: [B, "kkkkkkkkkkkkkkkk", "kvvvvvvvvvvvvwvk", "kkkkkkkkkkkkkkkk", "kddddddddddddddk", "kdwdwwwdwwdddddk", "kddddddddddddddk", "kdwwdwdyyyyddddk", "kddddddddddddddk", "kdwdddddddddddddk".slice(0, 15) + "k", "kddddddddddddddk", "kkkkkkkkkkkkkkkk", B, B, B, B],
   code: [B, "kkkkkkkkkkkkkkkk", "kvvvvvvvvvvvvwvk", "kkkkkkkkkkkkkkkk", "kwwwwwwwwwwwwwwk", "kwwwwkwwwwkwwwwk", "kwwwkwwwwwwkwwwk", "kwwkwwwwkwwwkwwk", "kwkwwwwwkwwwwkwk", "kwwkwwwkwwwwkwwk", "kwwwkwwkwwwkwwwk", "kwwwwkwwwwkwwwwk", "kwwwwwwwwwwwwwwk", "kkkkkkkkkkkkkkkk", B, B],
+  // Task Manager: a little monitor with a green graph
+  taskmgr: [B, ".kkkkkkkkkkkkkk.", ".kllllllllllllk.", ".klkkkkkkkkkklk.", ".klkkkkkkkkGklk.", ".klkGkkkkkGkklk.", ".klkGGkkkGGkklk.", ".klkGkGkGkkkklk.", ".klkkkkGkkkkklk.", ".kllllllllllgbk.", ".kkkkkkkkkkkkkk.", "......kllk......", "...kkkkkkkkkk...", "...kllllllllk...", "...kkkkkkkkkk...", B],
   max: ["kkkkkkkk", "kkkkkkkk", "k......k", "k......k", "k......k", "k......k", "kkkkkkkk"],
   restore: ["..kkkkkk", "..kkkkkk", "..k....k", "kkkkkk.k", "kkkkkkkk", "k....k..", "kkkkkk.."],
   min: ["........", "........", "........", "........", "........", ".kkkkkk.", ".kkkkkk."],
