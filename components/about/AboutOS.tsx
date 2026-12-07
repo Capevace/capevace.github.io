@@ -146,7 +146,8 @@ const Readme: React.FC<{ projects: number; since: number; onOpen: (id: WinId) =>
           <Rule n={8} />
         </h3>
         <p>
-          I'm a software developer from {PERSON.basedIn}. I'm CTO and founding engineer at{" "}
+          I'm a software researcher from {PERSON.basedIn} with over 15 years of development experience. I'm CTO
+          and founding engineer at{" "}
           <Ext href={LINKS.immocore}>immocore GmbH</Ext>, where we build software for commercial real estate.
         </p>
         <p>
@@ -264,7 +265,7 @@ const Portrait: React.FC = () => {
           />
         </div>
         {st.caption && (
-          <p className="order-first mb-[5px] lg:order-none lg:mb-0 lg:mt-[5px] px-2 py-[5px] text-center text-[12.5px] italic text-[#2b1a40] bg-[#fffdf4] os-sunken">
+          <p className="order-first mb-[5px] px-2 py-[5px] text-center text-[12.5px] italic text-[#2b1a40] bg-[#fffdf4] os-sunken">
             “{st.caption}”
           </p>
         )}
