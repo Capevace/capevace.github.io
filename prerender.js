@@ -13,8 +13,8 @@ const routes = [
   { path: '/about', output: 'about/index.html' },
   { path: '/projects', output: 'projects/index.html' },
   { path: '/research', output: 'research/index.html' },
+  { path: '/privacy', output: 'privacy/index.html' },
   { path: '/contact', output: 'contact/index.html' },
-  { path: '/passport', output: 'passport/index.html' },
 ];
 
 const vite = await createServer({
@@ -75,7 +75,7 @@ try {
   );
   console.log('✅ 404.html created for SPA fallback');
 
-  // sitemap.xml + robots.txt (the passport page is meant for direct links, but may be indexed)
+  // sitemap.xml + robots.txt 
   const { SITE_URL } = await vite.ssrLoadModule('/components/seo.ts');
   const today = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(

@@ -2,7 +2,6 @@ import React, { useRef, useState, useEffect, useMemo, useDeferredValue } from "r
 import { useLocation, useRoute } from "wouter";
 import { RetroScene, type SceneMode } from "./components/RetroScene";
 import { Logo } from "./components/Logo";
-import { PassportPage } from "./components/PassportPage";
 import { Desktop } from "./components/os/Desktop";
 import { StageProvider } from "./components/transition/stage";
 import { ProjectsBackdrop } from "./components/ProjectsBackdrop";
@@ -73,14 +72,14 @@ const App: React.FC = () => {
   const [isContact] = useRoute("/contact");
   const [isProjects] = useRoute("/projects");
   const [isResearch] = useRoute("/research");
-  const [isPassport] = useRoute("/passport");
+  const [isPrivacy] = useRoute("/privacy");
   const showAbout = isAbout;
   const showContact = isContact;
   const showProjects = isProjects;
-  const isContentPage = showAbout || showContact || showProjects || isResearch || isPassport;
+  const isContentPage = showAbout || showContact || showProjects || isResearch || isPrivacy;
   // /about, /projects, /research and /contact share one MateffyOS desktop
   // (components/os): the backdrop, taskbar and nav stay put, only the windows change.
-  const osPage = showAbout ? "about" : showProjects ? "projects" : isResearch ? "research" : showContact ? "contact" : null;
+  const osPage = showAbout ? "about" : showProjects ? "projects" : isResearch ? "research" : showContact ? "contact" : isPrivacy ? "privacy" : null;
   const isOSPage = !!osPage;
 
   useEffect(markAppMounted, []);
@@ -297,7 +296,19 @@ const App: React.FC = () => {
         [isOSPage, isContentPage],
       )}
       <Desktop route={osPage} navigate={setLocation} />
-      <PassportPage isVisible={isPassport} onClose={() => setLocation("/")} navigate={setLocation} />
+      {!isContentPage && (
+        <a
+          href="/privacy"
+          className="home-privacy-link"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            setLocation("/privacy");
+          }}
+        >
+          Privacy
+        </a>
+      )}
       {useMemo(
         () => (
           <NavIcons

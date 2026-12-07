@@ -7,7 +7,9 @@
 // here, in code: click autocapture, session recording, heatmaps, dead/rage
 // clicks, exceptions, performance/web vitals, surveys, feature flags, person
 // profiles. URLs lose their query strings and fragments, the referrer is
-// reduced to its origin.
+// reduced to its origin, and screen/window size, time zone and language are
+// dropped: events carry only the page, the referring site and the browser /
+// OS / device type (from the user agent every request sends anyway).
 //
 // Project settings that belong to this (PostHog → Settings → Project):
 // "Enable cookieless tracking" ON (otherwise these events are dropped) and
@@ -64,6 +66,17 @@ export function pageview() {
   analytics.capture("$pageview", { $current_url: location.href, $pathname: location.pathname });
 }
 
+const DROP = [
+  "$screen_height",
+  "$screen_width",
+  "$viewport_height",
+  "$viewport_width",
+  "$timezone",
+  "$timezone_offset",
+  "$browser_language",
+  "$browser_language_prefix",
+];
+
 export function startAnalytics() {
   const token = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN as string | undefined;
   const host = import.meta.env.VITE_POSTHOG_HOST as string | undefined;
@@ -93,9 +106,13 @@ export function startAnalytics() {
         disable_session_recording: true,
         disable_surveys: true,
         advanced_disable_flags: true,
+        respect_dnt: true, // a browser that sends Do Not Track sends nothing here
         before_send: (event: BeforeSend) => {
           const p = event?.properties;
           if (p) {
+            // only what any page request carries: no screen/window size, time
+            // zone or language read from the device
+            for (const k of DROP) delete p[k];
             for (const k of ["$current_url", "$initial_current_url"]) if (k in p) p[k] = strip(p[k]);
             for (const k of ["$referrer", "$initial_referrer"]) if (k in p) p[k] = originOnly(p[k]);
           }

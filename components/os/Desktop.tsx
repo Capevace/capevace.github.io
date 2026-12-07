@@ -16,6 +16,7 @@ import { useDarkHeader, PERSON } from "../about/aboutData";
 import { useProjectsPage } from "../projects/RetroOS";
 import { useResearchPage } from "../research/ResearchOS";
 import { useContactPage } from "../contact/ContactOS";
+import { usePrivacyPage } from "../privacy/PrivacyOS";
 import { Taskbar } from "./Taskbar";
 import { AssistantHost, AssistantTray, summonAssistant } from "../assistant";
 import { reducedMotion } from "./anim";
@@ -24,7 +25,6 @@ import { Manager, MgrContext, PAGE_IDS, WMContext, type MenuEntry, type Offset, 
 import "../projects/os.css";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-const CODING_SINCE = 2012;
 
 /** Marks a page layer as mounted (its effects run after its windows') */
 const PageLayer: React.FC<{ page: PageId; staged: boolean; onReady: (p: PageId) => void; children: React.ReactNode }> = ({
@@ -66,7 +66,8 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
   const projects = useProjectsPage();
   const research = useResearchPage();
   const contact = useContactPage();
-  const defs = useMemo(() => ({ about, projects, research, contact }), [about, projects, research, contact]);
+  const privacy = usePrivacyPage();
+  const defs = useMemo(() => ({ about, projects, research, contact, privacy }), [about, projects, research, contact, privacy]);
 
   // z-order: a page's windows join the stack the first time it's shown
   const orderFor = (o: string[], p: PageId) => {
@@ -291,6 +292,7 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
       { kind: "title", label: "Contact" },
       ...contact.windows.map((w, i) => win(w.id, i === 0)),
       { kind: "sep" },
+      { kind: "item", label: "Privacy Policy", icon: "doc", onSelect: () => navigate("/privacy") },
       { kind: "item", label: "Help (ask Clippo)", icon: "clippo", onSelect: () => summonAssistant("open") },
       { kind: "item", label: "Shut down (back home)", icon: "power", onSelect: () => navigate("/") },
     ];
@@ -301,11 +303,19 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
       <span className="text-[12px] font-bold">{PERSON.name}</span>
     </div>
   );
+  // the tray's "clock" corner: the privacy policy
   const year = (
-    <span title={`Running since ${CODING_SINCE}`}>
-      <span className="hidden sm:inline">{CODING_SINCE}–</span>
-      {new Date().getFullYear()}
-    </span>
+    <a
+      href="/privacy"
+      className="os-tray-link"
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        navigate("/privacy");
+      }}
+    >
+      Privacy
+    </a>
   );
 
   if (!mounted.length) return null;

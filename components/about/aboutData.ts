@@ -30,8 +30,6 @@ export const PERSON = {
     full: "/about/portrait.webp",
     /** Head and shoulders crop, transparent, 420×440 */
     head: "/about/portrait-head.webp",
-    /** realistic passport-style photo for the Passport page (AI, from the System Properties portrait) */
-    passport: "/about/passport-photo.webp",
     /** Pixel-art head crop (AI-generated from the photo), 420×420 */
     pixelHead: "/about/ai/pixel-head.webp",
     /** AI-generated scenes (Gemini image editing; only the face is kept), 720×964 */

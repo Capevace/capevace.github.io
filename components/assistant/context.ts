@@ -34,6 +34,11 @@ export const PAGE_INFO: Record<PageId, { label: string; path: string; about: str
     path: "/contact",
     about: "the Contact page: a mail client, an Address Book, a business card with vCard, and a Dial-Up Networking gag",
   },
+  privacy: {
+    label: "Privacy",
+    path: "/privacy",
+    about: "the privacy policy: no cookies, anonymous visitor statistics with PostHog, hosting on GitHub Pages behind Cloudflare",
+  },
 };
 
 // ── page snapshot ───────────────────────────────────────────────────────────

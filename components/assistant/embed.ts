@@ -3,15 +3,16 @@
 // TypeScript: no ONNX runtime, no WASM. A sentence embedding is the mean of
 // its tokens' vectors, normalized; that's the whole model.
 //
-// Files come from Hugging Face (pinned revision, CORS-enabled), only after
-// the visitor agreed, and are kept in Cache Storage so later visits load
-// from disk. Everything here is cheap enough for the main thread (measured:
+// Files are served by this site (public/assistant/brain: minishlab/potion-
+// base-2M at revision 389b9f6, MIT licensed; it used to come straight from
+// Hugging Face, which handed visitors' IP addresses to a US company), loaded
+// only after the visitor agreed, and kept in Cache Storage so later visits
+// load from disk. Everything here is cheap enough for the main thread (measured:
 // parsing ~2-5 ms once, a query embedding well under 1 ms), so no worker.
 
-const REV = "389b9f64be5aa4ae7a6bc6fe95ef20ce485ae5da";
-const BASE = `https://huggingface.co/minishlab/potion-base-2M/resolve/${REV}/`;
+const BASE = "/assistant/brain/";
 const FILES = { model: `${BASE}model.safetensors`, vocab: `${BASE}vocab.txt` };
-const CACHE = "mateffyos-clippo-brain-v1";
+const CACHE = "mateffyos-clippo-brain-v2";
 /** approximate download size, for the consent button */
 export const BRAIN_MB = 7.8;
 
@@ -21,6 +22,8 @@ export interface Embedder {
 }
 
 async function cached(url: string, onBytes: (n: number) => void): Promise<ArrayBuffer> {
+  // the copy downloaded from Hugging Face by earlier versions
+  if (typeof caches !== "undefined") void caches.delete("mateffyos-clippo-brain-v1").catch(() => undefined);
   const cache = typeof caches !== "undefined" ? await caches.open(CACHE).catch(() => null) : null;
   const hit = await cache?.match(url);
   if (hit) {
@@ -28,7 +31,7 @@ async function cached(url: string, onBytes: (n: number) => void): Promise<ArrayB
     onBytes(buf.byteLength);
     return buf;
   }
-  const res = await fetch(url, { mode: "cors" });
+  const res = await fetch(url);
   if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} for ${url}`);
   const reader = res.body.getReader();
   const parts: Uint8Array[] = [];

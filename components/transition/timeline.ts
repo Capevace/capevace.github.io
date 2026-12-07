@@ -25,10 +25,10 @@
 export type Stage = "home" | "desktop" | "passport";
 
 /** Routes that are pages of the MateffyOS desktop */
-export const DESKTOP_ROUTES = ["/about", "/projects", "/research", "/contact"] as const;
+export const DESKTOP_ROUTES = ["/about", "/projects", "/research", "/contact", "/privacy"] as const;
 
 export const stageOf = (path: string): Stage =>
-  DESKTOP_ROUTES.some((r) => path.startsWith(r)) ? "desktop" : path.startsWith("/passport") ? "passport" : "home";
+  DESKTOP_ROUTES.some((r) => path.startsWith(r)) ? "desktop" : "home";
 
 export const TL = {
   /** upper bound for the home scene's exit choreography */

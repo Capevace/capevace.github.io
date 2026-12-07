@@ -8,7 +8,7 @@ import { sound } from "./engine";
 //   the synthwave music fades out there and back in on the other pages
 // Silent while the site's sound toggle is off.
 
-const DESKTOP_ROUTES = ["/about", "/projects", "/contact", "/research"];
+const DESKTOP_ROUTES = ["/about", "/projects", "/contact", "/research", "/privacy"];
 const INTERACTIVE = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], summary, label[for], select';
 
 const MUSIC_VOLUME = 0.5;

@@ -56,6 +56,14 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     image: "/og/research.jpg",
     imageAlt: "MateffyOS desktop with a print preview of the Data Wizard bachelor's thesis on green-bar printer paper",
   },
+  "/privacy": {
+    path: "/privacy",
+    title: "Privacy · Lukas Mateffy",
+    description:
+      "Privacy policy of mateffy.me: no cookies, no tracking, anonymous visitor statistics with PostHog (EU), hosting on GitHub Pages behind Cloudflare.",
+    image: "/og/home.jpg",
+    imageAlt: "MateffyOS desktop",
+  },
   "/contact": {
     path: "/contact",
     title: "Contact · Lukas Mateffy",
@@ -63,14 +71,6 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       "Get in touch with Lukas Mateffy: write to hello@mateffy.me, find him on GitHub (capevace, mateffy) and Twitter, or save his vCard.",
     image: "/og/contact.jpg",
     imageAlt: "MateffyOS desktop with a synthwave business card for Lukas Mateffy in a vCard window",
-  },
-  "/passport": {
-    path: "/passport",
-    title: "Passport of Software · Lukas Mateffy",
-    description:
-      "The Passport of Software of Lukas Mateffy: a data page, an entry stamp for every stage from Lübeck to Mátéffy Software Research, and how to get in touch.",
-    image: "/og/passport.jpg",
-    imageAlt: "A purple passport booklet with a golden synthwave sun emblem, titled Passport Software",
   },
 };
 

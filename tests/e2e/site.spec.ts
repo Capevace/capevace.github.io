@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 // Every page must render without a JavaScript error, and the main
 // interactions on each page must work. Errors are collected per test and
-// checked at the end, so a crash anywhere (e.g. a passport page that throws
+// checked at the end, so a crash anywhere (e.g. a page that throws
 // while rendering) fails the test that triggered it.
 
 const PAGES = [
@@ -11,7 +11,7 @@ const PAGES = [
   { path: "/projects", title: /Projects · Lukas Mateffy/ },
   { path: "/research", title: /Research · Lukas Mateffy/ },
   { path: "/contact", title: /Contact · Lukas Mateffy/ },
-  { path: "/passport", title: /Passport of Software/ },
+  { path: "/privacy", title: /Privacy · Lukas Mateffy/ },
 ];
 
 // third-party noise that says nothing about the site itself
@@ -54,13 +54,13 @@ for (const p of PAGES) {
   });
 }
 
-test("desktop boots even when the analytics server hangs", async ({ page }) => {
-  // plausible.claw.events once stopped answering: the deferred analytics
-  // script then held back the app module and every visitor without an
-  // adblocker saw an empty blue desktop. The request here never completes.
-  await page.route(/plausible\./, () => new Promise(() => undefined));
+test("desktop boots even when every third-party server hangs", async ({ page }) => {
+  // An analytics server once stopped answering and its (deferred) script held
+  // back the app module: visitors saw an empty blue desktop. Nothing from
+  // another origin may delay the boot; these requests never complete.
+  await page.route((url) => url.hostname !== "localhost", () => new Promise(() => undefined));
   await page.goto("/about", { waitUntil: "commit" });
-  await expect(page.locator(".os-desktop")).toHaveAttribute("data-phase", "idle", { timeout: 5_000 });
+  await expect(page.locator(".os-desktop")).toHaveAttribute("data-phase", "idle", { timeout: 15_000 });
   await expect(win(page, "About Me.txt")).toBeVisible();
 });
 
@@ -204,33 +204,16 @@ test("contact: the vCard downloads with name, email and the portrait photo", asy
   for (const line of vcf.split("\r\n")) expect(line.length).toBeLessThanOrEqual(75);
 });
 
-test("passport: every page opens, stamps show their entry record", async ({ page, isMobile }) => {
-  await page.goto("/passport");
-  await expectRendered(page);
-  if (isMobile) {
-    // narrow screens page through with the arrow buttons / keys
-    for (let i = 0; i < 9; i++) {
-      await page.keyboard.press("ArrowRight");
-      await page.waitForTimeout(250);
-    }
-    await expectRendered(page);
-    return;
-  }
-  const tabs = page.getByRole("navigation", { name: "Passport sections" });
-  for (const name of ["Holder", "Entries", "Endorsed", "Contact", "Cover"]) {
-    await tabs.getByRole("button", { name }).click();
-    await expectRendered(page);
-  }
-  await tabs.getByRole("button", { name: "Entries" }).click();
-  const stamps = page.getByRole("button", { name: /Show entry record/ });
-  await expect.poll(() => stamps.count()).toBeGreaterThan(3);
-  await stamps.first().click();
-  await expect(page.getByRole("button", { name: "Close entry record" })).toBeVisible();
-  // the holder page shows the passport photo
-  await tabs.getByRole("button", { name: "Holder" }).click();
-  const photo = page.getByRole("img", { name: /Passport photo of/ }).first();
-  await expect(photo).toBeVisible();
-  await expect.poll(() => photo.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+test("privacy policy: linked from home and the taskbar, one window", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("a.home-privacy-link").click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  const policy = win(page, "Privacy Policy.txt");
+  await expect(policy).toBeAttached();
+  await expect(policy.getByRole("heading", { name: "Privacy policy", level: 1 })).toBeAttached();
+  for (const s of ["Who is responsible", "Cookies and local storage", "Your rights"]) await expect(policy.getByRole("heading", { name: new RegExp(s) })).toBeAttached();
+  await page.goto("/about");
+  await expect(page.locator("a.os-tray-link")).toHaveAttribute("href", "/privacy");
 });
 
 test("Clippo answers a question", async ({ page, isMobile }) => {

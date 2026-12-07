@@ -39,17 +39,13 @@ bun run preview
 
 If you see a `package-lock.json`, that's legacy. Use `bun.lockb` / `bun.lock` going forward. Do not run `npm install` or `npm run`.
 
-### Tailwind CSS via CDN
+### Tailwind CSS (build time)
 
-Tailwind is loaded as a **browser build from CDN** in `index.html`, not via PostCSS or a Vite plugin:
+Tailwind v4 is compiled at build time by `@tailwindcss/vite` from `tailwind.css` (imported first in `index.tsx`; theme tokens in its `@theme` block). It used to be the `@tailwindcss/browser` CDN script, which was 280 KB of render-blocking JavaScript generating CSS at runtime. Classes built from strings at runtime aren't seen by the build: write class names out in full.
 
-```html
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-```
+### Fonts
 
-Custom theme tokens are defined in a `<style type="text/tailwindcss">` block in `index.html`. There is no `tailwind.config.js` or `postcss.config.js`. The `@apply` directives in `assets/style.css` work because the browser build processes them at runtime.
-
-This means: do not add `tailwindcss` as a dependency or configure PostCSS. The CDN approach is intentional — it keeps the build simple and avoids build-time CSS processing.
+All fonts are served from the site (`assets/fonts.css` + `assets/fonts/`): JetBrains Mono, Mrs Saint Delafield, Press Start 2P and Instrument Serif (Fontsource files, latin + latin-ext) and the Lazer84 logo font. **Never load fonts or other assets from Google Fonts or other CDNs**: that sends every visitor's IP address to a third party (GDPR).
 
 ### Import Maps
 
@@ -219,21 +215,38 @@ All four pages are one persistent desktop (`components/os/Desktop.tsx`), rendere
 - Minimize = window shrinks into its group button; restore/open = scroll to its slot, then spring out of the button (`linear()` spring easing).
 - Page switch: outgoing windows minimize into their buttons (staggered) → old taskbar buttons fade → new buttons slide in and the incoming windows pop out of them. Pages stay mounted once visited (the others are pre-mounted one by one while idle) in a hidden staging layer, so a switch is just a layer swap.
 - Components that only call actions use `useMgr()`; only chrome/taskbar subscribe to `useWM()` state. Keep page content elements memoized, or every focus change re-renders all windows.
-- Use `data-*` attributes rather than class toggles for transition state: the Tailwind browser build rescans on class changes.
+- Use `data-*` attributes rather than class toggles for transition state.
 
 All cross-component timing (scene exit, logo, wallpaper fade, hero, taskbar, window pops) is in `components/transition/timeline.ts` (`TL`); `components/transition/stage.tsx` provides the current/previous stage. Don't add ad-hoc delays elsewhere.
 
-## Performance — keep the idle page cheap
+## Performance — the home page must stay smooth on phones
 
-The home scene used to cost ~250% CPU while idle (fans on). It is now ~15%. Rules that keep it there:
+Requirement: the home page runs at the display's frame rate on phones (Safari included) through the intro, while idle and when leaving for MateffyOS. Check every change that touches the home page, the scene, the logo or what loads at startup with the performance budgets (see Tests).
 
-- **Never re-render React per frame.** No `setState` in a rAF loop. Per-frame values go straight to the DOM via refs or Web Animations.
-- **Endless motion goes through the ambient clock** (`components/ambientClock.ts`): create the animation with `el.animate(...)`, wrap it in `ambient()`, pause it with `setAmbientPaused()` while the scene is exited, and `stopAmbient()` on cleanup. The clock steps all of them on a 30fps timer. A free-running animation, or any rAF loop, makes Chrome composite at display refresh rate (120Hz), which is the main remaining cost.
-- **No live SVG filters on anything that changes.** The scene is split into stacked SVG layers with the same viewBox: static ones (sky, sun core, mountains, grid verticals) rasterize once; the animated parts carry no filters. The film grain is a cached data-URI image, not a full-screen `feTurbulence`.
-- **Audio LEDs** read the `AnalyserNode` directly on a timer while unmuted; nothing runs while muted.
-- **Components must not be declared inside render** (they remount every render).
+How the home scene works (`components/scene/`):
 
-Measure by watching the browser processes' CPU while the page is idle and visible (headless tabs report `hidden` and skip rendering).
+- The landscape is drawn with **WebGL2** (`SceneGL.ts`): sky, sun + halo, mountains, floor, moving grid lines, palms, server walls and the Ferrari, then one full-screen pass for the CRT bulge (displacement map, colour fringes, saturate). The vector layers are the original SVG markup (`layers.ts`) rasterized once by the browser into textures; resizes re-rasterize.
+- **Animation timing comes from framer-motion** (`SceneCanvas.tsx`): plain motion values animated with exactly the transitions the old `motion.*` components had. A value animates when its target changes, with the transition in effect at that moment (like framer components). Idle motion (grid, sun pulse, palm sway) is a function of absolute page time.
+- The render loop skips frames where nothing changed, caps at 60 fps, and drops to 1× resolution / 30 fps when WebGL runs in software (no GPU).
+- The Ferrari is `assets/ferrari-stacked.mp4`: H.264 with colour on top and alpha below (Safari can't play transparent WebM), BT.709, decoded and filtered in the shader.
+- The Macintosh is real HTML (its screen is a working mini OS), positioned with one CSS transform in scene units; no SVG `foreignObject` (Safari mis-places animated HTML inside it). The film grain is a tiled image above it.
+- Browsers without WebGL2 get the original SVG scene (`components/RetroSceneDom.tsx`, lazy chunk).
+
+Rules:
+
+- **No full-screen SVG/CSS `url()` filters over anything that moves.** Browsers re-run them on the CPU every frame (that was 7 fps on iPhones). Put effects in the WebGL pass or on small static elements.
+- **Never re-render React per frame**; per-frame values go to the renderer or the DOM directly.
+- **Nothing third-party may block the boot**: no `defer`/blocking scripts from other origins. Analytics loads lazily (`components/analytics.ts`).
+- Heavy JS work at startup goes into idle callbacks, in slices under 50 ms (see `PixelCanvas`).
+- Media: no preloading of the music; images as WebP; video as small as it can be without visible change.
+
+## Tests
+
+- `npm test` — end-to-end tests (`tests/e2e`) against the production build in Chrome, Android (Pixel 7), desktop Safari and iPhone (WebKit). Runs in CI before every deploy.
+- `npm run test:visual` — the home scene at six sizes against golden screenshots (`tests/visual`). Goldens are per OS (macOS here); `tests/visual/reference/` rebuilds them from an old build of the original scene.
+- `npm run test:perf` — **performance budgets** (`tests/perf`, budgets in `tests/perf/README.md`): frame rate through the intro / idle / the transition to MateffyOS, main-thread time, blocking time while loading, and bytes downloaded, on a throttled phone, a desktop and WebKit.
+  - **Local only, needs a GPU (run it on a Mac).** Chromium is launched on Metal like a real browser; on a machine without a GPU it would draw WebGL on the CPU and the numbers would mean nothing (the suite refuses to run then). GitHub's hosted runners have no GPU, so this is not part of CI.
+  - **Run it before committing anything that can affect performance** (home page, scene, logo, startup JS, new dependencies, assets) and keep it green. `PERF_BASE_URL=http://localhost:4180 npm run test:perf` measures another server, e.g. an older build, for comparison.
 
 ## File Structure
 
@@ -287,8 +300,8 @@ They can be removed. The 3D-related JSX type declarations in `vite-env.d.ts` (`m
 - **No framework beyond Vite + React.** This is intentionally lightweight. Do not introduce Next.js, Remix, Astro, or similar unless explicitly discussed.
 - **Static output only.** Every build must produce a `dist/` folder of static files deployable to GitHub Pages with no server.
 - **Framer Motion for all JS-driven animations.** CSS `@keyframes` are used only for the logo entrance sequence. Everything else is Framer Motion.
-- **Tailwind for styling.** Utility-first, via the CDN browser build. Custom CSS is minimal and lives in `assets/style.css`.
-- **Monospace typography.** The body font is `JetBrains Mono` (set via Tailwind `--font-mono` theme token). The logo uses the `Lazer84` display font loaded from cdnfonts.
+- **Tailwind for styling.** Utility-first, compiled at build time. Custom CSS lives in `assets/style.css` and per-area CSS files.
+- **Monospace typography.** The body font is `JetBrains Mono` (set via Tailwind `--font-mono` theme token). The logo uses the `Lazer84` display font. All fonts are self-hosted (see Fonts).
 - **ES modules throughout.** `"type": "module"` in `package.json`. All imports use ESM syntax.
 - **Path alias:** `@/` maps to the project root (configured in both `vite.config.ts` and `tsconfig.json`).
 

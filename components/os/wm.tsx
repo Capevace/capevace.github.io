@@ -8,9 +8,9 @@ import type { IconName } from "./pix";
 import { TL } from "../transition/timeline";
 import { animateFrom, animateTo, finished, inView, reducedMotion, stopAnims, zoomOf } from "./anim";
 
-export type PageId = "about" | "projects" | "research" | "contact";
+export type PageId = "about" | "projects" | "research" | "contact" | "privacy";
 /** Every desktop page, in nav order (also the idle pre-mount order) */
-export const PAGE_IDS: PageId[] = ["about", "projects", "research", "contact"];
+export const PAGE_IDS: PageId[] = ["about", "projects", "research", "contact", "privacy"];
 export type Offset = { dx: number; dy: number };
 export const NO_OFFSET: Offset = { dx: 0, dy: 0 };
 export const DESKTOP_MQ = "(min-width: 1024px)";
@@ -21,6 +21,7 @@ export const PAGE_PATH: Record<PageId, string> = {
   projects: "/projects",
   research: "/research",
   contact: "/contact",
+  privacy: "/privacy",
 };
 
 export type MenuEntry =
