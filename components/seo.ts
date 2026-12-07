@@ -29,7 +29,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     description:
       "Lukas Mateffy is a software developer from Germany: CTO & founding engineer at immocore and author of open-source tools for Laravel and AI coding agents.",
     image: "/og/home.jpg",
-    imageAlt: "Lukas Mateffy's synthwave homepage: a red sports car between server racks under a striped sun, on an old CRT screen",
+    imageAlt: "MateffyOS desktop with a System Properties window: a pixel-art portrait of Lukas on a little monitor, registered to Lukas Mateffy, CTO at immocore",
     type: "profile",
   },
   "/about": {
@@ -38,7 +38,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     description:
       "Who Lukas Mateffy is: from school in Lübeck and a B.Sc. at Leuphana in Lüneburg to CTO at immocore and Mátéffy Software Research, told as a retro desktop.",
     image: "/og/about.jpg",
-    imageAlt: "MateffyOS desktop with About Me.txt, a portrait viewer and the lukas.log timeline",
+    imageAlt: "MateffyOS desktop with a System Properties window: a pixel-art portrait of Lukas on a little monitor, registered to Lukas Mateffy, CTO at immocore",
     type: "profile",
   },
   "/projects": {
