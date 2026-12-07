@@ -356,7 +356,9 @@ const SystemProps: React.FC<{ stats: ReturnType<typeof useAboutStats>; onClose: 
               </dd>
               <dt>Currently running:</dt>
               <dd>
-                CTO &amp; Founding Engineer, <Ext href={LINKS.immocore}>immocore GmbH</Ext>
+                CTO &amp; Founding Engineer
+                <br />
+                <Ext href={LINKS.immocore}>immocore GmbH</Ext>
                 <br />
                 <Ext href={LINKS.research}>Mátéffy Software Research</Ext>
               </dd>
