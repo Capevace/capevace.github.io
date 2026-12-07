@@ -144,7 +144,7 @@ const RetroSceneGL: React.FC<RetroSceneProps & { onUnsupported: () => void }> = 
         className="w-full h-full"
         style={{ display: "block" }}
       >
-        <div ref={boxRef} className="relative w-full h-full pointer-events-none" style={{ background: COLORS.paper }}>
+        <div ref={boxRef} className="scene-box relative w-full h-full pointer-events-none" style={{ background: COLORS.paper }}>
           {/* Until the first WebGL frame: the sky alone (the intro's first
               frame), also what the prerendered page shows */}
           <div className="scene-sky-fallback" aria-hidden />

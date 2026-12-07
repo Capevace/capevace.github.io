@@ -537,9 +537,9 @@ select.os-input {
    margin, shared by both OS pages (components/os/Taskbar.tsx). */
 .os-taskbar-fixed {
   position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: 14px;
+  left: calc(16px + var(--sal));
+  right: calc(16px + var(--sar));
+  bottom: calc(14px + var(--sab));
   max-width: 1320px;
   margin: 0 auto;
 }

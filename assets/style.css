@@ -339,7 +339,8 @@ html[data-header="dark"] .about-scroller,
     height: 160px;
 }
 .logo-stage.is-hero {
-    transform: translate(calc(50vw - 142px * var(--ls)), var(--ly));
+    /* centred in the page (the screen minus the iOS safe areas) */
+    transform: translate(calc(50vw - (var(--sal) + var(--sar)) / 2 - 142px * var(--ls)), var(--ly));
 }
 .logo-stage.is-hero .logo-scale {
     zoom: var(--ls);
@@ -515,8 +516,8 @@ html[data-header="dark"] .about-scroller,
     position: absolute;
     left: 50%;
     top: 50%;
-    width: max(100vw, 133.3334vh);
-    height: max(75vw, 100vh);
+    width: max(100cqw, 133.3334cqh);
+    height: max(75cqw, 100cqh);
     transform: translate(-50%, -50%);
     background: linear-gradient(#d98e58 0%, #f2c98a 60%, #ffaf7b 100%);
     filter: saturate(1.18);
@@ -562,4 +563,41 @@ html[data-header="dark"] .about-scroller,
 }
 @media (prefers-reduced-motion: reduce) {
     .scene-loader-bar i { animation: none; opacity: 0.45; }
+}
+
+/* ── iOS safe areas ───────────────────────────────────────────────────────
+   The page draws under the status bar and the home indicator
+   (viewport-fit=cover) and pads itself by the safe-area insets, so nothing
+   sits under the notch; what shows in the insets is the monitor's dark
+   bezel, not white. Fixed elements (desktop, taskbar, Clippo) add the insets
+   themselves, since body padding doesn't move them. */
+:root {
+    --sat: env(safe-area-inset-top, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+}
+html,
+body {
+    background: #0b080e;
+}
+body {
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--sat) var(--sar) var(--sab) var(--sal);
+    overflow: hidden;
+}
+#root {
+    height: 100%;
+}
+.os-desktop {
+    top: var(--sat);
+    right: var(--sar);
+    bottom: var(--sab);
+    left: var(--sal);
+}
+/* the scene measures its own box (sky fallback in container units) */
+.scene-box {
+    container-type: size;
 }

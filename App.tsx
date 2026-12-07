@@ -242,7 +242,7 @@ const App: React.FC = () => {
 
   return (
     <StageProvider path={location}>
-    <div className="w-full h-screen relative overflow-hidden bg-neutral-900">
+    <div className="w-full h-full relative overflow-hidden bg-neutral-900">
       <SoundSystem enabled={!isMuted} location={location} musicRef={audioRef} gainRef={gainRef} />
       <audio loop preload="none" ref={audioRef}>
         <source src="/assets/bg.mp3" type="audio/mpeg" />
