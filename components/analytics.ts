@@ -90,7 +90,8 @@ export function startAnalytics() {
     // anyway); page views after client-side navigation come from pageview()
     void import("posthog-js/dist/module.slim.no-external").then(({ default: posthog }) => {
       posthog.init(token, {
-        api_host: host,
+        api_host: host, // p.mateffy.me: PostHog's managed proxy (EU)
+        ui_host: "https://eu.posthog.com",
         defaults: "2026-08-30",
         cookieless_mode: "always",
         persistence: "memory",

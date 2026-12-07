@@ -60,7 +60,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     path: "/privacy",
     title: "Privacy · Lukas Mateffy",
     description:
-      "Privacy policy of mateffy.me: no cookies, no tracking, anonymous visitor statistics with PostHog (EU), hosting on GitHub Pages behind Cloudflare.",
+      "Privacy policy and imprint of mateffy.me: no cookies, no tracking, anonymous visitor statistics with PostHog (EU), hosting on GitHub Pages behind Cloudflare.",
     image: "/og/home.jpg",
     imageAlt: "MateffyOS desktop",
   },

@@ -1,4 +1,5 @@
-// /privacy: the privacy policy, as one Notepad window on the MateffyOS desktop.
+// /privacy: the privacy policy and the imprint, as Notepad windows on the
+// MateffyOS desktop.
 // Written in plain first person. When anything here changes (a new service,
 // different data), change the policy too and bump VERSION.
 import React, { useMemo } from "react";
@@ -10,7 +11,10 @@ const VERSION = "2026-12-07";
 const IN_EFFECT = "7 December 2026";
 const EMAIL = "hello@mateffy.me";
 
-const WINDOWS: WinMeta[] = [{ id: "privacy", title: "Privacy Policy.txt - Notepad", short: "Privacy Policy.txt", icon: "doc", group: "privacy" }];
+const WINDOWS: WinMeta[] = [
+  { id: "privacy", title: "Privacy Policy.txt - Notepad", short: "Privacy Policy.txt", icon: "doc", group: "privacy" },
+  { id: "imprint", title: "Imprint.txt - Notepad", short: "Imprint.txt", icon: "doc", group: "imprint" },
+];
 
 const SECTIONS = [
   ["who", "1. Who is responsible"],
@@ -79,7 +83,8 @@ const Policy: React.FC = () => (
       <H id="who" />
       <p>
         <strong>Lukas Mateffy</strong>, a private person running this website as a personal portfolio, free of charge and
-        not commercially. You can reach me at <Mail />, also for anything about your data.
+        not commercially, based in Lübeck, Germany (see the imprint). You can reach me at <Mail />, also for anything about
+        your data.
       </p>
       <p>There is no data protection officer; none is required.</p>
 
@@ -133,8 +138,9 @@ const Policy: React.FC = () => (
 
       <h3>Writing to me</h3>
       <p>
-        If you email me, I process your address and message to reply and keep the conversation in my mailbox. Nothing on
-        this website sends your message for you: the mail windows hand it to your own email program.
+        If you email me, I process your address and message to reply and keep the conversation in my mailbox, which my
+        email provider stores for me as a processor. Nothing on this website sends your message for you: the mail windows
+        hand it to your own email program.
       </p>
       <p className="pv-basis">
         Legal basis: answering your request (Art. 6(1)(b) GDPR, or Art. 6(1)(f) GDPR for everything else).
@@ -161,7 +167,7 @@ const Policy: React.FC = () => (
           </tr>
           <tr>
             <td>Visitor statistics (PostHog)</td>
-            <td>up to 2 years, then deleted; the daily hash secret is discarded after a day</td>
+            <td>1 year, then deleted automatically; the daily hash secret is discarded after a day</td>
           </tr>
           <tr>
             <td>Emails</td>
@@ -192,12 +198,16 @@ const Policy: React.FC = () => (
       </p>
       <h3>PostHog (visitor statistics)</h3>
       <p>
-        PostHog, Inc., USA. The statistics are stored in PostHog's EU region (Frankfurt, Germany). Where PostHog accesses
+        PostHog, Inc., USA. Your browser sends the statistics to p.mateffy.me, an address of this site that PostHog
+        operates and that forwards them to PostHog's EU region (Frankfurt, Germany), where they are stored. Where PostHog accesses
         data from outside the EU, its data processing agreement with Standard Contractual Clauses applies.{" "}
         <Ext href="https://posthog.com/privacy">PostHog's privacy policy</Ext>
       </p>
       <h3>Others</h3>
-      <p>Authorities, only where the law requires it. The fonts and everything else are served from this site.</p>
+      <p>
+        My email provider, for emails you send me (see 2). Authorities, only where the law requires it. The fonts and
+        everything else are served from this site.
+      </p>
 
       <H id="storage" />
       <p>
@@ -281,16 +291,53 @@ const Policy: React.FC = () => (
   </SlotWin>
 );
 
+// The imprint (Impressum). Name, city and an email: no street address on
+// purpose (privacy), the email is how to reach me.
+const Imprint: React.FC = () => (
+  <SlotWin
+    id="imprint"
+    slot="pv-slot pv-slot-imprint"
+    menu={["File", "Edit", "Help"]}
+    bodyClassName="p-[2px]"
+    status={<Field className="flex-1">§ 5 DDG</Field>}
+  >
+    <article className="os-sunken os-white ao-notepad pv-doc">
+      <p className="pv-eyebrow">legal</p>
+      <h1 id="imprint">Imprint</h1>
+      <p className="ao-sub">Impressum</p>
+      <h3>Responsible for this website</h3>
+      <p>
+        <strong>Lukas Mateffy</strong>
+        <br />
+        Lübeck, Germany
+      </p>
+      <h3>Contact</h3>
+      <p>
+        Email: <Mail />
+      </p>
+      <h3>Responsible for the content</h3>
+      <p>Lukas Mateffy (§ 18(2) MStV), as above.</p>
+      <h3>About this site</h3>
+      <p>
+        A personal website, run privately and not commercially. Links to other sites are checked when they're added; I'm
+        not responsible for what those sites publish later.
+      </p>
+    </article>
+  </SlotWin>
+);
+
 const AllClosed: React.FC = () => {
   const { hidden } = useWM();
-  if (!hidden.has("privacy")) return null;
-  return <p className="ao-empty pg-empty">The policy window is minimized. Use the taskbar or Start to bring it back.</p>;
+  if (!WINDOWS.every((w) => hidden.has(w.id))) return null;
+  return <p className="ao-empty pg-empty">All windows are minimized. Use the taskbar or Start to bring one back.</p>;
 };
 
 const PrivacyWindows: React.FC = React.memo(() => (
   <div className="ao-root pv-root relative mx-auto max-w-[1360px] px-4 md:px-8 pt-56 md:pt-60 pb-[150px]">
+    <h1 className="sr-only">Privacy policy and imprint</h1>
     <div className="pv-area">
       <Policy />
+      <Imprint />
       <AllClosed />
     </div>
   </div>
@@ -302,7 +349,7 @@ export function usePrivacyPage(): PageDef {
     () => ({
       id: "privacy",
       windows: WINDOWS,
-      initialOrder: ["privacy"],
+      initialOrder: ["imprint", "privacy"],
       groups: [
         {
           id: "privacy",
@@ -319,6 +366,14 @@ export function usePrivacyPage(): PageDef {
               onSelect: () => void mgr.open("privacy", { target: () => document.getElementById(`privacy-${id}`) }),
             })),
           ],
+        },
+        {
+          id: "imprint",
+          label: "Imprint",
+          icon: "doc",
+          windows: ["imprint"],
+          title: "Imprint.txt",
+          menu: (mgr) => [{ kind: "item", label: "Imprint", icon: "doc", onSelect: () => void mgr.open("imprint") }],
         },
       ],
       content: <PrivacyWindows />,

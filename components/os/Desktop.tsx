@@ -292,7 +292,7 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
       { kind: "title", label: "Contact" },
       ...contact.windows.map((w, i) => win(w.id, i === 0)),
       { kind: "sep" },
-      { kind: "item", label: "Privacy Policy", icon: "doc", onSelect: () => navigate("/privacy") },
+      { kind: "item", label: "Privacy & Imprint", icon: "doc", onSelect: () => navigate("/privacy") },
       { kind: "item", label: "Help (ask Clippo)", icon: "clippo", onSelect: () => summonAssistant("open") },
       { kind: "item", label: "Shut down (back home)", icon: "power", onSelect: () => navigate("/") },
     ];

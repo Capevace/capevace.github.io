@@ -212,6 +212,9 @@ test("privacy policy: linked from home and the taskbar, one window", async ({ pa
   await expect(policy).toBeAttached();
   await expect(policy.getByRole("heading", { name: "Privacy policy", level: 1 })).toBeAttached();
   for (const s of ["Who is responsible", "Cookies and local storage", "Your rights"]) await expect(policy.getByRole("heading", { name: new RegExp(s) })).toBeAttached();
+  const imprint = win(page, "Imprint.txt");
+  await expect(imprint).toBeAttached();
+  await expect(imprint).toContainText("Lübeck");
   await page.goto("/about");
   await expect(page.locator("a.os-tray-link")).toHaveAttribute("href", "/privacy");
 });
