@@ -97,6 +97,13 @@ html[data-header="dark"] .site-nav a {
 /* ── Home hero ─────────────────────────────────────────────────────────── */
 
 /* Primary CTA: a bevelled MateffyOS button with the windows' hard shadow */
+/* buttons aren't selectable text */
+.hero-start,
+.hero-projects {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
 .hero-start {
     background: #e9e3f2;
     box-shadow:
@@ -222,6 +229,9 @@ html[data-header="dark"] .about-scroller,
 
 /* ── MateffyOS nav: the site navigation as desktop icons ───────────────── */
 .nav-icon {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     display: flex;
     flex-direction: column;
     align-items: center;

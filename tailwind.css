@@ -1,6 +1,9 @@
 /* Tailwind, compiled at build time (it used to be generated in the browser by
    the @tailwindcss/browser CDN script: 280 KB of render-blocking JavaScript). */
 @import "tailwindcss";
+/* The JSX IDE's example programs are text for its editor, not site markup */
+@source not "./components/apps/jsx-ide/examples";
+@source not "./public/apps";
 
 @theme {
   --color-clifford: #da373d;

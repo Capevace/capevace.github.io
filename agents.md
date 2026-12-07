@@ -96,6 +96,10 @@ Asset filenames use deterministic names without hashes: `assets/[name].js`, `ass
 - `entry-server.tsx` — server entry, exports `render(url)` using `renderToString`. Wraps `<App>` in a `<Router ssrPath={url}>` for route-aware SSR.
 - `index.tsx` — client entry, uses `hydrateRoot` (not `createRoot`) to attach React to the prerendered HTML.
 
+### Text mode (Markdown twins and discovery files)
+
+`components/textmode.ts` (called at the end of `prerender.js`) writes a Markdown twin of every route (`/index.md` + `/index.html.md`, `/about.md`, `/projects.md`, `/research.md`, `/contact.md`, `/privacy.md`) plus `llms.txt`, `llms-full.txt`, `humans.txt`, `robots.txt` and `.well-known/security.txt` (Expires = build date + 1 year). Everything comes from the page data (`aboutData`, `data/projects.ts`, `researchData`, `CONTACTS` in ContactOS, `ROUTE_META`); the privacy policy and imprint are converted from the server-rendered `/privacy` HTML, so editing `PrivacyOS.tsx` updates `/privacy.md` too. A new route needs an entry in `TEXT_PAGES` and a body function there. `seo.ts` adds `<link rel="alternate" type="text/markdown">` to every page. `.well-known/` is a dotfolder: `upload-pages-artifact@v3` keeps it, v4+ needs `include-hidden-files: true`.
+
 ### Output Structure
 
 ```

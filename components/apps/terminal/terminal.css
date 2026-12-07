@@ -1,0 +1,52 @@
+/* MS-DOS Prompt: VGA colours on black, self-hosted JetBrains Mono. */
+.mos-dos {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #000;
+  container-type: size;
+  overflow: hidden;
+}
+
+.mos-dos .wterm {
+  --term-fg: #c0c0c0;
+  --term-bg: #000000;
+  --term-cursor: #c0c0c0;
+  --term-selection-bg: rgba(170, 170, 170, 0.45);
+  /* the 16 VGA text-mode colours */
+  --term-color-0: #000000;
+  --term-color-1: #aa0000;
+  --term-color-2: #00aa00;
+  --term-color-3: #aa5500;
+  --term-color-4: #0000aa;
+  --term-color-5: #aa00aa;
+  --term-color-6: #00aaaa;
+  --term-color-7: #aaaaaa;
+  --term-color-8: #555555;
+  --term-color-9: #ff5555;
+  --term-color-10: #55ff55;
+  --term-color-11: #ffff55;
+  --term-color-12: #5555ff;
+  --term-color-13: #ff55ff;
+  --term-color-14: #55ffff;
+  --term-color-15: #ffffff;
+  --term-font-family: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+  --term-font-size: 14px;
+  --term-line-height: 1.25;
+  --term-row-height: 17.5px;
+
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@container (max-width: 480px) {
+  .mos-dos .wterm {
+    --term-font-size: 12px;
+    --term-row-height: 15px;
+    padding: 3px 4px;
+  }
+}

@@ -234,3 +234,92 @@ test("Clippo answers a question", async ({ page, isMobile }) => {
   await expect.poll(() => log.locator(".klm-msg").count(), { timeout: 10_000 }).toBeGreaterThan(before + 1);
   await expect(log).toContainText(/TypeScript/i);
 });
+
+test("text mode: Markdown twins, llms.txt and security.txt are served", async ({ request, page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "plain HTTP: one browser is enough");
+  const twins = [
+    { path: "/index.md", html: "/", has: "Lukas Mateffy" },
+    { path: "/about.md", html: "/about", has: "history.log" },
+    { path: "/projects.md", html: "/projects", has: "## Featured" },
+    { path: "/research.md", html: "/research", has: "mateffy.org/publications/" },
+    { path: "/contact.md", html: "/contact", has: "hello@mateffy.me" },
+    { path: "/privacy.md", html: "/privacy", has: "## Imprint" },
+  ];
+  for (const t of twins) {
+    const res = await request.get(t.path);
+    expect(res.status(), t.path).toBe(200);
+    expect(res.headers()["content-type"], t.path).toMatch(/^text\/markdown/);
+    const body = await res.text();
+    expect(body, t.path).toContain("text-mode version of MateffyOS");
+    expect(body, t.path).toContain(t.has);
+    // nav between the twins (the current page is bold, not linked)
+    expect(body, t.path).toContain(t.path === "/projects.md" ? "**Projects**" : "[Projects](/projects.md)");
+    expect(body, `${t.path} has no leftover HTML`).not.toMatch(/<(div|span|p|article)\b/);
+    // the HTML page advertises its twin
+    await page.goto(t.html);
+    await expect(page.locator(`link[rel="alternate"][type="text/markdown"][href="${t.path}"]`)).toHaveCount(1);
+  }
+
+  const llms = await request.get("/llms.txt");
+  expect(llms.status()).toBe(200);
+  expect(llms.headers()["content-type"]).toMatch(/^text\/plain/);
+  const llmsBody = await llms.text();
+  expect(llmsBody).toMatch(/^# Lukas Mateffy\n\n> /);
+  for (const t of twins) expect(llmsBody).toContain(`https://mateffy.me${t.path}`);
+
+  const full = await request.get("/llms-full.txt");
+  expect(full.status()).toBe(200);
+  expect(await full.text()).toContain("## Imprint");
+
+  const sec = await request.get("/.well-known/security.txt");
+  expect(sec.status()).toBe(200);
+  expect(sec.headers()["content-type"]).toMatch(/^text\/plain/);
+  const secBody = await sec.text();
+  expect(secBody).toContain("Contact: mailto:hello@mateffy.me");
+  expect(secBody).toContain("Canonical: https://mateffy.me/.well-known/security.txt");
+  const expires = Date.parse(/^Expires: (.+)$/m.exec(secBody)?.[1] ?? "");
+  expect(expires, "security.txt has not expired").toBeGreaterThan(Date.now());
+
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Sitemap: https://mateffy.me/sitemap.xml");
+  expect(robots).toContain("llms.txt");
+  expect((await request.get("/humans.txt")).status()).toBe(200);
+});
+
+test("programs: Start menu opens apps as windows that survive page switches", async ({ page }) => {
+  await page.goto("/about");
+  const openFromStart = async (name: string) => {
+    await page.locator(".os-start").click();
+    // (third-party games carry a "web" hint in their accessible name)
+    await page.getByRole("menuitem", { name: new RegExp(`^${name}( web)?$`) }).click();
+  };
+  // MS-DOS Prompt: a real (simulated) shell
+  await openFromStart("MS-DOS Prompt");
+  const dos = page.locator('.app-win[data-app="dos"]');
+  await expect(dos).toContainText("C:\\>", { timeout: 20_000 });
+  await page.keyboard.type("ver");
+  await page.keyboard.press("Enter");
+  await expect(dos).toContainText("MateffyOS", { timeout: 10_000 });
+  // a self-hosted game in an iframe, and a third-party one behind its notice
+  await openFromStart("Zigtris");
+  await expect(page.locator('.app-win[data-app="w4-zigtris"] iframe')).toHaveAttribute("src", /\/apps\/wasm4\/\?cart=zigtris/);
+  await openFromStart("Surfd");
+  const surfd = page.locator('.app-win[data-app="surfd"]');
+  await expect(surfd).toContainText("surfd.net");
+  await expect(surfd.locator("iframe")).toHaveCount(0);
+  // LEGO Island needs its own tab (SharedArrayBuffer): a plain link
+  await page.locator(".os-start").click();
+  await expect(page.getByRole("menuitem", { name: /^LEGO Island/ })).toHaveAttribute("href", "https://isle.pizza/");
+  await page.keyboard.press("Escape");
+  // no taskbar buttons for programs; they stay open on another page
+  await expect(page.locator(".os-taskbar")).not.toContainText("Zigtris");
+  await openFromStart("Snake");
+  // (on phones the nav steps aside while a program is open: use the Start menu)
+  await page.locator(".os-start").click();
+  await page.getByRole("menuitem", { name: "Privacy & Imprint" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.locator('.app-win[data-app="snake"]')).toBeVisible();
+  await page.locator('.app-win[data-app="snake"] .os-cap[aria-label="Close Snake"]').click();
+  await expect(page.locator('.app-win[data-app="snake"]')).toHaveCount(0);
+  await expect(page.locator('.app-win[data-app="dos"]')).toBeVisible();
+});

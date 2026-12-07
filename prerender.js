@@ -26,9 +26,12 @@ const vite = await createServer({
 try {
   const { render } = await vite.ssrLoadModule('/entry-server.tsx');
   const { metaFor, headTags } = await vite.ssrLoadModule('/components/seo.ts');
+  /** server-rendered app HTML per route, for the text-mode files below */
+  const rendered = {};
   
   for (const route of routes) {
     const appHtml = await render(route.path);
+    rendered[route.path] = appHtml;
     
     const templatePath = path.resolve(clientDir, 'index.html');
     let template = fs.readFileSync(templatePath, 'utf-8');
@@ -75,7 +78,9 @@ try {
   );
   console.log('✅ 404.html created for SPA fallback');
 
-  // sitemap.xml + robots.txt 
+  // sitemap.xml: the canonical HTML pages only. The Markdown twins are
+  // alternates of those (linked from each page's <head> and from llms.txt),
+  // not separate pages to index.
   const { SITE_URL } = await vite.ssrLoadModule('/components/seo.ts');
   const today = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(
@@ -84,11 +89,23 @@ try {
       .map((r) => `  <url><loc>${SITE_URL}${r.path === '/' ? '/' : r.path}</loc><lastmod>${today}</lastmod></url>`)
       .join('\n')}\n</urlset>\n`,
   );
-  fs.writeFileSync(path.resolve(distDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 
   if (fs.existsSync(publicDir)) {
     fs.cpSync(publicDir, distDir, { recursive: true });
   }
+
+  // Text mode for agents: a Markdown twin of every page (/about.md, …) and the
+  // discovery files (llms.txt, llms-full.txt, humans.txt, robots.txt,
+  // .well-known/security.txt), all from the same data as the pages
+  const { buildTextMode } = await vite.ssrLoadModule('/components/textmode.ts');
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
+  const textFiles = buildTextMode({ rendered, deps: { ...pkg.dependencies, ...pkg.devDependencies } });
+  for (const [file, content] of Object.entries(textFiles)) {
+    const out = path.resolve(distDir, file);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, content);
+  }
+  console.log(`✅ Text mode: ${Object.keys(textFiles).join(', ')}`);
 
 } catch (error) {
   console.error('❌ Prerender failed:', error);

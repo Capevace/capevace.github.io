@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>DOOM</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { width: 100vw; height: 100vh; margin: 0; overflow: hidden; background: #000; }
+  body { display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; color: #ddd; }
+  canvas { display: block; width: min(100vw, 160vh); height: min(100vh, 62.5vw); image-rendering: pixelated; image-rendering: crisp-edges; outline: none; background: #000; }
+  #help { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.72); cursor: pointer; }
+  #help[hidden] { display: none; }
+  #help div { max-width: 92vw; padding: 10px 14px; border: 1px solid #7a1a12; background: #140504; box-shadow: 0 0 0 1px #000; }
+  #help b { color: #f4b93c; font-weight: normal; }
+  #help p { margin: 0; }
+  #help .t { color: #e0381f; letter-spacing: .1em; margin-bottom: 4px; }
+  #help .d { color: #888; margin-top: 6px; }
+  #status { position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; color: #888; }
+  #pad { position: fixed; left: 0; right: 0; bottom: 0; display: none; justify-content: space-between; padding: 6px; pointer-events: none; }
+  body.touch #pad { display: flex; }
+  .cl { display: grid; gap: 4px; pointer-events: auto; }
+  .dp { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 40px); }
+  .ab { grid-template-columns: repeat(2, 52px); grid-template-rows: repeat(2, 40px); }
+  .cl button { border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: rgba(255,255,255,.12); color: #fff; font: inherit; padding: 0; touch-action: none; }
+  .cl button.on { background: rgba(255,80,40,.45); }
+</style>
+</head>
+<body>
+<canvas id="screen" width="640" height="400" tabindex="0"></canvas>
+<div id="status">Loading DOOM…</div>
+<div id="pad">
+  <div class="cl dp">
+    <span></span><button data-k="173">&#9650;</button><span></span>
+    <button data-k="172">&#9664;</button><button data-k="175">&#9660;</button><button data-k="174">&#9654;</button>
+  </div>
+  <div class="cl ab">
+    <button data-k="27">MENU</button><button data-k="13">ENTER</button>
+    <button data-k="32">USE</button><button data-k="157">FIRE</button>
+  </div>
+</div>
+<div id="help" hidden>
+  <div>
+    <p class="t">DOOM &middot; SHAREWARE EP.1</p>
+    <p><b>Arrows / W S</b> move &middot; <b>A D</b> or <b>, .</b> strafe</p>
+    <p><b>Ctrl / F</b> fire &middot; <b>Space / E</b> use &middot; <b>Shift</b> run</p>
+    <p><b>1-7</b> weapons &middot; <b>Tab</b> map &middot; <b>Esc</b> menu &middot; <b>Enter</b> select</p>
+    <p class="d">click or press any key</p>
+  </div>
+</div>
+<script>
+'use strict';
+(function () {
+  var canvas = document.getElementById('screen');
+  var ctx = canvas.getContext('2d');
+  var help = document.getElementById('help');
+  var status = document.getElementById('status');
+  var memory = new WebAssembly.Memory({ initial: 108 });
+  var W = 640, H = 400; // engine renders 320x200, upscaled 2x into this buffer
+  var exp = null;
+
+  function str(off, len) { return new TextDecoder('utf8').decode(new Uint8Array(memory.buffer, off, len)); }
+  function log(off, len) { console.log(str(off, len)); }
+
+  var imports = {
+    js: {
+      js_console_log: log,
+      js_stdout: log,
+      js_stderr: log,
+      js_milliseconds_since_start: function () { return performance.now(); },
+      js_draw_screen: function (ptr) {
+        ctx.putImageData(new ImageData(new Uint8ClampedArray(memory.buffer, ptr, W * H * 4), W, H), 0, 0);
+      }
+    },
+    env: { memory: memory }
+  };
+
+  // Browser keyCode -> Doom key code.
+  var MAP = {
+    8: 127, 9: 9, 13: 13, 27: 27, 32: 32,
+    16: 0x80 + 0x36,          // shift -> run
+    17: 0x80 + 0x1d,          // ctrl  -> fire
+    18: 0x80 + 0x38,          // alt   -> strafe modifier
+    37: 0xac, 38: 0xad, 39: 0xae, 40: 0xaf,
+    87: 0xad, 83: 0xaf,       // W S   -> forward / back
+    65: 44, 68: 46,           // A D   -> strafe left / right (, .)
+    70: 0x80 + 0x1d,          // F     -> fire
+    69: 32,                   // E     -> use
+    188: 44, 190: 46, 187: 61, 189: 45, 61: 61, 173: 45
+  };
+  function doomKey(e) {
+    var c = e.keyCode;
+    if (c in MAP) return MAP[c];
+    if (c >= 65 && c <= 90) return c + 32;      // letters (y/n prompts, cheats)
+    if (c >= 48 && c <= 57) return c;           // digits (weapons)
+    if (c >= 112 && c <= 123) return c + 75;    // F1..F12
+    return 0;
+  }
+  function send(type, k) { if (exp && k) exp.add_browser_event(type, k); }
+
+  var helpOpen = false;
+  function hideHelp() {
+    if (!helpOpen) return;
+    helpOpen = false; help.hidden = true;
+    try { localStorage.setItem('doom-help-seen', '1'); } catch (e) {}
+    canvas.focus();
+  }
+  function showHelp() { helpOpen = true; help.hidden = false; }
+
+  addEventListener('keydown', function (e) {
+    if (e.metaKey) return;
+    e.preventDefault();
+    if (helpOpen) { hideHelp(); return; }
+    if (!e.repeat) send(0, doomKey(e));
+  });
+  addEventListener('keyup', function (e) {
+    if (e.metaKey) return;
+    e.preventDefault();
+    send(1, doomKey(e));
+  });
+  // Release everything when focus leaves the frame, so keys don't stick.
+  addEventListener('blur', function () {
+    [0xac, 0xad, 0xae, 0xaf, 0x80 + 0x1d, 0x80 + 0x36, 0x80 + 0x38, 32, 44, 46].forEach(function (k) { send(1, k); });
+  });
+  help.addEventListener('pointerdown', function (e) { e.preventDefault(); hideHelp(); });
+  addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') document.body.classList.add('touch');
+    window.focus(); canvas.focus();
+  });
+
+  // Touch buttons.
+  Array.prototype.forEach.call(document.querySelectorAll('#pad button'), function (b) {
+    var k = +b.dataset.k;
+    function down(e) { e.preventDefault(); b.classList.add('on'); send(0, k); }
+    function up(e) { e.preventDefault(); if (!b.classList.contains('on')) return; b.classList.remove('on'); send(1, k); }
+    b.addEventListener('pointerdown', down);
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+    b.addEventListener('pointerleave', up);
+  });
+  if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+
+  fetch('doom.wasm').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.arrayBuffer();
+  }).then(function (buf) { return WebAssembly.instantiate(buf, imports); }).then(function (obj) {
+    exp = obj.instance.exports;
+    exp.main();
+    status.remove();
+    var seen = false;
+    try { seen = localStorage.getItem('doom-help-seen') === '1'; } catch (e) {}
+    if (!seen) showHelp();
+    canvas.focus();
+    (function step() { exp.doom_loop_step(); requestAnimationFrame(step); })();
+  }).catch(function (err) {
+    status.textContent = 'Could not start DOOM: ' + err;
+    status.style.color = '#f66';
+  });
+})();
+</script>
+</body>
+</html>

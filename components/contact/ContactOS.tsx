@@ -34,7 +34,7 @@ type Contact = {
 
 const host = (u: string) => u.replace(/^https?:\/\//, "");
 
-const CONTACTS: Contact[] = [
+export const CONTACTS: Contact[] = [
   {
     id: "email",
     name: PERSON.name,

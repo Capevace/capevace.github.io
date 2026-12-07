@@ -307,6 +307,16 @@ const ART = {
   phone: [B, B, "..kkkkkkkkkkkk..", ".kwwwwwwwwwwwwk.", "kwwkkkkkkkkkkwwk", "kwk..kkkkkk..kwk", "kkk.kllllllk.kkk", "...kllkllkllk...", "..kllllllllllk..", "..klkllkllkllk..", "..kllllllllllk..", "..klkllkllkllk..", "..kllllllllllk..", "..kkkkkkkkkkkk..", B, B],
   // Clippo, the desktop assistant (components/assistant)
   clippo: ["................", "..kkkk..kkkk....", ".kvvvvkkvvvvk...", ".kwwdwkkwwdwk...", ".kwwwwkkwwwwk...", "..kkkk..kkkk....", "...klk...klk....", "...klk.kkklk....", "...klkkllklkwwwo", "...klkkl.klkkkkk", "...klkkl.klk....", "...klkkpkklk....", "...klkkpkklk....", "...kllkkkllk....", "....kllllllk....", ".....kkkkkk....."],
+  // MateffyOS programs and games (components/apps)
+  joystick: [B, B, B, ".......kk.......", "......krrk......", "......krrk......", ".......kk.......", ".......kk.......", ".......kk.......", "...kkkkkkkkkk...", "..kvvvvvvvvvvk..", ".kvvrvvvvvvvvvk.", ".kvvvvvvvvvyvvk.", ".kddddddddddddk.", "..kkkkkkkkkkkk..", B],
+  snake: [B, B, "..........kkk...", ".........kGGGk..", ".........kGkGGkr", ".........kGGGGk.", "..kkkk....kGGk..", ".kGGGGk...kGGk..", "kGGkkGGk..kGGk..", "kGk..kGGkkGGk...", "kGk...kGGGGk....", "kGGk...kkkk.....", ".kGGk...........", "..kk............", B, B],
+  knight: [B, ".....kkkk.......", "....kwwwwkk.....", "...kwwkwwwwk....", "..kwwwwwwwwwk...", ".kwwwwwwwwwwk...", ".kwwkkkwwwwwk...", "..kk..kwwwwk....", "......kwwwwk....", ".....kwwwwwwk...", ".....kwwwwwwk...", "....kkkkkkkkkk..", "....kwwwwwwwwk..", "...kkkkkkkkkkkk.", B, B],
+  bricks: [B, B, "......kkkk......", "......kssk......", "......kssk......", "..kkkkkkkkkkkk..", "..krrkoykyykvk..".replace("y", "o"), "..kkkkkkkkkkkk..", "..kGGkGGkbbkbk..", "..kGGkGGkbbkbk..", "..kkkkkkkkkkkk..", "..kvvkvvkyykyk..", "..kvvkvvkyykyk..", "..kkkkkkkkkkkk..", B, B],
+  pinball: [B, ".....kkkkkk.....", "...kkwwlllllkk..", "..kwwwllllllglk.", "..kwwlllllllggk.", ".kwllllllllllggk", ".klllllllllllggk", ".kllllllllllgggk", ".kllllllllllgggk", ".klllllllllgggk.", "..kllllllgggggk.", "..kgllllgggggk..", "...kkgggggggk...", ".....kkkkkk.....", B, B],
+  dos: [B, "kkkkkkkkkkkkkkkk", "kvvvvvvvvvvvvwvk", "kkkkkkkkkkkkkkkk", "kddddddddddddddk", "kdwdwwwdwwdddddk", "kddddddddddddddk", "kdwwdwdyyyyddddk", "kddddddddddddddk", "kdwdddddddddddddk".slice(0, 15) + "k", "kddddddddddddddk", "kkkkkkkkkkkkkkkk", B, B, B, B],
+  code: [B, "kkkkkkkkkkkkkkkk", "kvvvvvvvvvvvvwvk", "kkkkkkkkkkkkkkkk", "kwwwwwwwwwwwwwwk", "kwwwwkwwwwkwwwwk", "kwwwkwwwwwwkwwwk", "kwwkwwwwkwwwkwwk", "kwkwwwwwkwwwwkwk", "kwwkwwwkwwwwkwwk", "kwwwkwwkwwwkwwwk", "kwwwwkwwwwkwwwwk", "kwwwwwwwwwwwwwwk", "kkkkkkkkkkkkkkkk", B, B],
+  max: ["kkkkkkkk", "kkkkkkkk", "k......k", "k......k", "k......k", "k......k", "kkkkkkkk"],
+  restore: ["..kkkkkk", "..kkkkkk", "..k....k", "kkkkkk.k", "kkkkkkkk", "k....k..", "kkkkkk.."],
   min: ["........", "........", "........", "........", "........", ".kkkkkk.", ".kkkkkk."],
   close: ["kk....kk", ".kk..kk.", "..kkkk..", "...kk...", "..kkkk..", ".kk..kk.", "kk....kk"],
 } as const;

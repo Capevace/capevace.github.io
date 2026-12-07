@@ -709,3 +709,45 @@ select.os-input {
   gap: 8px;
   padding-right: 10px;
 }
+
+/* ── Native feel: UI chrome isn't selectable text ───────────────────────────
+   Tabs, title bars, menus, toolbars, status bars, labels and buttons behave
+   like OS controls: no text selection (or iOS long-press callout) on them.
+   Window content (documents, logs, chat) stays selectable, and so do fields. */
+.os-root button,
+.os-root .os-btn,
+.os-root [role="tab"],
+.os-root [role="tablist"],
+.os-root [role="menu"],
+.os-root [role="menubar"],
+.os-root [role="menuitem"],
+.os-root [role="toolbar"],
+.os-root [role="status"],
+.os-root .os-titlebar,
+.os-root .os-taskbar,
+.os-root .app-status,
+.os-root .ao-tab,
+.os-root .in-tab,
+.os-root label,
+.os-root legend,
+.os-root summary,
+.os-root th,
+.os-root [class*="-label"],
+.os-root [class*="-legend"],
+.os-root [class*="-hint"],
+.os-root [class*="menubar"],
+.os-root [class*="toolbar"],
+.os-root [class*="statusbar"],
+.os-root [class*="status-field"] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.os-root input,
+.os-root textarea,
+.os-root select,
+.os-root [contenteditable="true"],
+.os-root [contenteditable=""] {
+  -webkit-user-select: text;
+  user-select: text;
+}

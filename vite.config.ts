@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "."),
+        // just-bash (MS-DOS Prompt) imports gzip helpers from node:zlib; the browser gets a stub
+        "node:zlib": path.resolve(__dirname, "components/apps/terminal/shims/node-zlib.ts"),
       },
     },
     build: {

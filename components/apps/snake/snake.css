@@ -1,0 +1,280 @@
+/* Snake.exe — Win98 game chrome around a synthwave pixel field.
+   Colours fall back to the MateffyOS tokens when mounted outside .os-root. */
+
+.sn-root,
+.sn-root *,
+.sn-root *::before,
+.sn-root *::after {
+  box-sizing: border-box;
+}
+
+.sn-root {
+  --sn-face: var(--os-face, #e6dcee);
+  --sn-light: var(--os-light, #fffaff);
+  --sn-hi: var(--os-hi, #f4eef8);
+  --sn-shadow: var(--os-shadow, #9583ad);
+  --sn-dark: var(--os-dark, #1e1433);
+  --sn-sel: var(--os-sel, #7a2fc0);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--sn-face);
+  color: var(--sn-dark);
+  font-size: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+.sn-menubar {
+  display: flex;
+  flex: none;
+  gap: 1px;
+  padding: 2px 2px 3px;
+  position: relative;
+  z-index: 3;
+}
+.sn-menubar > div {
+  position: relative;
+}
+.sn-menu-btn {
+  padding: 3px 8px;
+  line-height: 1.1;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.sn-menu-btn:hover,
+.sn-menu-btn[aria-expanded="true"] {
+  box-shadow:
+    inset 1px 1px 0 var(--sn-light),
+    inset -1px -1px 0 var(--sn-shadow);
+}
+.sn-menu-btn[aria-expanded="true"] {
+  box-shadow:
+    inset 1px 1px 0 var(--sn-shadow),
+    inset -1px -1px 0 var(--sn-light);
+}
+.sn-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 170px;
+  padding: 3px;
+  background: var(--sn-face);
+  box-shadow:
+    inset -1px -1px 0 var(--sn-dark),
+    inset 1px 1px 0 var(--sn-light),
+    inset -2px -2px 0 var(--sn-shadow),
+    inset 2px 2px 0 var(--sn-hi),
+    3px 3px 0 rgba(30, 20, 51, 0.3);
+}
+.sn-item {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 8px 4px 18px;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sn-item:hover,
+.sn-item:focus-visible {
+  background: var(--sn-sel);
+  color: #fff;
+  outline: none;
+}
+.sn-item kbd {
+  font: inherit;
+  opacity: 0.7;
+}
+.sn-sep {
+  height: 2px;
+  margin: 3px 1px;
+  box-shadow:
+    inset 0 1px 0 var(--sn-shadow),
+    inset 0 -1px 0 var(--sn-light);
+}
+
+.sn-bar {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 0 3px 3px;
+}
+.sn-field-thin {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset 1px 1px 0 var(--sn-shadow),
+    inset -1px -1px 0 var(--sn-light);
+}
+.sn-field-thin b {
+  font-weight: 700;
+}
+
+.sn-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 3px 3px;
+}
+.sn-main[data-pad="right"] {
+  flex-direction: row;
+}
+
+.sn-well {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  background: #120b22;
+  box-shadow:
+    inset 1px 1px 0 var(--sn-shadow),
+    inset -1px -1px 0 var(--sn-light),
+    inset 2px 2px 0 var(--sn-dark),
+    inset -2px -2px 0 var(--sn-hi);
+}
+.sn-field {
+  position: absolute;
+  inset: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  overflow: hidden;
+}
+.sn-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.sn-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: rgba(18, 11, 34, 0.55);
+}
+.sn-card {
+  max-width: min(320px, 100%);
+  text-align: center;
+  color: #ffd7a3;
+  padding: 14px 16px;
+  background: #1e1433;
+  box-shadow:
+    0 0 0 2px #d4418e,
+    0 0 0 4px #1e1433,
+    6px 6px 0 4px rgba(0, 0, 0, 0.35);
+  line-height: 1.5;
+}
+.sn-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 18px;
+  line-height: 1.3;
+  color: #ffd36b;
+  text-shadow:
+    2px 2px 0 #d4418e,
+    4px 4px 0 #2b1055;
+  margin-bottom: 10px;
+  letter-spacing: 0.02em;
+}
+.sn-card p {
+  margin: 4px 0;
+}
+.sn-card .sn-dim {
+  color: #b9a6d6;
+}
+.sn-card .sn-hot {
+  color: #ffb02e;
+  font-weight: 700;
+}
+.sn-card table {
+  margin: 6px auto 0;
+  text-align: left;
+  border-spacing: 10px 2px;
+}
+.sn-card td:first-child {
+  color: #ffd36b;
+}
+
+.sn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  margin-top: 10px;
+  padding: 3px 14px;
+  color: var(--sn-dark);
+  background: var(--sn-face);
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px 0 var(--sn-dark),
+    inset 1px 1px 0 var(--sn-light),
+    inset -2px -2px 0 var(--sn-shadow),
+    inset 2px 2px 0 var(--sn-hi);
+}
+.sn-btn:active {
+  box-shadow:
+    inset 1px 1px 0 var(--sn-dark),
+    inset -1px -1px 0 var(--sn-light),
+    inset 2px 2px 0 var(--sn-shadow);
+}
+
+/* on-screen d-pad (touch devices) */
+.sn-pad {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 40px);
+  gap: 3px;
+  align-self: center;
+  touch-action: none;
+}
+.sn-pad button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sn-face);
+  color: var(--sn-dark);
+  box-shadow:
+    inset -1px -1px 0 var(--sn-dark),
+    inset 1px 1px 0 var(--sn-light),
+    inset -2px -2px 0 var(--sn-shadow),
+    inset 2px 2px 0 var(--sn-hi);
+  -webkit-tap-highlight-color: transparent;
+}
+.sn-pad button:active,
+.sn-pad button[data-down] {
+  background: var(--sn-hi);
+  box-shadow:
+    inset 1px 1px 0 var(--sn-dark),
+    inset -1px -1px 0 var(--sn-light),
+    inset 2px 2px 0 var(--sn-shadow);
+}
+.sn-pad svg {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+.sn-main[data-pad="below"] .sn-pad {
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 34px);
+}

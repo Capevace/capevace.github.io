@@ -29,6 +29,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - uses: actions/configure-pages@v5
+      # v3 keeps dotfiles (dist/.well-known/security.txt); v4+ drops them
+      # unless include-hidden-files: true is set
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -37,6 +39,7 @@ jobs:
         with:
           name: dist
           path: dist
+          include-hidden-files: true # .well-known/
           retention-days: 3
 
   deploy:

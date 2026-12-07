@@ -76,6 +76,12 @@ export const ROUTE_META: Record<string, RouteMeta> = {
 
 export const metaFor = (path: string): RouteMeta => ROUTE_META[path.replace(/\/+$/, "") || "/"] ?? ROUTE_META["/"];
 
+/** The page's Markdown twin ("text mode" for agents, built by components/textmode.ts) */
+export const markdownPath = (path: string) => {
+  const p = metaFor(path).path;
+  return p === "/" ? "/index.md" : `${p}.md`;
+};
+
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const PERSON_LD = {
@@ -102,6 +108,8 @@ export function headTags(path: string): string {
     `<meta name="description" content="${esc(m.description)}" />`,
     `<meta name="author" content="Lukas Mateffy" />`,
     `<link rel="canonical" href="${url}" />`,
+    `<link rel="alternate" type="text/markdown" href="${markdownPath(m.path)}" title="${esc(m.title)} (Markdown)" />`,
+    `<link rel="author" type="text/plain" href="/humans.txt" />`,
     `<meta property="og:site_name" content="Lukas Mateffy" />`,
     `<meta property="og:type" content="${m.type ?? "website"}" />`,
     `<meta property="og:url" content="${url}" />`,

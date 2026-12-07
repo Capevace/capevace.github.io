@@ -1,0 +1,446 @@
+/* JSX IDE: Win98 chrome in the MateffyOS lavender, a dark synthwave editor
+   and the preview. Tokens fall back to the MateffyOS values outside .os-root. */
+
+.jx-root,
+.jx-root *,
+.jx-root *::before,
+.jx-root *::after {
+  box-sizing: border-box;
+}
+/* plain buttons start bare (the site's Tailwind preflight does this too) */
+.jx-root :where(button) {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.jx-root [hidden] {
+  display: none !important;
+}
+
+.jx-root {
+  --jx-face: var(--os-face, #e6dcee);
+  --jx-face-2: var(--os-face-2, #d9cde5);
+  --jx-light: var(--os-light, #fffaff);
+  --jx-hi: var(--os-hi, #f4eef8);
+  --jx-shadow: var(--os-shadow, #9583ad);
+  --jx-dark: var(--os-dark, #1e1433);
+  --jx-ink: var(--os-ink, #1e1433);
+  --jx-ink-soft: var(--os-ink-soft, #5a4870);
+  --jx-sel: var(--os-sel, #7a2fc0);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--jx-face);
+  color: var(--jx-ink);
+  font-size: 12px;
+}
+
+/* ── toolbar ─────────────────────────────────────────────────────────────── */
+.jx-toolbar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 3px 4px;
+}
+.jx-toolbar .os-btn {
+  min-height: 24px;
+  padding: 2px 9px;
+}
+.jx-toolbar .os-btn:active {
+  padding: 3px 8px 1px 10px;
+}
+.jx-select {
+  height: 24px;
+  padding: 0 22px 0 6px;
+  max-width: 100%;
+  min-width: 0;
+  /* the Win98 drop-down arrow button */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--jx-dark) 50%), linear-gradient(135deg, var(--jx-dark) 50%, transparent 50%),
+    linear-gradient(var(--jx-face), var(--jx-face));
+  background-position:
+    calc(100% - 10px) 10px,
+    calc(100% - 6px) 10px,
+    calc(100% - 2px) 2px;
+  background-size:
+    4px 4px,
+    4px 4px,
+    18px 20px;
+  background-repeat: no-repeat;
+}
+.jx-toolbar > .jx-select:first-child {
+  flex: 0 1 200px;
+}
+.jx-layout {
+  flex: 0 1 auto;
+}
+.jx-play {
+  font-size: 9px;
+  color: #138a36;
+}
+.jx-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  cursor: pointer;
+  user-select: none;
+}
+.jx-check input {
+  accent-color: var(--jx-sel);
+  margin: 0;
+}
+.jx-spacer {
+  flex: 1;
+}
+.jx-mini {
+  min-height: 18px !important;
+  padding: 1px 7px !important;
+  font-size: 11px !important;
+}
+
+/* ── tabs (file tabs and Code / Preview on small windows) ───────────────── */
+.jx-viewtabs,
+.jx-filetabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 0 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.jx-filetabs {
+  padding: 0;
+}
+.jx-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 10px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--jx-ink-soft);
+  background: var(--jx-face-2);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset 1px 1px 0 var(--jx-light),
+    inset -1px 0 0 var(--jx-dark),
+    inset -2px 0 0 var(--jx-shadow);
+}
+.jx-tab[aria-selected="true"] {
+  height: 24px;
+  margin-top: 0;
+  color: var(--jx-ink);
+  font-weight: 700;
+  background: var(--jx-face);
+  z-index: 1;
+}
+.jx-dot,
+.jx-dot-err {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--jx-sel);
+}
+.jx-dot-err {
+  background: #e0244f;
+}
+
+/* ── panes ───────────────────────────────────────────────────────────────── */
+.jx-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0 3px;
+}
+.jx-root[data-layout="stack"] .jx-main,
+.jx-root[data-layout="tabs"] .jx-main {
+  flex-direction: column;
+}
+.jx-code,
+.jx-out {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.jx-code {
+  flex: 0 0 50%;
+}
+.jx-out {
+  flex: 1 1 0;
+}
+.jx-root[data-layout="tabs"] .jx-code {
+  flex: 1 1 0;
+}
+.jx-editor-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 2px;
+  background: #1a1030;
+}
+.jx-editor {
+  height: 100%;
+}
+.jx-splitter {
+  flex: none;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.jx-root[data-layout="stack"] .jx-splitter {
+  width: auto;
+  height: 6px;
+  cursor: row-resize;
+}
+.jx-splitter:hover {
+  background: repeating-conic-gradient(var(--jx-face-2) 0 25%, var(--jx-light) 0 50%) 0 0 / 2px 2px;
+}
+/* iframes would swallow the pointer while the splitter is dragged */
+.jx-main[data-dragging] iframe {
+  pointer-events: none;
+}
+.jx-root[data-layout="split"] .jx-out {
+  padding-top: 24px; /* line up with the editor below the file tabs */
+}
+
+/* ── preview ─────────────────────────────────────────────────────────────── */
+.jx-preview {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 2px;
+  background: #fff;
+}
+.jx-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+.jx-preview-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 12px;
+  text-align: center;
+  color: var(--jx-ink-soft);
+  background: var(--jx-face);
+}
+
+.jx-overlay {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  max-height: calc(100% - 4px);
+  overflow: auto;
+  padding: 8px 10px 10px;
+  background: rgba(30, 10, 28, 0.94);
+  color: #ffd7e0;
+  border-top: 3px solid #f0486c;
+  font-size: 12px;
+}
+.jx-overlay-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: #ff8fa3;
+}
+.jx-loc {
+  color: #ffd36b;
+  text-decoration: underline;
+  cursor: pointer;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.jx-overlay-x {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  font-size: 16px;
+  line-height: 1;
+  color: #ffd7e0;
+  cursor: pointer;
+}
+.jx-overlay pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+}
+.jx-overlay-msg {
+  color: #fff;
+  font-weight: 700;
+}
+.jx-frame-code {
+  margin-top: 6px !important;
+  padding: 6px 8px;
+  background: #00000066;
+  color: #efe3ff;
+  overflow-x: auto;
+  white-space: pre !important;
+}
+.jx-overlay-stack {
+  margin-top: 6px !important;
+  color: #c9a9c4;
+}
+.jx-overlay-hint {
+  margin: 6px 0 0;
+  color: #b98aa8;
+  font-size: 11px;
+}
+
+/* ── console ─────────────────────────────────────────────────────────────── */
+.jx-console {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  margin-top: 3px;
+}
+.jx-console[data-open] {
+  height: 32%;
+  min-height: 70px;
+}
+.jx-console-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+}
+.jx-console-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--jx-ink);
+  cursor: pointer;
+}
+.jx-caret {
+  width: 10px;
+}
+.jx-count {
+  padding: 0 5px;
+  font-weight: 400;
+  color: var(--jx-light);
+  background: var(--jx-sel);
+  border-radius: 7px;
+  line-height: 14px;
+}
+.jx-count-err {
+  background: #e0244f;
+}
+.jx-console-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--jx-light);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  box-shadow:
+    inset 1px 1px 0 var(--jx-shadow),
+    inset -1px -1px 0 var(--jx-light),
+    inset 2px 2px 0 var(--jx-dark);
+  padding: 2px 0 2px 2px;
+}
+.jx-line {
+  display: flex;
+  gap: 6px;
+  padding: 1px 6px;
+  border-bottom: 1px solid #efe8f5;
+}
+.jx-line-icon {
+  flex: none;
+  width: 10px;
+  color: var(--jx-shadow);
+}
+.jx-line-text {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.jx-line-count {
+  flex: none;
+  align-self: center;
+  padding: 0 5px;
+  background: var(--jx-shadow);
+  color: #fff;
+  border-radius: 7px;
+  line-height: 14px;
+}
+.jx-line[data-level="error"] {
+  color: #b0123a;
+  background: #fff0f3;
+}
+.jx-line[data-level="error"] .jx-line-icon {
+  color: #e0244f;
+}
+.jx-line[data-level="warn"] {
+  color: #7a4a00;
+  background: #fff8e0;
+}
+.jx-line[data-level="warn"] .jx-line-icon {
+  color: #c98a00;
+}
+.jx-empty {
+  color: var(--jx-shadow);
+  font-style: italic;
+}
+
+/* ── status bar ──────────────────────────────────────────────────────────── */
+.jx-status {
+  flex: none;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  font-size: 11px;
+  color: var(--jx-ink-soft);
+}
+.jx-status > span {
+  min-width: 0;
+  padding: 1px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jx-status-main {
+  flex: 1;
+}
+.jx-status-main[data-error] {
+  color: #b0123a;
+}
+.jx-status-hint {
+  flex: none;
+}
+@media (pointer: coarse) {
+  .jx-status-hint {
+    display: none;
+  }
+}
+.jx-root[data-narrow] .jx-status-hint {
+  display: none;
+}

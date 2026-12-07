@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>WASM-4</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="wasm4.css">
+<style>
+  html, body { width: 100vw; height: 100vh; margin: 0; overflow: hidden; background: #000; }
+  #err { color: #f66; font: 12px/1.5 monospace; padding: 16px; }
+</style>
+<script>
+  // Usage: /apps/wasm4/?cart=<slug>   (carts live in ./carts/<slug>.wasm)
+  (function () {
+    var CARTS = {
+      'wasmstein3d': 'WASMstein 3D',
+      'pixelvszombies': 'Pixel vs Zombies',
+      'particle-editor': 'Particle Editor',
+      'zigtris': 'Zigtris',
+      'wasm4-city': 'WASM-4 City',
+      'game-of-life-zig-edition': 'Game of Life: Zig Edition'
+    };
+    var q = new URLSearchParams(location.search);
+    var slug = q.get('cart') || location.hash.slice(1);
+    if (!Object.prototype.hasOwnProperty.call(CARTS, slug)) { window.__w4bad = true; return; }
+    document.title = CARTS[slug];
+    // Per-cart save slot (localStorage key "<slug>-disk").
+    var p = document.createElement('script');
+    p.id = 'wasm4-disk-prefix'; p.type = 'text/plain'; p.textContent = slug;
+    document.head.appendChild(p);
+    // The runtime reads the cart location from ?url=; set it to our whitelisted local file only.
+    history.replaceState(null, '', location.pathname + '?cart=' + slug + '&url=carts/' + slug + '.wasm');
+  })();
+</script>
+</head>
+<body>
+<script>
+  if (window.__w4bad) {
+    document.body.innerHTML = '<p id="err">Unknown cart.</p>';
+  } else {
+    var s = document.createElement('script');
+    s.src = 'wasm4.js';
+    s.onload = function () { document.body.appendChild(document.createElement('wasm4-app')); };
+    document.body.appendChild(s);
+  }
+  // Keep keyboard focus inside the frame when clicked/tapped.
+  addEventListener('pointerdown', function () { window.focus(); });
+  addEventListener('load', function () { window.focus(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #0e0820;
+  color: #efe3ff;
+  font: 12px ui-monospace, Menlo, Consolas, monospace;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  height: 100%;
+}
+
+canvas {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+aside {
+  flex: none;
+  width: 190px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #1e1433;
+  border-left: 2px solid #7a2fc0;
+  overflow: auto;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+label b {
+  float: right;
+  color: #ffd36b;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #ff7ae0;
+}
+
+button {
+  font: inherit;
+  padding: 5px 8px;
+  border: 1px solid #7a2fc0;
+  background: #2b1055;
+  color: #efe3ff;
+  cursor: pointer;
+}
+button:hover {
+  background: #7a2fc0;
+}
+
+/* narrow previews: sliders below the drawing */
+@media (max-width: 480px) {
+  .app {
+    flex-direction: column;
+  }
+  canvas {
+    height: auto;
+    min-height: 0;
+  }
+  aside {
+    width: auto;
+    max-height: 45%;
+    border-left: 0;
+    border-top: 2px solid #7a2fc0;
+  }
+}

@@ -146,6 +146,17 @@ const Policy: React.FC = () => (
         Legal basis: answering your request (Art. 6(1)(b) GDPR, or Art. 6(1)(f) GDPR for everything else).
       </p>
 
+      <h3>Programs and games</h3>
+      <p>
+        The MS-DOS Prompt, the C and JSX IDEs, Snake, Chess, DOOM and the WASM-4 games run in your browser from this website; code you write in the IDEs is compiled and run on your device and never uploaded. A few games in
+        the Start menu (marked "web") are hosted by other people: 3D Pinball (pinball.alula.me),
+        Surfd (surfd.net) and skate. (skate.aaddpp.lol). They only load after you press Start in their window, which tells
+        you the host first. From then on your browser talks to that site directly: it sees your IP address and may store
+        data in your browser, under its own privacy policy. Nothing about you is passed on by this site. LEGO Island
+        (isle.pizza) simply opens in a new tab, like any other link.
+      </p>
+      <p className="pv-basis">Legal basis: your request to start the game (Art. 6(1)(b) and (f) GDPR).</p>
+
       <h3>Links to other sites</h3>
       <p>
         Links to GitHub, my research site and other places only take you there when you click them. From then on, their own
@@ -249,6 +260,16 @@ const Policy: React.FC = () => (
               <code>mateffy:art-motion</code>
             </td>
             <td>whether project illustrations animate</td>
+            <td>until you clear it (local storage)</td>
+          </tr>
+          <tr>
+            <td>
+              <code>mateffyos.snake.hi</code>, <code>doom-help-seen</code>, <code>&lt;game&gt;-disk</code>,{" "}
+              <code>mateffyos.c-ide.*</code>, <code>mateffyos.jsx-ide.v1</code>
+            </td>
+            <td>
+              your Snake high score, that you closed DOOM's key help, WASM-4 save games, your code in the C and JSX IDEs
+            </td>
             <td>until you clear it (local storage)</td>
           </tr>
           <tr>

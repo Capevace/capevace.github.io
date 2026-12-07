@@ -62,6 +62,9 @@ export const Hero: React.FC<{
           <h2 id="hero-heading" className="sr-only">
             Lukas Mateffy
           </h2>
+          {/* Side by side the buttons are as wide as their text; once they wrap
+              (the box is then as wide as the screen allows) each grows to the
+              full row. Labels never break. */}
           <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
             <a
               href="/about"
@@ -70,7 +73,7 @@ export const Hero: React.FC<{
                 e.preventDefault();
                 onStartOS();
               }}
-              className="hero-start group inline-flex items-center gap-2 font-mono text-[14px] font-bold text-[#1e1433] px-4 h-11"
+              className="hero-start group inline-flex grow justify-center whitespace-nowrap items-center gap-2 font-mono text-[14px] font-bold text-[#1e1433] px-4 h-11"
             >
               <StartIcon size={18} />
               Start MateffyOS
@@ -82,7 +85,7 @@ export const Hero: React.FC<{
                 e.preventDefault();
                 onProjects();
               }}
-              className="hero-projects inline-flex items-center gap-2 font-mono text-[14px] font-bold text-[#fcf5e5] px-4 h-11"
+              className="hero-projects inline-flex grow justify-center whitespace-nowrap items-center gap-2 font-mono text-[14px] font-bold text-[#fcf5e5] px-4 h-11"
             >
               <FolderIcon />
               See projects

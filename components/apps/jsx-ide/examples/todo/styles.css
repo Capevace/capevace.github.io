@@ -1,0 +1,132 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 24px 12px;
+  box-sizing: border-box;
+  background: linear-gradient(160deg, #2b1055, #d4418e);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.card {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 18px;
+  background: #fffaff;
+  color: #1e1433;
+  border-radius: 10px;
+  box-shadow: 0 12px 40px #1e143380;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  color: var(--accent);
+}
+
+form {
+  display: flex;
+  gap: 6px;
+}
+
+input:not([type]) {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  font: inherit;
+  border: 2px solid #e6dcee;
+  border-radius: 6px;
+  outline: none;
+}
+input:not([type]):focus {
+  border-color: var(--accent);
+}
+
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+ul {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+}
+li {
+  display: flex;
+  align-items: center;
+  padding: 6px 4px;
+  border-bottom: 1px solid #efe8f5;
+}
+li label {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+li.done span {
+  text-decoration: line-through;
+  color: #9583ad;
+}
+li.empty {
+  color: #9583ad;
+  font-style: italic;
+}
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+.x {
+  background: transparent;
+  color: #9583ad;
+  font-size: 18px;
+  padding: 0 6px;
+}
+.x:hover {
+  color: #f0486c;
+}
+
+footer {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+}
+footer span {
+  margin-right: auto;
+  color: #5a4870;
+}
+footer button {
+  background: transparent;
+  color: #5a4870;
+  padding: 3px 8px;
+}
+footer button[aria-pressed="true"] {
+  background: #efe8f5;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 2px dashed #e6dcee;
+}
+.counter span {
+  margin-right: auto;
+}
+.counter output {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

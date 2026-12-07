@@ -1,0 +1,361 @@
+/* C IDE: Win98 lavender chrome, a white code field and a black console.
+   Colours fall back to the MateffyOS tokens (components/projects/os.css). */
+
+.cide-root,
+.cide-root *,
+.cide-root *::before,
+.cide-root *::after {
+  box-sizing: border-box;
+}
+
+.cide-root {
+  --cide-face: var(--os-face, #e6dcee);
+  --cide-light: var(--os-light, #fffaff);
+  --cide-hi: var(--os-hi, #f4eef8);
+  --cide-shadow: var(--os-shadow, #9583ad);
+  --cide-dark: var(--os-dark, #1e1433);
+  --cide-ink: var(--os-ink, #1e1433);
+  --cide-soft: var(--os-ink-soft, #5a4870);
+  --cide-sel: var(--os-sel, #7a2fc0);
+  --cide-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--cide-mono);
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 3px;
+  padding: 3px;
+  background: var(--cide-face);
+  color: var(--cide-ink);
+  font-size: 12px;
+  overflow: hidden;
+}
+
+/* ── toolbar ─────────────────────────────────────────────────────────── */
+.cide-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.cide-ex {
+  flex: 0 1 190px;
+  min-width: 0;
+}
+.cide-select {
+  width: 100%;
+  min-width: 0;
+  padding: 0 22px 0 6px;
+  font: inherit;
+  /* drop-down arrow button */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--cide-dark) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--cide-dark) 50%),
+    linear-gradient(var(--cide-face), var(--cide-face));
+  background-size:
+    4px 4px,
+    4px 4px,
+    16px 20px;
+  background-position:
+    calc(100% - 10px) 11px,
+    calc(100% - 6px) 11px,
+    calc(100% - 3px) 3px;
+  background-repeat: no-repeat;
+}
+.cide-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cide-toolbar .os-btn {
+  flex: none;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.cide-toolbar .os-btn:active:not(:disabled) {
+  padding: 4px 7px 2px 9px;
+}
+.cide-run {
+  font-weight: 700;
+}
+.cide-ico {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+.cide-ico-run {
+  background: #1f8a4c;
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+}
+.cide-ico-stop {
+  background: #c0264f;
+  width: 9px;
+  height: 9px;
+}
+.os-btn:disabled .cide-ico {
+  background: var(--cide-shadow);
+}
+.cide-narrow {
+  display: none;
+}
+.cide-args {
+  display: flex;
+  flex: 1 1 120px;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.cide-args input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  font-family: var(--cide-mono);
+  font-size: 12px;
+}
+
+/* ── editor + console ────────────────────────────────────────────────── */
+.cide-split {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 3px;
+}
+.cide-editor,
+.cide-out {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+}
+.cide-editor {
+  flex: 3 1 0;
+  background: #fffaff;
+}
+.cide-out {
+  flex: 2 1 0;
+  background: #0c0716;
+}
+.cide-editor-host {
+  height: 100%;
+}
+.cide-editor .cm-editor {
+  height: 100%;
+}
+/* code and ASCII art read char by char: no "==" / "!=" ligatures */
+.cide-editor .cm-scroller,
+.cide-console {
+  font-variant-ligatures: none;
+  font-feature-settings:
+    "liga" 0,
+    "calt" 0;
+}
+.cide-root .cide-editor .cm-content:focus-visible {
+  outline: none;
+}
+
+.cide-console {
+  height: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  overflow: auto;
+  color: #ece4f5;
+  background: #0c0716;
+  font-family: var(--cide-mono);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: pre;
+  tab-size: 8;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cide-console:focus {
+  outline: none;
+}
+.cide-c-err {
+  color: #ff8fc8;
+}
+.cide-c-sys,
+.cide-c-ctx {
+  color: #9583ad;
+}
+.cide-c-ok {
+  color: #7ee2a8;
+}
+.cide-c-bad {
+  color: #ff6b8b;
+}
+.cide-c-in {
+  color: #ffd7a3;
+}
+.cide-diag {
+  display: inline;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: #ffb86b;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  white-space: pre-wrap;
+}
+.cide-diag:hover,
+.cide-diag:focus-visible {
+  color: #ffd7a3;
+  text-decoration: underline;
+  outline: none;
+}
+.cide-stdin {
+  display: inline-block;
+  width: 24ch;
+  min-width: 8ch;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: #ffd7a3;
+  background: rgba(255, 215, 163, 0.12);
+  caret-color: #ffd7a3;
+  border: 0;
+  outline: none;
+  vertical-align: baseline;
+}
+.cide-eof {
+  position: absolute;
+  right: 18px;
+  bottom: 6px;
+  min-height: 22px;
+  font-size: 11px;
+}
+.cide-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: #ece4f5;
+  animation: cide-blink 1s steps(1) infinite;
+}
+@keyframes cide-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cide-cursor {
+    animation: none;
+  }
+}
+
+.cide-loading {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #ece4f5;
+}
+.cide-progress {
+  display: block;
+  width: min(240px, 70vw);
+  height: 16px;
+  padding: 2px;
+  background: var(--cide-face);
+  box-shadow:
+    inset 1px 1px 0 var(--cide-shadow),
+    inset -1px -1px 0 var(--cide-light);
+}
+.cide-progress > span {
+  display: block;
+  height: 100%;
+  /* Win98 progress blocks */
+  background: repeating-linear-gradient(90deg, var(--cide-sel) 0 8px, transparent 8px 10px);
+  transition: width 0.15s linear;
+}
+
+/* ── status bar ──────────────────────────────────────────────────────── */
+.cide-status {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  height: 18px;
+  font-size: 11px;
+  color: var(--cide-soft);
+}
+.cide-status-field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cide-status-field:first-child {
+  flex: 1;
+}
+.cide-status-phase {
+  flex: none;
+  width: 72px;
+}
+
+/* ── wide windows: editor and console side by side ─────────────────── */
+@container (min-width: 780px) {
+  .cide-split {
+    flex-direction: row;
+  }
+  .cide-editor,
+  .cide-out {
+    flex: 1 1 0;
+  }
+}
+
+/* ── narrow windows / phones ───────────────────────────────────────── */
+@container (max-width: 520px) {
+  .cide-args {
+    display: none;
+  }
+  .cide-wide {
+    display: none;
+  }
+  .cide-narrow {
+    display: inline;
+  }
+  .cide-ex {
+    flex: 1 1 120px;
+  }
+  .cide-console {
+    font-size: 11.5px;
+  }
+}
+@media (pointer: coarse) {
+  .cide-toolbar .os-btn,
+  .cide-select {
+    min-height: 32px;
+  }
+  .cide-select {
+    height: 32px;
+    background-position:
+      calc(100% - 10px) 14px,
+      calc(100% - 6px) 14px,
+      calc(100% - 3px) 3px;
+    background-size:
+      4px 4px,
+      4px 4px,
+      16px 26px;
+  }
+  /* 16px keeps iOS from zooming into inputs */
+  .cide-stdin,
+  .cide-args input,
+  .cide-editor .cm-editor {
+    font-size: 16px;
+  }
+}
+.cide-root .cide-stdin:focus-visible {
+  outline: none;
+}

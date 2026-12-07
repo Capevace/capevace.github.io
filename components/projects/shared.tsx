@@ -108,35 +108,36 @@ export const copyText = (text: string) => navigator.clipboard?.writeText(text);
 export type Filters = { q: string; type: string | null; lang: string | null; year: number | null };
 export const EMPTY_FILTERS: Filters = { q: "", type: null, lang: null, year: null };
 
+/** The projects the site lists (dated, described), newest first */
+export const listedProjects = (projects: Project[]) =>
+  projects.filter((p) => p.name && p.description && p.date && p.date !== "now").sort((a, b) => b.date.localeCompare(a.date));
+
+/** Featured projects in their featured order */
+export const featuredProjects = (all: Project[]) => all.filter((p) => p.featured).sort((a, b) => a.featured! - b.featured!);
+
+/** Type / language / year facets with counts (types and languages by count, years newest first) */
+export function projectFacets(all: Project[]) {
+  const count = <K,>(m: Map<K, number>, k: K) => m.set(k, (m.get(k) ?? 0) + 1);
+  const types = new Map<string, number>();
+  const langs = new Map<string, number>();
+  const years = new Map<number, number>();
+  for (const p of all) {
+    count(types, typeOf(p));
+    languagesOf(p).forEach((l) => count(langs, l));
+    count(years, yearOf(p));
+  }
+  const byCount = <K,>(m: Map<K, number>) => [...m.entries()].sort((a, b) => b[1] - a[1]);
+  return {
+    types: byCount(types),
+    langs: byCount(langs),
+    years: [...years.entries()].sort((a, b) => b[0] - a[0]),
+  };
+}
+
 export function useProjectData(projects: Project[]) {
-  const all = useMemo(
-    () =>
-      projects
-        .filter((p) => p.name && p.description && p.date && p.date !== "now")
-        .sort((a, b) => b.date.localeCompare(a.date)),
-    [projects],
-  );
-  const featured = useMemo(
-    () => all.filter((p) => p.featured).sort((a, b) => a.featured! - b.featured!),
-    [all],
-  );
-  const facets = useMemo(() => {
-    const count = <K,>(m: Map<K, number>, k: K) => m.set(k, (m.get(k) ?? 0) + 1);
-    const types = new Map<string, number>();
-    const langs = new Map<string, number>();
-    const years = new Map<number, number>();
-    for (const p of all) {
-      count(types, typeOf(p));
-      languagesOf(p).forEach((l) => count(langs, l));
-      count(years, yearOf(p));
-    }
-    const byCount = <K,>(m: Map<K, number>) => [...m.entries()].sort((a, b) => b[1] - a[1]);
-    return {
-      types: byCount(types),
-      langs: byCount(langs),
-      years: [...years.entries()].sort((a, b) => b[0] - a[0]),
-    };
-  }, [all]);
+  const all = useMemo(() => listedProjects(projects), [projects]);
+  const featured = useMemo(() => featuredProjects(all), [all]);
+  const facets = useMemo(() => projectFacets(all), [all]);
   return { all, featured, facets };
 }
 

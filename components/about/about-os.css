@@ -724,10 +724,10 @@
 /* ── Start menu avatar ──────────────────────────────────────────────────── */
 
 .ao-avatar {
-  width: 34px;
+  width: 36px;
   height: 36px;
   object-fit: cover;
-  object-position: top;
+  image-rendering: pixelated;
   background: linear-gradient(180deg, #7a2fc0 0%, #d4418e 70%, #ff9e6d 100%);
   box-shadow:
     inset 1px 1px 0 var(--os-shadow),

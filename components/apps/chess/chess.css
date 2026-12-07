@@ -1,0 +1,381 @@
+/* Chess — Win98 chrome, lavender/purple board, pixel pieces.
+   Colours fall back to the MateffyOS tokens when mounted outside .os-root. */
+
+.ch-root,
+.ch-root *,
+.ch-root *::before,
+.ch-root *::after {
+  box-sizing: border-box;
+}
+
+.ch-root {
+  --ch-face: var(--os-face, #e6dcee);
+  --ch-light: var(--os-light, #fffaff);
+  --ch-hi: var(--os-hi, #f4eef8);
+  --ch-shadow: var(--os-shadow, #9583ad);
+  --ch-dark: var(--os-dark, #1e1433);
+  --ch-sel: var(--os-sel, #7a2fc0);
+  --ch-sq-light: #eadff4;
+  --ch-sq-dark: #a47fc6;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px;
+  background: var(--ch-face);
+  color: var(--ch-dark);
+  font-size: 12px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: size;
+}
+@container (max-width: 440px) {
+  .ch-wide {
+    display: none;
+  }
+  .ch-btn {
+    padding: 3px 7px;
+  }
+}
+
+/* ── toolbar ── */
+.ch-toolbar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+.ch-sep {
+  width: 2px;
+  align-self: stretch;
+  margin: 2px 2px;
+  box-shadow:
+    inset 1px 0 0 var(--ch-shadow),
+    inset -1px 0 0 var(--ch-light);
+}
+.ch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 3px 9px;
+  line-height: 1;
+  color: var(--ch-dark);
+  background: var(--ch-face);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px 0 var(--ch-dark),
+    inset 1px 1px 0 var(--ch-light),
+    inset -2px -2px 0 var(--ch-shadow),
+    inset 2px 2px 0 var(--ch-hi);
+}
+.ch-btn:hover {
+  background: var(--ch-hi);
+}
+.ch-btn:active:not(:disabled),
+.ch-btn[aria-pressed="true"] {
+  box-shadow:
+    inset 1px 1px 0 var(--ch-dark),
+    inset -1px -1px 0 var(--ch-light),
+    inset 2px 2px 0 var(--ch-shadow),
+    inset -2px -2px 0 var(--ch-hi);
+  padding: 4px 8px 2px 10px;
+}
+.ch-btn[aria-pressed="true"] {
+  background-color: var(--ch-hi);
+  background-image: repeating-conic-gradient(var(--ch-face) 0 25%, var(--ch-light) 0 50%);
+  background-size: 2px 2px;
+  font-weight: 700;
+}
+.ch-btn:disabled {
+  color: var(--ch-shadow);
+  text-shadow: 1px 1px 0 var(--ch-light);
+  cursor: default;
+}
+.ch-btn img {
+  image-rendering: pixelated;
+}
+.ch-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding-left: 4px;
+}
+.ch-level select {
+  height: 24px;
+  padding: 0 4px;
+  font: inherit;
+  color: var(--ch-dark);
+  background: #fffaff;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    inset 1px 1px 0 var(--ch-shadow),
+    inset -1px -1px 0 var(--ch-light),
+    inset 2px 2px 0 var(--ch-dark),
+    inset -2px -2px 0 var(--ch-hi);
+}
+
+/* ── layout ── */
+.ch-main {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ch-board-wrap {
+  position: relative;
+  flex: none;
+}
+
+/* ── board ── */
+.ch-board-frame {
+  padding: 4px;
+  background: #2b1055;
+  box-shadow:
+    inset 1px 1px 0 var(--ch-shadow),
+    inset -1px -1px 0 var(--ch-light),
+    inset 2px 2px 0 var(--ch-dark),
+    inset -2px -2px 0 var(--ch-hi);
+}
+.ch-board {
+  display: grid;
+}
+.ch-sq {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--ch-sq-light);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.ch-sq[data-dark] {
+  background: var(--ch-sq-dark);
+}
+.ch-sq img {
+  position: relative;
+  z-index: 1;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+/* last move: warm orange wash */
+.ch-sq[data-last] {
+  background-image: linear-gradient(rgba(255, 176, 46, 0.45), rgba(255, 176, 46, 0.45));
+}
+.ch-sq[data-sel] {
+  background-image: linear-gradient(rgba(255, 211, 107, 0.85), rgba(255, 211, 107, 0.85));
+  box-shadow: inset 0 0 0 2px #ffb02e;
+}
+/* king in check: pixelated red glow */
+.ch-sq[data-check]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at center, #f0486c 0 30%, rgba(240, 72, 108, 0.6) 30% 50%, rgba(240, 72, 108, 0) 72%);
+}
+/* legal target: square dot for quiet moves, corner brackets for captures */
+.ch-sq[data-target="move"]::after {
+  content: "";
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  background: rgba(212, 65, 142, 0.7);
+  box-shadow: 2px 2px 0 rgba(43, 16, 85, 0.35);
+  z-index: 2;
+}
+.ch-sq[data-target="capture"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  --c: rgba(212, 65, 142, 0.85);
+  background:
+    linear-gradient(135deg, var(--c) 0 18%, transparent 18%),
+    linear-gradient(225deg, var(--c) 0 18%, transparent 18%),
+    linear-gradient(45deg, var(--c) 0 18%, transparent 18%),
+    linear-gradient(315deg, var(--c) 0 18%, transparent 18%);
+}
+@media (hover: hover) {
+  .ch-sq[data-target]:hover {
+    box-shadow: inset 0 0 0 2px #d4418e;
+  }
+}
+.ch-sq:focus-visible {
+  outline: 2px dotted var(--ch-dark);
+  outline-offset: -4px;
+  z-index: 3;
+}
+.ch-coord {
+  position: absolute;
+  z-index: 2;
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  line-height: 1;
+  color: #7a5aa0;
+  pointer-events: none;
+}
+.ch-sq[data-dark] .ch-coord {
+  color: #eadff4;
+}
+.ch-rank {
+  top: 3px;
+  left: 3px;
+}
+.ch-file {
+  right: 3px;
+  bottom: 3px;
+}
+
+/* ── side panel ── */
+.ch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: 100%;
+  min-height: 0;
+}
+.ch-label {
+  font-weight: 700;
+  padding: 2px 1px 0;
+}
+.ch-captured {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 24px;
+  padding: 3px;
+  background: #fffaff;
+  box-shadow:
+    inset 1px 1px 0 var(--ch-shadow),
+    inset -1px -1px 0 var(--ch-light);
+  color: var(--ch-shadow);
+}
+.ch-captured img {
+  image-rendering: pixelated;
+  margin-right: -3px;
+}
+.ch-moves {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 6px;
+  list-style: none;
+  overflow-y: auto;
+  background: #fffaff;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+  box-shadow:
+    inset 1px 1px 0 var(--ch-shadow),
+    inset -1px -1px 0 var(--ch-light),
+    inset 2px 2px 0 var(--ch-dark),
+    inset -2px -2px 0 var(--ch-hi);
+  scrollbar-width: thin;
+}
+.ch-moves li {
+  display: grid;
+  grid-template-columns: 2.6em 1fr 1fr;
+  line-height: 1.6;
+}
+.ch-moves li:nth-child(even) {
+  background: #f1e6fb;
+}
+.ch-num {
+  color: var(--ch-shadow);
+}
+.ch-moves .ch-empty {
+  display: block;
+  color: var(--ch-shadow);
+  background: none;
+}
+
+/* ── status bar ── */
+.ch-statusbar {
+  flex: none;
+  display: flex;
+  gap: 3px;
+}
+.ch-field {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow:
+    inset 1px 1px 0 var(--ch-shadow),
+    inset -1px -1px 0 var(--ch-light);
+}
+.ch-field-fixed {
+  flex: none;
+}
+
+/* ── game over dialog ── */
+.ch-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: rgba(30, 20, 51, 0.35);
+}
+.ch-dialog {
+  width: min(280px, 100%);
+  padding: 3px;
+  background: var(--ch-face);
+  box-shadow:
+    inset -1px -1px 0 var(--ch-dark),
+    inset 1px 1px 0 var(--ch-hi),
+    inset -2px -2px 0 var(--ch-shadow),
+    inset 2px 2px 0 var(--ch-light),
+    5px 5px 0 rgba(30, 20, 51, 0.35);
+}
+.ch-dialog-title {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--os-title, linear-gradient(90deg, #2b1055 0%, #7a2fc0 45%, #d4418e 80%, #f0486c 100%));
+}
+.ch-dialog-body {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 10px 6px;
+}
+.ch-dialog-body img {
+  image-rendering: pixelated;
+  flex: none;
+}
+.ch-dialog-body b {
+  font-size: 13px;
+}
+.ch-dialog-body p {
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+.ch-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 6px 8px 8px;
+}

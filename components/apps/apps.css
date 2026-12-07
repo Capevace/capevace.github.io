@@ -1,0 +1,130 @@
+/* Program windows over the MateffyOS desktop (AppLayer.tsx). Window chrome
+   comes from ../projects/os.css (.os-window, .os-titlebar, .os-cap). */
+
+.app-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 280; /* above the page windows, below Clippo (290) and the taskbar (300) */
+  pointer-events: none;
+}
+.app-win {
+  position: absolute;
+  pointer-events: auto;
+  font-size: 12px;
+  color: var(--os-ink);
+}
+.app-titlebar {
+  flex: none;
+  cursor: default;
+  touch-action: none;
+}
+@media (min-width: 1024px) {
+  .app-titlebar {
+    cursor: grab;
+  }
+  .app-layer[data-dragging] .app-titlebar {
+    cursor: grabbing;
+  }
+}
+/* iframes would swallow the pointer while a window is dragged over them */
+.app-layer[data-dragging] iframe {
+  pointer-events: none;
+}
+.app-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 3px;
+  overflow: hidden;
+  background: #000;
+}
+.app-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+.app-status {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 20px;
+  padding: 0 18px 0 4px;
+  font-size: 11px;
+  color: var(--os-ink-soft);
+}
+.app-credit {
+  margin-left: auto;
+  color: var(--os-ink-soft);
+  text-decoration: none;
+}
+.app-credit:hover {
+  color: var(--os-sel);
+  text-decoration: underline;
+}
+/* Win98 resize grip: three diagonal ridges */
+.app-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background:
+    linear-gradient(135deg, transparent 0 55%, var(--os-light) 55% 60%, var(--os-shadow) 60% 68%, transparent 68% 75%, var(--os-light) 75% 80%, var(--os-shadow) 80% 88%, transparent 88%);
+}
+.app-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #d8cde4;
+  font-size: 12px;
+}
+.app-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 20px;
+  overflow: auto;
+  text-align: center;
+  background: var(--os-face);
+  line-height: 1.55;
+}
+.app-notice p {
+  max-width: 420px;
+}
+.app-notice-note {
+  color: var(--os-ink-soft);
+  font-style: italic;
+}
+
+/* Phones: while a program is open it fills the screen; the logo and nav
+   (above the desktop's layer) step out of its way */
+@media (max-width: 1023px) {
+  html[data-app-open] .logo-stage,
+  html[data-app-open] .nav-icons {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* A remote page cropped to its game area (registry crop), scaled to fit */
+.app-crop-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.app-crop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: hidden;
+}

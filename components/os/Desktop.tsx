@@ -20,6 +20,9 @@ import { usePrivacyPage } from "../privacy/PrivacyOS";
 import { Taskbar } from "./Taskbar";
 import { AssistantHost, AssistantTray, summonAssistant } from "../assistant";
 import { reducedMotion } from "./anim";
+import { AppsMount } from "../apps/mount";
+import { APPS } from "../apps/registry";
+import { closeAllApps, openApp } from "../apps/store";
 import { TL } from "../transition/timeline";
 import { Manager, MgrContext, PAGE_IDS, WMContext, type MenuEntry, type Offset, type PageId, type WM } from "./wm";
 import "../projects/os.css";
@@ -278,6 +281,19 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
       const m = mgr.meta(id)!;
       return { kind: "item", label: m.short, icon: m.icon, bold, onSelect: () => void mgr.open(id) };
     };
+    const app = (section: "programs" | "games"): MenuEntry[] =>
+      APPS.filter((a) => a.section === section).map(
+        (a): MenuEntry =>
+          a.kind === "remote" && a.ownTab
+            ? { kind: "link", label: a.short, icon: a.icon, hint: "web", href: a.src }
+            : {
+                kind: "item",
+                label: a.short,
+                icon: a.icon,
+                hint: a.kind === "remote" ? "web" : undefined,
+                onSelect: () => openApp(a.id),
+              },
+      );
     return [
       { kind: "title", label: "About me" },
       ...about.windows.map((w) => win(w.id)),
@@ -292,6 +308,12 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
       { kind: "title", label: "Contact" },
       ...contact.windows.map((w, i) => win(w.id, i === 0)),
       { kind: "sep" },
+      { kind: "title", label: "Programs" },
+      ...app("programs"),
+      { kind: "sep" },
+      { kind: "title", label: "Games" },
+      ...app("games"),
+      { kind: "sep" },
       { kind: "item", label: "Privacy & Imprint", icon: "doc", onSelect: () => navigate("/privacy") },
       { kind: "item", label: "Help (ask Clippo)", icon: "clippo", onSelect: () => summonAssistant("open") },
       { kind: "item", label: "Shut down (back home)", icon: "power", onSelect: () => navigate("/") },
@@ -299,7 +321,7 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
   };
   const startHeader = (
     <div className="flex items-center gap-2 px-2 pt-2 pb-2 border-b border-[#9583ad] shadow-[0_1px_0_#fffaff]">
-      <img src={PERSON.portrait.head} alt="" width={34} height={36} className="ao-avatar" />
+      <img src={PERSON.portrait.pixelHead} alt="" width={36} height={36} className="ao-avatar" />
       <span className="text-[12px] font-bold">{PERSON.name}</span>
     </div>
   );
@@ -318,6 +340,11 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
     </a>
   );
 
+  // Programs close when leaving the desktop
+  useEffect(() => {
+    if (!shown) closeAllApps();
+  }, [shown]);
+
   if (!mounted.length) return null;
   const barDef = shown ? defs[shown] : null;
 
@@ -332,18 +359,23 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
                 {defs[p].content}
               </PageLayer>
             ))}
-            {barDef && (
-              <Taskbar
-                key="taskbar"
-                def={barDef}
-                barRef={barRef}
-                start={{ entries: startEntries, header: startHeader }}
-                year={year}
-                assistant={<AssistantTray />}
-              />
-            )}
-            {barDef && <AssistantHost route={shown} ready={!settling && phase === "idle"} />}
           </div>
+        </div>
+        {/* Outside the scroller (whose fade mask would clip them): program
+            windows, then the taskbar and Clippo above them */}
+        <div className="os-root font-mono contents">
+          {barDef && <AppsMount />}
+          {barDef && (
+            <Taskbar
+              key="taskbar"
+              def={barDef}
+              barRef={barRef}
+              start={{ entries: startEntries, header: startHeader }}
+              year={year}
+              assistant={<AssistantTray />}
+            />
+          )}
+          {barDef && <AssistantHost route={shown} ready={!settling && phase === "idle"} />}
         </div>
       </div>
     </WMContext.Provider>

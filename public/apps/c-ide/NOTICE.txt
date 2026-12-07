@@ -1,0 +1,11 @@
+C IDE (MateffyOS) - third-party files in this folder
+
+wcc.tar.gz  xcc by tyfkda - https://github.com/tyfkda/xcc - MIT License (LICENSE-xcc.txt)
+            The prebuilt browser build of its C-to-WebAssembly compiler "wcc",
+            unmodified, repacked from https://tyfkda.github.io/xcc/wccfiles.zip
+            (GitHub Pages deployment of commit 761375d2841ec3648dd3d53dd6a3b9a2f9e2eb55,
+            2026-11-28). Contains:
+              usr/bin/cc        the compiler, a WASI wasm module (sha256 082f53e1...)
+              usr/include/*     xcc's C headers
+              usr/lib/wlibc.a   xcc's own C library for wasm, wcrt0.a its startup code
+            Programs compiled in the browser are linked against that libc.
