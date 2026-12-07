@@ -1,0 +1,170 @@
+/* chrome-dino art: one shared 9s timeline for the run (keyframes generated
+   in chrome-dino.tsx) at a common negative delay, so while inactive (paused)
+   the art rests on the composed still frame: ghosts dropping out at the
+   double cactus. Legs, wings, ground and clouds are tiny separate cycles. */
+.cd-root {
+  --cd-t: 9s;
+  --cd-d: -4.068s;
+}
+.cd-root [class*="cd-"] {
+  animation-duration: var(--cd-t);
+  animation-delay: var(--cd-d);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+  animation-play-state: paused;
+}
+.cd-root.cd-on * {
+  animation-play-state: running !important;
+}
+
+.cd-root .cd-jump0 { animation-name: cd-jump0; }
+.cd-root .cd-jump1 { animation-name: cd-jump1; }
+.cd-root .cd-jump2 { animation-name: cd-jump2; }
+.cd-root .cd-jump3 { animation-name: cd-jump3; }
+.cd-root .cd-jump4 { animation-name: cd-jump4; }
+.cd-root .cd-jump5 { animation-name: cd-jump5; }
+.cd-root .cd-jump6 { animation-name: cd-jump6; }
+.cd-root .cd-jump7 { animation-name: cd-jump7; }
+.cd-root .cd-jump8 { animation-name: cd-jump8; }
+.cd-root .cd-jump9 { animation-name: cd-jump9; }
+.cd-root .cd-die1 { animation-name: cd-die1; }
+.cd-root .cd-die2 { animation-name: cd-die2; }
+.cd-root .cd-die3 { animation-name: cd-die3; }
+.cd-root .cd-die4 { animation-name: cd-die4; }
+.cd-root .cd-die5 { animation-name: cd-die5; }
+.cd-root .cd-die6 { animation-name: cd-die6; }
+.cd-root .cd-die7 { animation-name: cd-die7; }
+.cd-root .cd-die8 { animation-name: cd-die8; }
+.cd-root .cd-die9 { animation-name: cd-die9; }
+.cd-root .cd-ob0 { animation-name: cd-ob0; }
+.cd-root .cd-ob1 { animation-name: cd-ob1; }
+.cd-root .cd-ob2 { animation-name: cd-ob2; }
+.cd-root .cd-needle { animation-name: cd-needle; animation-timing-function: ease-out; }
+.cd-root .cd-ray,
+.cd-root .cd-in0 {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+.cd-root .cd-ray { animation-name: cd-ray; }
+.cd-root .cd-in0 { animation-name: cd-in0; }
+
+/* on/off switches */
+.cd-root [class*="cd-x"],
+.cd-root [class*="cd-dot"],
+.cd-root [class*="cd-alive"],
+.cd-root [class*="cd-s"],
+.cd-root [class*="cd-w"],
+.cd-root [class*="cd-log"],
+.cd-root .cd-stand,
+.cd-root .cd-duck,
+.cd-root .cd-ojump,
+.cd-root .cd-oduck,
+.cd-root .cd-banner,
+.cd-root .cd-top4 {
+  animation-timing-function: steps(1, end);
+}
+.cd-root .cd-x1 { animation-name: cd-x1; }
+.cd-root .cd-x2 { animation-name: cd-x2; }
+.cd-root .cd-x3 { animation-name: cd-x3; }
+.cd-root .cd-x4 { animation-name: cd-x4; }
+.cd-root .cd-x5 { animation-name: cd-x5; }
+.cd-root .cd-x6 { animation-name: cd-x6; }
+.cd-root .cd-x7 { animation-name: cd-x7; }
+.cd-root .cd-x8 { animation-name: cd-x8; }
+.cd-root .cd-x9 { animation-name: cd-x9; }
+.cd-root .cd-dot1 { animation-name: cd-dot1; }
+.cd-root .cd-dot2 { animation-name: cd-dot2; }
+.cd-root .cd-dot3 { animation-name: cd-dot3; }
+.cd-root .cd-dot4 { animation-name: cd-dot4; }
+.cd-root .cd-dot5 { animation-name: cd-dot5; }
+.cd-root .cd-dot6 { animation-name: cd-dot6; }
+.cd-root .cd-dot7 { animation-name: cd-dot7; }
+.cd-root .cd-dot8 { animation-name: cd-dot8; }
+.cd-root .cd-dot9 { animation-name: cd-dot9; }
+.cd-root .cd-alive0 { animation-name: cd-alive0; }
+.cd-root .cd-alive1 { animation-name: cd-alive1; }
+.cd-root .cd-alive2 { animation-name: cd-alive2; }
+.cd-root .cd-alive3 { animation-name: cd-alive3; }
+.cd-root .cd-alive4 { animation-name: cd-alive4; }
+.cd-root .cd-alive5 { animation-name: cd-alive5; }
+.cd-root .cd-alive6 { animation-name: cd-alive6; }
+.cd-root .cd-alive7 { animation-name: cd-alive7; }
+.cd-root .cd-alive8 { animation-name: cd-alive8; }
+.cd-root .cd-alive9 { animation-name: cd-alive9; }
+.cd-root .cd-alive10 { animation-name: cd-alive10; }
+.cd-root .cd-s0 { animation-name: cd-s0; }
+.cd-root .cd-s1 { animation-name: cd-s1; }
+.cd-root .cd-s2 { animation-name: cd-s2; }
+.cd-root .cd-s3 { animation-name: cd-s3; }
+.cd-root .cd-s4 { animation-name: cd-s4; }
+.cd-root .cd-s5 { animation-name: cd-s5; }
+.cd-root .cd-s6 { animation-name: cd-s6; }
+.cd-root .cd-s7 { animation-name: cd-s7; }
+.cd-root .cd-s8 { animation-name: cd-s8; }
+.cd-root .cd-s9 { animation-name: cd-s9; }
+.cd-root .cd-s10 { animation-name: cd-s10; }
+.cd-root .cd-s11 { animation-name: cd-s11; }
+.cd-root .cd-sfin { animation-name: cd-sfin; }
+.cd-root .cd-w0 { animation-name: cd-w0; }
+.cd-root .cd-w1 { animation-name: cd-w1; }
+.cd-root .cd-w2 { animation-name: cd-w2; }
+.cd-root .cd-log0 { animation-name: cd-log0; }
+.cd-root .cd-log1 { animation-name: cd-log1; }
+.cd-root .cd-stand { animation-name: cd-stand; }
+.cd-root .cd-duck { animation-name: cd-duck; }
+.cd-root .cd-ojump { animation-name: cd-ojump; }
+.cd-root .cd-oduck { animation-name: cd-oduck; }
+.cd-root .cd-banner { animation-name: cd-banner; }
+.cd-root .cd-top4 { animation-name: cd-top4; }
+
+/* tiny independent cycles: legs, wings (2 frames), ground, clouds */
+.cd-root .cd-legA,
+.cd-root .cd-legB,
+.cd-root .cd-wingA,
+.cd-root .cd-wingB {
+  animation-duration: 0.26s;
+  animation-delay: 0s;
+  animation-timing-function: steps(1, end);
+}
+.cd-root .cd-legA,
+.cd-root .cd-wingA { animation-name: cd-frameA; }
+.cd-root .cd-legB,
+.cd-root .cd-wingB { animation-name: cd-frameB; }
+.cd-root .cd-wingA,
+.cd-root .cd-wingB { animation-duration: 0.4s; }
+@keyframes cd-frameA {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes cd-frameB {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+}
+.cd-root .cd-ground {
+  animation-name: cd-ground;
+  animation-duration: 0.316s; /* 30 world units at 95/s */
+  animation-delay: 0s;
+}
+@keyframes cd-ground {
+  to { transform: translate(-30px, 0); }
+}
+.cd-root .cd-cloudA { animation-name: cd-cloudA; }
+.cd-root .cd-cloudB { animation-name: cd-cloudB; }
+/* clouds cross once per loop (wrapping off screen), so the loop is seamless */
+@keyframes cd-cloudA {
+  0% { transform: translate(0, 0); }
+  41.86% { transform: translate(-180px, 0); }
+  41.87% { transform: translate(250px, 0); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes cd-cloudB {
+  0% { transform: translate(0, 0); }
+  20.93% { transform: translate(-90px, 0); }
+  20.94% { transform: translate(340px, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-root * { animation-play-state: paused !important; }
+}

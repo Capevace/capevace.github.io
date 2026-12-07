@@ -20,7 +20,8 @@ slugs=("$@")
 if (( ${#slugs} == 0 )); then
   # seconds = one full animation loop, so the GIF/WEBM loops seamlessly
   slugs=(briefkasten:7.6 struktur:7.6 dialekt:12.6 gesetz:9 datamark:12 laraperf:10 optiwire:11
-         laravel-tenants:8 laravel-rust-wasm:7.2 laravel-job-progress:6.4 laravel-introspect:9 thesis-data-wizard:5)
+         laravel-tenants:8 laravel-rust-wasm:7.2 laravel-job-progress:6.4 laravel-introspect:9 thesis-data-wizard:5
+         beer-robot:10 cabinet-for-laravel:9 chrome-dino-machine-learning:9)
 fi
 
 agent-browser $S --headed open "about:blank" >/dev/null 2>&1

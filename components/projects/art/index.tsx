@@ -16,6 +16,9 @@ import { LaravelRustWasmArt } from "./laravel-rust-wasm";
 import { LaravelJobProgressArt } from "./laravel-job-progress";
 import { LaravelIntrospectArt } from "./laravel-introspect";
 import { ThesisDataWizardArt } from "./thesis-data-wizard";
+import { BeerRobotArt } from "./beer-robot";
+import { CabinetArt } from "./cabinet";
+import { ChromeDinoArt } from "./chrome-dino";
 
 const ART: Record<string, React.FC<ArtProps> | null> = {
   "Briefkasten": BriefkastenArt,
@@ -30,6 +33,9 @@ const ART: Record<string, React.FC<ArtProps> | null> = {
   "Laravel Job Progress": LaravelJobProgressArt,
   "Laravel Introspect": LaravelIntrospectArt,
   "Thesis: Data Wizard": ThesisDataWizardArt,
+  "beer-robot": BeerRobotArt,
+  "Cabinet for Laravel": CabinetArt,
+  "chrome-dino-machine-learning": ChromeDinoArt,
 };
 
 export const hasArt = (p: Project) => !!ART[p.name];

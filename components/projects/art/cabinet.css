@@ -1,0 +1,81 @@
+/* Cabinet for Laravel art: one shared 9s timeline (keyframes are generated
+   in cabinet.tsx). Every animated element sits at the same negative delay,
+   so while inactive (paused) the art rests on the composed still frame: the
+   last drawer open and a YouTube video in flight to its card. */
+.cb-root {
+  --cb-t: 9s;
+  --cb-d: -4.5s;
+}
+.cb-root [class*="cb-"] {
+  animation-duration: var(--cb-t);
+  animation-delay: var(--cb-d);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+  animation-play-state: paused;
+}
+.cb-root.cb-on * {
+  animation-play-state: running !important;
+}
+
+.cb-root .cb-dr0 { animation-name: cb-dr0; }
+.cb-root .cb-dr1 { animation-name: cb-dr1; }
+.cb-root .cb-dr2 { animation-name: cb-dr2; }
+.cb-root .cb-in0 { animation-name: cb-in0; }
+.cb-root .cb-in1 { animation-name: cb-in1; }
+.cb-root .cb-in2 { animation-name: cb-in2; }
+.cb-root .cb-fly0 { animation-name: cb-fly0; }
+.cb-root .cb-fly1 { animation-name: cb-fly1; }
+.cb-root .cb-fly2 { animation-name: cb-fly2; }
+.cb-root .cb-fly3 { animation-name: cb-fly3; }
+.cb-root .cb-card0 { animation-name: cb-card0; }
+.cb-root .cb-card1 { animation-name: cb-card1; }
+.cb-root .cb-card2 { animation-name: cb-card2; }
+.cb-root .cb-card3 { animation-name: cb-card3; }
+.cb-root .cb-press { animation-name: cb-press; }
+.cb-root .cb-toast { animation-name: cb-toast; animation-timing-function: ease-out; }
+.cb-root .cb-cursor { animation-name: cb-cursor; animation-timing-function: ease-in-out; }
+
+.cb-root .cb-dr0,
+.cb-root .cb-dr1,
+.cb-root .cb-dr2 {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation-timing-function: ease-out;
+}
+.cb-root .cb-in0,
+.cb-root .cb-in1,
+.cb-root .cb-in2 {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.cb-root .cb-fly0,
+.cb-root .cb-fly1,
+.cb-root .cb-fly2,
+.cb-root .cb-fly3,
+.cb-root .cb-card0,
+.cb-root .cb-card1,
+.cb-root .cb-card2,
+.cb-root .cb-card3 {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* on/off switches */
+.cb-root .cb-ghost0 { animation-name: cb-ghost0; animation-timing-function: steps(1, end); }
+.cb-root .cb-ghost1 { animation-name: cb-ghost1; animation-timing-function: steps(1, end); }
+.cb-root .cb-ghost2 { animation-name: cb-ghost2; animation-timing-function: steps(1, end); }
+.cb-root .cb-ghost3 { animation-name: cb-ghost3; animation-timing-function: steps(1, end); }
+.cb-root .cb-sel0 { animation-name: cb-sel0; animation-timing-function: steps(1, end); }
+.cb-root .cb-sel2 { animation-name: cb-sel2; animation-timing-function: steps(1, end); }
+.cb-root .cb-btn0 { animation-name: cb-btn0; animation-timing-function: steps(1, end); }
+.cb-root .cb-btn1 { animation-name: cb-btn1; animation-timing-function: steps(1, end); }
+.cb-root .cb-btn2 { animation-name: cb-btn2; animation-timing-function: steps(1, end); }
+.cb-root .cb-count0 { animation-name: cb-count0; animation-timing-function: steps(1, end); }
+.cb-root .cb-count2 { animation-name: cb-count2; animation-timing-function: steps(1, end); }
+.cb-root .cb-count3 { animation-name: cb-count3; animation-timing-function: steps(1, end); }
+.cb-root .cb-count4 { animation-name: cb-count4; animation-timing-function: steps(1, end); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-root * { animation-play-state: paused !important; }
+}

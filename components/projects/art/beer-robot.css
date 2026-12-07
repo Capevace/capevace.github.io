@@ -1,0 +1,111 @@
+/* beer-robot art: one shared 10s timeline (keyframes are generated in
+   beer-robot.tsx). Every animated element sits at the same negative delay,
+   so while inactive (paused) the art rests on the composed still frame: the
+   cap mid-air above the opener, foam rising. */
+.br-root {
+  --br-t: 10s;
+  --br-d: -5.25s;
+}
+.br-root .br-j0,
+.br-root .br-j1,
+.br-root .br-j2,
+.br-root .br-fa,
+.br-root .br-fb,
+.br-root .br-crate,
+.br-root .br-held,
+.br-root .br-capon,
+.br-root .br-cap,
+.br-root .br-capfly,
+.br-root .br-boom,
+.br-root .br-foam,
+.br-root .br-hand,
+.br-root .br-handbeer,
+.br-root .br-prost,
+.br-root .br-n3,
+.br-root .br-n2,
+.br-root .br-act0,
+.br-root .br-act1,
+.br-root .br-act2,
+.br-root .br-act3,
+.br-root .br-st0,
+.br-root .br-st1,
+.br-root .br-st2,
+.br-root .br-log3,
+.br-root .br-log4,
+.br-root .br-log5,
+.br-root .br-slot2,
+.br-root .br-btn,
+.br-root .br-cursor {
+  animation-duration: var(--br-t);
+  animation-delay: var(--br-d);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+  animation-play-state: paused;
+}
+.br-root.br-on * {
+  animation-play-state: running !important;
+}
+
+/* the arm: dense keyframes, so linear between them */
+.br-root .br-j0 { animation-name: br-j0; }
+.br-root .br-j1 { animation-name: br-j1; }
+.br-root .br-j2 { animation-name: br-j2; }
+.br-root .br-fa { animation-name: br-fa; animation-timing-function: ease-in-out; }
+.br-root .br-fb { animation-name: br-fb; animation-timing-function: ease-in-out; }
+.br-root .br-capfly { animation-name: br-capfly; }
+.br-root .br-hand { animation-name: br-hand; animation-timing-function: ease-in-out; }
+
+/* on/off switches */
+.br-root .br-crate { animation-name: br-crate; animation-timing-function: steps(1, end); }
+.br-root .br-held { animation-name: br-held; animation-timing-function: steps(1, end); }
+.br-root .br-handbeer { animation-name: br-handbeer; animation-timing-function: steps(1, end); }
+.br-root .br-capon { animation-name: br-capon; animation-timing-function: steps(1, end); }
+.br-root .br-cap { animation-name: br-cap; animation-timing-function: steps(1, end); }
+.br-root .br-boom { animation-name: br-boom; animation-timing-function: steps(1, end); }
+.br-root .br-prost { animation-name: br-prost; animation-timing-function: steps(1, end); }
+.br-root .br-n3 { animation-name: br-n3; animation-timing-function: steps(1, end); }
+.br-root .br-n2 { animation-name: br-n2; animation-timing-function: steps(1, end); }
+.br-root .br-act0 { animation-name: br-act0; animation-timing-function: steps(1, end); }
+.br-root .br-act1 { animation-name: br-act1; animation-timing-function: steps(1, end); }
+.br-root .br-act2 { animation-name: br-act2; animation-timing-function: steps(1, end); }
+.br-root .br-act3 { animation-name: br-act3; animation-timing-function: steps(1, end); }
+.br-root .br-st0 { animation-name: br-st0; animation-timing-function: steps(1, end); }
+.br-root .br-st1 { animation-name: br-st1; animation-timing-function: steps(1, end); }
+.br-root .br-st2 { animation-name: br-st2; animation-timing-function: steps(1, end); }
+.br-root .br-log3 { animation-name: br-log3; animation-timing-function: steps(1, end); }
+.br-root .br-log4 { animation-name: br-log4; animation-timing-function: steps(1, end); }
+.br-root .br-log5 { animation-name: br-log5; animation-timing-function: steps(1, end); }
+.br-root .br-slot2 { animation-name: br-slot2; animation-timing-function: steps(1, end); }
+
+/* foam rises out of the neck after the pop */
+.br-root .br-foam {
+  animation-name: br-foam;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes br-foam {
+  0%, 50% { transform: scale(0, 0); }
+  53% { transform: scale(0.8, 0.6); }
+  58% { transform: scale(1.1, 1.25); }
+  64%, 100% { transform: scale(1, 1); }
+}
+/* button press + cursor nudge */
+.br-root .br-btn { animation-name: br-btn; animation-timing-function: steps(1, end); }
+@keyframes br-btn {
+  0%, 3.5% { transform: translate(0, 0); }
+  3.6%, 7% { transform: translate(2px, 2px); }
+  7.1%, 100% { transform: translate(0, 0); }
+}
+.br-root .br-cursor { animation-name: br-cursor; animation-timing-function: ease-in-out; }
+@keyframes br-cursor {
+  0% { transform: translate(14px, 18px); opacity: 0; }
+  1% { opacity: 1; }
+  3.4% { transform: translate(0, 0); }
+  3.6%, 7% { transform: translate(1px, 1px); }
+  12%, 88% { transform: translate(6px, 4px); opacity: 1; }
+  96%, 100% { transform: translate(14px, 18px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .br-root * { animation-play-state: paused !important; }
+}
