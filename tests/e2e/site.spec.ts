@@ -153,6 +153,25 @@ test("contact: business card flips", async ({ page }) => {
   await expectRendered(page);
 });
 
+test("contact: the vCard downloads with name, email and the portrait photo", async ({ page }) => {
+  await page.goto("/contact");
+  const card = win(page, /Business Card/);
+  await card.scrollIntoViewIfNeeded();
+  const save = card.getByRole("link", { name: /Save to contacts/i });
+  await expect(save).toHaveAttribute("download", "lukas-mateffy.vcf");
+  const href = (await save.getAttribute("href"))!;
+  expect(href).toMatch(/^data:text\/vcard/);
+  const vcf = decodeURIComponent(href.slice(href.indexOf(",") + 1));
+  expect(vcf).toMatch(/^BEGIN:VCARD\r\n/);
+  expect(vcf).toContain("FN:Lukas Mateffy");
+  expect(vcf).toContain("EMAIL;TYPE=INTERNET,PREF:");
+  const photo = vcf.match(/PHOTO;ENCODING=b;TYPE=JPEG:([\s\S]*?)\r\nEND:VCARD/)?.[1].replace(/\r\n /g, "");
+  expect(photo, "PHOTO field").toBeTruthy();
+  const bytes = Buffer.from(photo!, "base64");
+  expect(bytes.subarray(0, 3).toString("hex"), "a JPEG").toBe("ffd8ff");
+  for (const line of vcf.split("\r\n")) expect(line.length).toBeLessThanOrEqual(75);
+});
+
 test("passport: every page opens, stamps show their entry record", async ({ page, isMobile }) => {
   await page.goto("/passport");
   await expectRendered(page);

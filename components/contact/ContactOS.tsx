@@ -16,6 +16,7 @@ import { reducedMotion } from "../os/anim";
 import { useMgr, useWM, useWindowMessages, type Manager, type MenuEntry, type PageDef, type WinMeta } from "../os/wm";
 import "../research/research.css";
 import "./contact.css";
+import { VCARD_PHOTO_JPEG } from "./vcardPhoto";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -95,6 +96,8 @@ const DIALS = CONTACTS.filter((c) => c.id !== "email");
 
 const SUBJECTS = ["Hello!", "About one of your open-source packages", "Mátéffy Software Research", "immocore"];
 
+const foldLine = (line: string) => line.match(/.{1,74}/g)!.join("\r\n ");
+
 // vCard 3.0 of the real contact data, built once (also works without JS: the
 // download is a data: link)
 const VCARD = [
@@ -110,8 +113,12 @@ const VCARD = [
   `X-SOCIALPROFILE;TYPE=github:${LINKS.github}`,
   `X-SOCIALPROFILE;TYPE=twitter:${LINKS.twitter}`,
   `NOTE:${PERSON.title}. Mátéffy Software Research.`,
+  // contact picture: the System Properties pixel portrait (lines folded at 75 chars, RFC 2425)
+  foldLine(`PHOTO;ENCODING=b;TYPE=JPEG:${VCARD_PHOTO_JPEG}`),
   "END:VCARD",
 ].join("\r\n");
+/** The vCard as shown on the back of the card: the photo's base64 shortened */
+const VCARD_SHOWN = VCARD.replace(/PHOTO;ENCODING=b;TYPE=JPEG:[\s\S]*?\r\nEND/, `PHOTO;ENCODING=b;TYPE=JPEG:${VCARD_PHOTO_JPEG.slice(0, 24)}… (${Math.round((VCARD_PHOTO_JPEG.length * 3) / 4 / 1024)} KB)\r\nEND`);
 const VCARD_HREF = `data:text/vcard;charset=utf-8,${encodeURIComponent(VCARD + "\r\n")}`;
 const VCARD_FILE = "lukas-mateffy.vcf";
 const VCARD_BYTES = new TextEncoder().encode(VCARD + "\r\n").length;
@@ -467,7 +474,7 @@ const BusinessCard: React.FC = () => {
           </div>
           <div className="ct-card-face ct-back" aria-hidden={side !== "back"} inert={side !== "back"}>
             <pre className="ct-vcf os-scroll" aria-label="vCard source">
-              {VCARD}
+              {VCARD_SHOWN}
             </pre>
           </div>
         </div>
