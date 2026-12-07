@@ -17,21 +17,11 @@ const PAGES = [
 // third-party noise that says nothing about the site itself
 const IGNORED = [/plausible/i, /Failed to load resource/i, /net::ERR_/i, /autoplay|play\(\) request/i];
 
-const KNOWN_HYDRATION = ["/projects", "/research"];
-
 let errors: string[] = [];
 
 test.beforeEach(async ({ page }) => {
   errors = [];
-  page.on("pageerror", (e) => {
-    // KNOWN ISSUE: the prerendered /projects and /research pages don't hydrate
-    // cleanly in production builds (React #418, it re-renders them on load).
-    // Not visible to visitors; tracked separately. Any other page, or any
-    // other error, still fails.
-    const path = new URL(page.url()).pathname.replace(/\/$/, "");
-    if (/Minified React error #418/.test(e.message) && KNOWN_HYDRATION.includes(path)) return;
-    errors.push(`pageerror: ${e.message}`);
-  });
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => {
     if (m.type() === "error" && !IGNORED.some((r) => r.test(m.text()))) errors.push(`console: ${m.text()}`);
   });

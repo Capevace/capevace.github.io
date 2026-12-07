@@ -221,8 +221,7 @@ const Portrait: React.FC = () => {
       bodyClassName="flex flex-col px-[6px] pt-[8px] pb-[6px]"
       status={
         <>
-          <Field className="flex-1">{st.file}</Field>
-          <Field>
+          <Field className="flex-1">
             {i + 1} / {styles.length}
           </Field>
         </>
