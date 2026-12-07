@@ -1,0 +1,470 @@
+/* MateffyOS /contact. Builds on ../projects/os.css and the shared pg-* layout
+   in ../research/research.css. Static: the only motion is the one-shot send
+   and card-flip transitions after a click. */
+
+@media (min-width: 1024px) {
+  .ct-area {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .ct-slot-book {
+    margin: 0 18px 0 40px;
+  }
+  .ct-col-b {
+    padding-top: 30px;
+  }
+  .ct-slot-card {
+    margin-left: -8px;
+  }
+  .ct-slot-dialup {
+    margin: -2px 10px 0 26px;
+  }
+}
+
+.ct-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: #3d2c55;
+  white-space: nowrap;
+}
+
+/* ── Mail ───────────────────────────────────────────────────────────────── */
+
+.ct-toolbar {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px 4px;
+  border-top: 1px solid var(--os-shadow);
+  border-bottom: 1px solid var(--os-shadow);
+  box-shadow:
+    inset 0 1px 0 var(--os-light),
+    0 1px 0 var(--os-light);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* flat toolbar buttons that raise on hover (Outlook Express) */
+.ct-tool {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 62px;
+  height: 50px;
+  padding: 3px 8px 2px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--os-ink);
+  cursor: pointer;
+}
+.ct-tool:hover:not(:disabled) {
+  box-shadow:
+    inset -1px -1px 0 var(--os-shadow),
+    inset 1px 1px 0 var(--os-light);
+}
+.ct-tool:active:not(:disabled) {
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+  padding: 4px 7px 1px 9px;
+}
+.ct-tool:disabled {
+  color: var(--os-shadow);
+  cursor: default;
+}
+.ct-tool:disabled img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.ct-tool-sep {
+  width: 2px;
+  margin: 4px 3px;
+  border-left: 1px solid var(--os-shadow);
+  border-right: 1px solid var(--os-light);
+}
+.ct-headers {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 5px 6px;
+  align-items: center;
+  padding: 8px 6px 6px;
+}
+.ct-recipient {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px 0 3px;
+  height: 20px;
+  background: #f1e6fb;
+  box-shadow: inset 0 0 0 1px #c9bcd8;
+}
+@media (max-width: 639px) {
+  .ct-label-ideas {
+    display: none;
+  }
+}
+.ct-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  grid-column: 1 / -1;
+}
+@media (min-width: 640px) {
+  @media (max-width: 639px) {
+  .ct-label-ideas {
+    display: none;
+  }
+}
+.ct-ideas {
+    grid-column: auto;
+  }
+}
+.ct-idea {
+  height: 20px;
+  padding: 0 8px;
+  font-size: 11px;
+  color: #3d2c55;
+  background: #fffaff;
+  box-shadow: inset 0 0 0 1px #c9bcd8;
+  cursor: pointer;
+}
+.ct-idea:hover {
+  background: #f1e6fb;
+}
+.ct-idea[aria-pressed="true"] {
+  background: var(--os-sel);
+  color: var(--os-sel-ink);
+  box-shadow: none;
+}
+.ct-root .ct-textarea {
+  display: block;
+  width: calc(100% - 12px);
+  margin: 0 6px 6px;
+  min-height: 168px;
+  padding: 8px 10px;
+  resize: vertical;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Sending dialog */
+.ct-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(43, 16, 85, 0.28);
+  background-image: repeating-conic-gradient(rgba(30, 20, 51, 0.18) 0 25%, transparent 0 50%);
+  background-size: 2px 2px;
+}
+.ct-dialog {
+  width: min(360px, 100%);
+}
+.ct-dialog .os-titlebar {
+  background: var(--os-title);
+}
+.ct-dialog .os-titlebar-text {
+  color: #fff;
+}
+.ct-flight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ct-flight-path {
+  position: relative;
+  flex: 1;
+  height: 32px;
+  container-type: inline-size;
+  background: linear-gradient(90deg, #9583ad 50%, transparent 50%) 0 50% / 6px 1px repeat-x;
+}
+.ct-envelope {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  opacity: 0;
+}
+.ct-envelope[data-go] {
+  animation: ct-fly 1.3s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+@keyframes ct-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px);
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(50cqw - 12px), -8px);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(100cqw - 24px), 4px);
+  }
+}
+.ct-progress {
+  height: 18px;
+  padding: 3px;
+  background: #fffaff;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+}
+.ct-progress span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--os-sel) 0 9px, transparent 9px 11px);
+  animation: ct-progress 1.3s steps(14, end) both;
+}
+@keyframes ct-progress {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ── Address book ───────────────────────────────────────────────────────── */
+
+.ct-book-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 24px;
+  padding: 0 6px 0 4px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.ct-book-item:hover:not([aria-pressed="true"]) {
+  background: #f1e6fb;
+}
+.ct-book-item[aria-pressed="true"] {
+  background: var(--os-sel);
+  color: var(--os-sel-ink);
+}
+.ct-root .ct-book-item[aria-pressed="true"]:focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+}
+.ct-book-kind {
+  flex: none;
+  font-size: 10px;
+  color: #7d6b95;
+}
+.ct-book-item[aria-pressed="true"] .ct-book-kind {
+  color: #e9dcf7;
+}
+.ct-props {
+  padding: 10px 12px 12px;
+  border: 1px solid var(--os-shadow);
+  box-shadow:
+    1px 1px 0 var(--os-light),
+    inset 1px 1px 0 var(--os-light);
+}
+.ct-props-icon {
+  flex: none;
+  padding: 4px;
+  background: #fffaff;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+}
+.ct-dl {
+  grid-template-columns: 64px 1fr;
+}
+
+/* ── Business card ──────────────────────────────────────────────────────── */
+
+.ct-table {
+  padding: 18px 16px 20px;
+  background: #8c7aa6;
+  background-image: repeating-conic-gradient(#8778a0 0 25%, #8f7da9 0 50%);
+  background-size: 4px 4px;
+}
+.ct-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  aspect-ratio: 85 / 52;
+  perspective: 1200px;
+}
+.ct-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1);
+  box-shadow:
+    0 0 0 1px #1e1433,
+    5px 5px 0 rgba(30, 20, 51, 0.45);
+  overflow: hidden;
+}
+.ct-back {
+  transform: rotateY(-180deg);
+}
+.ct-card[data-side="back"] .ct-front {
+  transform: rotateY(180deg);
+}
+.ct-card[data-side="back"] .ct-back {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-card-face {
+    transition: none;
+  }
+}
+.ct-front {
+  color: #ffe9cf;
+  background:
+    /* grid floor under the sun, right half only */
+    repeating-linear-gradient(90deg, rgba(255, 122, 224, 0.55) 0 1px, transparent 1px 24px) 100% 100% / 46% 30% no-repeat,
+    repeating-linear-gradient(180deg, rgba(255, 122, 224, 0.6) 0 1px, transparent 1px 8px) 100% 100% / 46% 30% no-repeat,
+    linear-gradient(180deg, #1e1433 0%, #2b1055 48%, #5a1a6e 70%, #2b1055 70.4%, #1e1433 100%);
+}
+/* striped synthwave sun, sitting on the horizon on the right */
+.ct-card-sun {
+  position: absolute;
+  right: 8%;
+  top: 22%;
+  width: 29%;
+  aspect-ratio: 1 / 0.82;
+  border-radius: 999px 999px 0 0 / 999px 999px 0 0;
+  background: linear-gradient(180deg, #ffd36e 0%, #ff9e6d 45%, #f0486c 78%, #c2267a 100%);
+  -webkit-mask: linear-gradient(#000 50%, transparent 50% 55%, #000 55% 66%, transparent 66% 72%, #000 72% 81%, transparent 81% 88%, #000 88%);
+  mask: linear-gradient(#000 50%, transparent 50% 55%, #000 55% 66%, transparent 66% 72%, #000 72% 81%, transparent 81% 88%, #000 88%);
+}
+.ct-card-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 7% 7% 6%;
+}
+.ct-card-name {
+  max-width: 60%;
+  font-family: "Lazer84", sans-serif;
+  font-size: clamp(22px, 8.6cqw, 40px);
+  line-height: 0.92;
+  letter-spacing: 0.03em;
+  color: #ffd7a3;
+  text-shadow:
+    2px 2px 0 #9d4edd,
+    4px 4px 0 #2b1055;
+}
+.ct-card {
+  container-type: inline-size;
+}
+.ct-card-title {
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff9e6d;
+}
+.ct-card-role {
+  max-width: 58%;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #e9dcf7;
+}
+.ct-card-lines {
+  margin-top: auto;
+  max-width: 58%;
+  font-size: clamp(10px, 2.8cqw, 12px);
+  line-height: 1.55;
+  text-shadow: 1px 1px 0 #1e1433;
+}
+.ct-card-lines a {
+  color: #fffaf3;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 122, 224, 0.7);
+  text-underline-offset: 3px;
+}
+.ct-card-lines a:hover {
+  color: #ffd36e;
+  text-decoration-color: currentColor;
+}
+.ct-root .ct-card-lines a:focus-visible {
+  outline-color: #ffd36e;
+}
+.ct-back {
+  background: #fffdf8;
+}
+.ct-vcf {
+  height: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  font-size: clamp(9px, 2.45cqw, 11px);
+  line-height: 1.5;
+  color: #2b1a40;
+  white-space: pre;
+  background: repeating-linear-gradient(180deg, transparent 0 calc(1.5em - 1px), #e8eef8 calc(1.5em - 1px) 1.5em) 0 10px;
+}
+
+/* ── Dial-up ────────────────────────────────────────────────────────────── */
+
+.ct-dials li + li {
+  margin-top: 1px;
+}
+.ct-dial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 6px 3px 4px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.ct-dial:hover:not([aria-pressed="true"]) {
+  background: #f1e6fb;
+}
+.ct-dial[aria-pressed="true"] {
+  background: var(--os-sel);
+  color: var(--os-sel-ink);
+}
+.ct-root .ct-dial[aria-pressed="true"]:focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+}
+.ct-dialgrid {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 4px 6px;
+  align-items: center;
+}
+.ct-root .ct-modem {
+  height: calc(6 * 16px + 20px);
+  flex: none;
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow: hidden;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 #000;
+}
+.ct-modem-caret {
+  display: inline-block;
+  width: 7px;
+  height: 12px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--os-term-ink);
+}

@@ -1,0 +1,181 @@
+/* laravel-rust-wasm: "a whole server, inside one browser tab".
+   Animations only run under `.lw-on` (the art is active). At rest the request
+   cycle is removed (a designed still frame) and the free-running bits are
+   paused, so an idle art costs nothing. */
+.lw-root {
+  --lw-t: 3.6s;
+  --lw-d: 0s;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fbf3dd;
+}
+.lw-root text {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+.lw-root .lw-sans {
+  font-family: Tahoma, "MS Sans Serif", Verdana, Arial, sans-serif;
+}
+
+.lw-root .lw-a {
+  animation-duration: var(--lw-t);
+  animation-delay: var(--lw-d);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  animation-play-state: paused;
+}
+.lw-root.lw-on .lw-a {
+  animation-play-state: running;
+}
+/* at rest: no animation at all, just a designed frame: the GET request
+   being routed through the service worker into the tab's own server */
+.lw-root:not(.lw-on) .lw-a {
+  animation: none;
+}
+.lw-req { transform: translateX(44px); }
+.lw-q, .lw-p, .lw-res { opacity: 0; }
+
+/* GET /guestbook: page -> service worker -> app.wasm */
+.lw-req {
+  animation-name: lw-req;
+}
+@keyframes lw-req {
+  0% { transform: translateX(0); opacity: 0; }
+  3% { opacity: 1; }
+  30% { transform: translateX(72px); opacity: 1; }
+  33%, 100% { transform: translateX(72px); opacity: 0; }
+}
+/* 200: app.wasm -> service worker -> page */
+.lw-res {
+  animation-name: lw-res;
+}
+@keyframes lw-res {
+  0%, 58% { transform: translateX(0); opacity: 0; }
+  61% { opacity: 1; }
+  85% { transform: translateX(-72px); opacity: 1; }
+  88%, 100% { transform: translateX(-72px); opacity: 0; }
+}
+/* the service worker lights up whenever a packet crosses it */
+.lw-sw-flash {
+  animation-name: lw-sw;
+}
+@keyframes lw-sw {
+  0%, 9% { opacity: 0; }
+  13%, 20% { opacity: 1; }
+  25%, 67% { opacity: 0; }
+  71%, 77% { opacity: 1; }
+  82%, 100% { opacity: 0; }
+}
+/* the in-tab server handles the request */
+.lw-busy {
+  animation-name: lw-busy;
+}
+@keyframes lw-busy {
+  0%, 29% { opacity: 0; }
+  31%, 60% { opacity: 1; }
+  62%, 100% { opacity: 0; }
+}
+/* query: app.wasm -> SQLite -> app.wasm */
+.lw-q {
+  animation-name: lw-q;
+}
+@keyframes lw-q {
+  0%, 32% { transform: translateX(0); opacity: 0; }
+  33% { opacity: 1; }
+  40% { transform: translateX(12px); opacity: 1; }
+  41%, 47% { transform: translateX(12px); opacity: 0; }
+  48% { transform: translateX(12px); opacity: 1; }
+  55% { transform: translateX(0); opacity: 1; }
+  56%, 100% { transform: translateX(0); opacity: 0; }
+}
+.lw-db-flash {
+  animation-name: lw-db;
+}
+@keyframes lw-db {
+  0%, 39% { opacity: 0; }
+  41%, 47% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+/* persist: true -> written through to IndexedDB */
+.lw-p {
+  animation-name: lw-p;
+}
+@keyframes lw-p {
+  0%, 42% { transform: translateY(0); opacity: 0; }
+  43% { opacity: 1; }
+  52% { transform: translateY(13px); opacity: 1; }
+  54%, 100% { transform: translateY(13px); opacity: 0; }
+}
+.lw-idb-led {
+  animation-name: lw-idb;
+}
+@keyframes lw-idb {
+  0%, 51% { opacity: 0; }
+  52%, 62% { opacity: 1; }
+  64%, 100% { opacity: 0; }
+}
+/* guestbook gets a new entry when the 200 lands */
+.lw-list {
+  animation-name: lw-list;
+}
+@keyframes lw-list {
+  0%, 86% { transform: translateY(0); }
+  92%, 100% { transform: translateY(9px); }
+}
+.lw-new {
+  animation-name: lw-new;
+}
+@keyframes lw-new {
+  0%, 86% { opacity: 0; }
+  90%, 97% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* console log scrolls one line per request */
+.lw-log {
+  animation-name: lw-log;
+}
+@keyframes lw-log {
+  0%, 84% { transform: translateY(0); }
+  88%, 100% { transform: translateY(-7px); }
+}
+
+/* free-running bits: rack LEDs, Ferris's claws, the dangling cable, caret */
+.lw-blink {
+  animation: lw-blink 0.9s steps(1, end) infinite paused;
+}
+.lw-blink.lw-b2 { animation-duration: 1.3s; animation-delay: -0.4s; }
+.lw-blink.lw-b3 { animation-duration: 0.7s; animation-delay: -0.2s; }
+.lw-on .lw-blink { animation-play-state: running; }
+@keyframes lw-blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+.lw-claw {
+  animation: lw-claw 0.6s steps(1, end) infinite paused;
+}
+.lw-claw.lw-c2 { animation-delay: -0.3s; }
+.lw-on .lw-claw { animation-play-state: running; }
+@keyframes lw-claw {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
+}
+.lw-cable {
+  transform-box: view-box;
+  transform-origin: 354px -4px;
+  transform: rotate(2deg);
+  animation: lw-sway 3.2s ease-in-out -1.6s infinite alternate paused;
+}
+.lw-on .lw-cable { animation-play-state: running; }
+@keyframes lw-sway {
+  0% { transform: rotate(-4deg); }
+  100% { transform: rotate(5deg); }
+}
+.lw-caret {
+  animation: lw-blink 1s steps(1, end) infinite paused;
+}
+.lw-on .lw-caret { animation-play-state: running; }
+
+/* the 16:9 explorer pane is only ~240px wide: drop the finest print */
+.lw-narrow .lw-fine {
+  display: none;
+}

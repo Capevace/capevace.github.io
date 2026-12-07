@@ -1,0 +1,527 @@
+/* MateffyOS /research. Builds on ../projects/os.css (bevels, buttons, title
+   bars) and reuses a few ../about/about-os.css bits (menu bar, groups).
+   Everything is static: no idle animation. */
+
+/* ── Shared page layout for /research and /contact (pg-*) ───────────────── */
+
+.pg-area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pg-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.pg-slot,
+.pg-win {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .pg-area {
+    display: grid;
+    column-gap: 22px;
+    align-items: start;
+  }
+  .pg-col {
+    gap: 26px;
+  }
+  .pg-empty {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+@media (min-width: 1024px) {
+  .rs-area {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .rs-slot-reader {
+    margin: 0 10px 0 34px;
+  }
+  .rs-col-b {
+    padding-top: 42px;
+  }
+  .rs-slot-lab {
+    margin-left: -6px;
+  }
+  .rs-slot-thesis {
+    margin: -4px 16px 0 22px;
+  }
+}
+
+/* ── Library ────────────────────────────────────────────────────────────── */
+
+.rs-tree {
+  width: 184px;
+  font-size: 12px;
+}
+.rs-tree-title {
+  margin: 10px 0 2px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--os-ink-soft);
+}
+.rs-tree ul + .rs-tree-title {
+  margin-top: 10px;
+}
+.rs-root .rs-tree .os-tree-node:focus-visible {
+  outline-offset: -2px;
+}
+.rs-rows .os-th {
+  cursor: default;
+}
+.rs-rowlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 18px;
+  color: inherit;
+  text-decoration: none;
+}
+.rs-rowlink:hover {
+  background: var(--os-face);
+  color: var(--os-ink);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light);
+}
+.rs-root .rs-rowlink:focus-visible {
+  outline-offset: -2px;
+}
+.rs-preview {
+  padding: 10px 12px 12px;
+  font-size: 12px;
+}
+.rs-doc-icon {
+  flex: none;
+  padding: 2px;
+}
+.rs-preview-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #1e1433;
+}
+.rs-preview-title a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #c9bcd8;
+  text-underline-offset: 3px;
+}
+.rs-preview-title a:hover {
+  color: #7a2fc0;
+  text-decoration-color: currentColor;
+}
+.rs-preview-meta {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #7a2fc0;
+}
+.rs-preview-text {
+  margin-top: 8px;
+  line-height: 1.6;
+  color: #2b1a40;
+}
+.rs-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  font-size: 11px;
+  color: #3d2c55;
+  background: #f1e6fb;
+  box-shadow: inset 0 0 0 1px #c9bcd8;
+}
+
+/* ── Reader (WordPad-ish) ───────────────────────────────────────────────── */
+
+.rs-fontbox {
+  align-items: center;
+  height: 22px;
+  width: 118px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--os-ink);
+}
+.rs-fontbox-size {
+  width: 40px;
+  font-family: inherit;
+}
+/* a static ruler: inch marks every 48px, ticks every 12px */
+.rs-ruler {
+  height: 14px;
+  margin: 0 2px 2px;
+  background:
+    linear-gradient(90deg, #5a4870 1px, transparent 1px) 18px 100% / 48px 7px repeat-x,
+    linear-gradient(90deg, #9583ad 1px, transparent 1px) 18px 100% / 12px 3px repeat-x,
+    #fffaff;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+}
+.rs-desk {
+  background: #8c7aa6;
+  background-image: repeating-conic-gradient(#8778a0 0 25%, #8f7da9 0 50%);
+  background-size: 4px 4px;
+}
+.rs-paper {
+  background: #fffdf8;
+  padding: 28px 30px 26px;
+  box-shadow:
+    0 0 0 1px #2b1a40,
+    4px 4px 0 rgba(30, 20, 51, 0.45);
+  font-family: Georgia, "Times New Roman", serif;
+  color: #241634;
+}
+@media (max-width: 640px) {
+  .rs-paper {
+    padding: 20px 18px 20px;
+  }
+}
+.rs-kicker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c2267a;
+}
+.rs-title {
+  margin-top: 8px;
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #1e1433;
+  text-wrap: balance;
+}
+.rs-byline {
+  margin-top: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e4d9ee;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #6b5a82;
+}
+.rs-body {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.72;
+}
+.rs-body p + p {
+  margin-top: 10px;
+}
+.rs-body p:first-child::first-letter {
+  float: left;
+  margin: 4px 8px 0 0;
+  padding: 2px 6px 0;
+  font-size: 34px;
+  line-height: 34px;
+  font-weight: 700;
+  color: #fffaff;
+  background: linear-gradient(180deg, #7a2fc0, #d4418e);
+  box-shadow: 2px 2px 0 #1e1433;
+}
+.rs-contents {
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: #f7f1fb;
+  box-shadow: inset 3px 0 0 #9d4edd;
+}
+.rs-contents h4 {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5a4870;
+}
+.rs-contents ol {
+  margin-top: 6px;
+  padding-left: 22px;
+  list-style: decimal;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.rs-contents li::marker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #9d4edd;
+}
+.rs-continue {
+  position: relative;
+  margin-top: 18px;
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-family: "JetBrains Mono", monospace;
+}
+/* the page "continues" on mateffy.org: a perforated edge */
+.rs-continue::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -30px;
+  right: -30px;
+  border-top: 2px dashed #d8cde4;
+}
+.rs-root .rs-continue-btn {
+  min-height: 30px;
+  padding: 4px 12px;
+  white-space: normal;
+}
+.rs-related {
+  font-size: 11px;
+  color: #7a2fc0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rs-related:hover {
+  background: #7a2fc0;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ── Thesis printout: continuous green-bar paper with tractor holes ─────── */
+
+.rs-feed {
+  background: #6e5d88;
+  padding: 10px 12px 0;
+  overflow: hidden;
+}
+.rs-greenbar {
+  --line: 16px;
+  position: relative;
+  padding: 0 34px;
+  /* green bars: three printed lines green, three white */
+  background: repeating-linear-gradient(180deg, #dcefd9 0 calc(var(--line) * 3), #fbfcf6 calc(var(--line) * 3) calc(var(--line) * 6));
+  box-shadow: 3px 0 0 rgba(30, 20, 51, 0.35);
+}
+/* tractor-feed strips with their holes, perforated off the page */
+.rs-greenbar::before,
+.rs-greenbar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  background: radial-gradient(circle at 13px 12px, #6e5d88 0 4.5px, #fbfcf6 5px) 0 0 / 26px 24px repeat-y;
+}
+.rs-greenbar::before {
+  left: 0;
+  border-right: 1px dashed #b9b3a6;
+}
+.rs-greenbar::after {
+  right: 0;
+  border-left: 1px dashed #b9b3a6;
+}
+.rs-print {
+  position: relative;
+  padding: var(--line) 4px calc(var(--line) * 2);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  line-height: var(--line);
+  color: #2c2a3c;
+  /* dot-matrix ink: a little bleed and a slightly doubled strike */
+  text-shadow:
+    0.35px 0.25px 0 rgba(44, 42, 60, 0.45),
+    -0.2px 0 0 rgba(44, 42, 60, 0.2);
+  letter-spacing: 0.01em;
+}
+.rs-print > * + * {
+  margin-top: var(--line);
+}
+.rs-print-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.rs-print-title {
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.rs-print-center {
+  text-align: center;
+}
+.rs-print-h {
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rs-print-p {
+  /* ragged right, like a real printout (and no hyphenation pass) */
+  text-align: left;
+}
+.rs-print-h + .rs-print-p {
+  margin-top: 0;
+}
+.rs-print-toc li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rs-print-h + .rs-print-toc {
+  margin-top: 0;
+}
+.rs-print-end {
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #8a8597;
+}
+
+/* ── Lab notebook: graph paper ──────────────────────────────────────────── */
+
+.rs-notebook {
+  padding: 2px;
+  background: #fffaff;
+}
+.rs-graph {
+  padding: 18px 18px 20px 46px;
+  position: relative;
+  color: #26306b;
+  font-size: 12.5px;
+  line-height: 1.6;
+  background:
+    linear-gradient(90deg, transparent 33px, #f0486c 33px, #f0486c 34px, transparent 34px),
+    linear-gradient(#cfe0f2 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(90deg, #cfe0f2 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(#e6eef8 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, #e6eef8 1px, transparent 1px) 0 0 / 16px 16px,
+    #fbfcff;
+}
+.rs-nb-date {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #c2267a;
+}
+.rs-nb-title {
+  margin-top: 6px;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: #1e1433;
+}
+.rs-nb-quote {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: rgba(255, 211, 110, 0.38);
+  box-shadow: inset 3px 0 0 #ffd36e;
+  transform: rotate(-0.4deg);
+}
+.rs-nb-quote footer {
+  margin-top: 4px;
+  font-size: 11px;
+  text-align: right;
+}
+.rs-nb-h {
+  margin-top: 16px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a2fc0;
+}
+.rs-nb-list {
+  margin-top: 4px;
+}
+.rs-nb-list li {
+  padding-left: 16px;
+  position: relative;
+}
+.rs-nb-list li + li {
+  margin-top: 4px;
+}
+.rs-nb-list li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: #f0486c;
+}
+.rs-graph a,
+.rs-nb-inline {
+  color: #1e1433;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #9d4edd;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.rs-graph a:hover,
+.rs-nb-inline:hover {
+  background: #7a2fc0;
+  color: #fff;
+  text-decoration: none;
+}
+.rs-root .rs-nb-btn {
+  font-weight: 400;
+  text-decoration: none;
+  color: var(--os-ink);
+  min-height: 24px;
+  font-size: 11px;
+}
+.rs-root .rs-nb-btn:hover {
+  background: var(--os-hi);
+  color: var(--os-ink);
+}
+.rs-fig {
+  margin-top: 6px;
+}
+.rs-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 108px;
+  padding: 0 4px;
+  border-left: 2px solid #26306b;
+  border-bottom: 2px solid #26306b;
+}
+.rs-bars li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+}
+.rs-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: calc(var(--h) * 80px);
+  background: repeating-linear-gradient(135deg, #ff7ae0 0 3px, #d4418e 3px 6px);
+  box-shadow:
+    inset 0 0 0 1px #1e1433,
+    2px 2px 0 rgba(30, 20, 51, 0.25);
+}
+.rs-bar b {
+  margin-top: -18px;
+  font-size: 11px;
+  color: #1e1433;
+}
+.rs-bar-y {
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  color: #26306b;
+}
+.rs-fig figcaption {
+  margin-top: 24px;
+  font-size: 11.5px;
+  font-style: italic;
+}

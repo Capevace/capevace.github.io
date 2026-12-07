@@ -1,0 +1,497 @@
+@import url("https://fonts.cdnfonts.com/css/lazer84");
+
+.logo-container {
+    animation: logoEntrance 1.5s ease-out forwards;
+}
+
+.lazer84 {
+    filter: url(#fakeHalftone);
+    text-shadow:
+        0 0 5px rgba(255, 158, 109, 0.3),
+        0 0 10px rgba(157, 78, 221, 0.2);
+}
+
+.logo-text-content {
+    display: inline-block;
+    animation: textEntrance 1.2s ease-out forwards;
+}
+
+.logo-subtitle {
+    /* Animation now handled by DecryptedText component */
+}
+
+.lazer84:first-letter {
+    font-size: 1.2em;
+}
+
+.lazer84-part + .lazer84-part {
+    margin-left: 0.15em;
+}
+
+.logo-lines {
+    background-image: repeating-linear-gradient(
+        180deg,
+        #ff9e6d 0%,
+        transparent 8%,
+        transparent 10%,
+        #9d4edd 10%,
+        #7c3aed 12%,
+        transparent 12%
+    );
+    filter: url(#sideBlur) blur(0.4px);
+    animation: linesSlide 1s ease-out forwards;
+    animation-delay: 0.8s;
+}
+
+@keyframes linesSlide {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    100% {
+        opacity: 0.5;
+        transform: translateX(0);
+    }
+}
+
+@keyframes textEntrance {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px);
+        filter: blur(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+        filter: blur(0);
+    }
+}
+
+.main-nav {
+    @apply absolute top-0 right-0 p-8 px-10;
+}
+
+.main-nav ul {
+    @apply flex justify-center items-center gap-10 font-mono font-semibold list-none m-0 p-0;
+}
+
+.main-nav a {
+    @apply opacity-50 no-underline text-inherit;
+}
+
+.main-nav a:hover {
+    @apply opacity-100;
+}
+
+@media (max-width: 768px) {
+    .main-nav {
+        @apply relative top-16 right-0 p-4 justify-start;
+    }
+}
+
+
+/* ── Projects page ─────────────────────────────────────────────────────── */
+
+/* Content scrolls out softly under the logo and nav instead of colliding */
+.os-scroller {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 150px, #000 210px);
+    mask-image: linear-gradient(to bottom, transparent 0, transparent 150px, #000 210px);
+}
+
+/* Light header (logo subtitle + nav) on dark backgrounds: set by pages via
+   html[data-header="dark"] (see useDarkHeader in components/about/aboutData) */
+html[data-header="dark"] .site-nav,
+html[data-header="dark"] .logo-subtitle {
+    color: #fcf5e5;
+    text-shadow: 0 1px 0 rgba(14, 29, 92, 0.9);
+}
+html[data-header="dark"] .site-nav a {
+    opacity: 0.8;
+}
+
+/* ── Home hero ─────────────────────────────────────────────────────────── */
+
+/* Primary CTA: a bevelled MateffyOS button with the windows' hard shadow */
+.hero-start {
+    background: #e9e3f2;
+    box-shadow:
+        inset -2px -2px 0 #6b5a86,
+        inset 2px 2px 0 #fff,
+        4px 4px 0 #1e1433;
+    border: 1px solid #1e1433;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.hero-start:hover {
+    background: #f3eefa;
+}
+.hero-start:active {
+    transform: translate(3px, 3px);
+    box-shadow:
+        inset 2px 2px 0 #6b5a86,
+        inset -2px -2px 0 #fff,
+        1px 1px 0 #1e1433;
+}
+.hero-start:focus-visible {
+    outline: 2px dotted #1e1433;
+    outline-offset: 3px;
+}
+
+/* Secondary CTA: a dark MateffyOS button (night face, same bevel family) */
+.hero-projects {
+    background: #2b1f4a;
+    border: 1px solid #1e1433;
+    box-shadow:
+        inset 2px 2px 0 #5b4a86,
+        inset -2px -2px 0 #120c22,
+        4px 4px 0 rgba(30, 20, 51, 0.55);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.hero-projects:hover {
+    background: #3a2a63;
+}
+.hero-projects:active {
+    transform: translate(3px, 3px);
+    box-shadow:
+        inset -2px -2px 0 #5b4a86,
+        inset 2px 2px 0 #120c22,
+        1px 1px 0 rgba(30, 20, 51, 0.55);
+}
+.hero-projects:focus-visible {
+    outline: 2px dotted #1e1433;
+    outline-offset: 3px;
+}
+
+/* ── Scrollbars ────────────────────────────────────────────────────────── */
+
+/* Page scrollers: slim and barely there, so they don't cut a light stripe
+   into the scene. Dark thumb on the sunset, light thumb on the OS sky. */
+html,
+.about-scroller {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(30, 20, 51, 0.28) transparent;
+}
+html[data-header="dark"] .about-scroller,
+.os-scroller {
+    scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+
+/* Inside MateffyOS windows: real 90s scrollbars (bevelled thumb, dithered
+   track, arrow buttons). Reset the inherited standard properties first,
+   otherwise Chrome ignores the ::-webkit-scrollbar styles. */
+.os-root * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+}
+.os-root *::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+}
+.os-root *::-webkit-scrollbar-track {
+    background-color: #e9e3f2;
+    background-image: repeating-conic-gradient(#d9d0e6 0 25%, #f3eefa 0 50%);
+    background-size: 2px 2px;
+}
+.os-root *::-webkit-scrollbar-thumb {
+    background: #d9d0e6;
+    border: 1px solid #1e1433;
+    box-shadow:
+        inset 1px 1px 0 #fff,
+        inset -1px -1px 0 #6b5a86;
+}
+.os-root *::-webkit-scrollbar-thumb:active {
+    background: #cfc5e0;
+}
+.os-root *::-webkit-scrollbar-corner {
+    background: #d9d0e6;
+}
+.os-root *::-webkit-scrollbar-button:single-button {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background-color: #d9d0e6;
+    border: 1px solid #1e1433;
+    box-shadow:
+        inset 1px 1px 0 #fff,
+        inset -1px -1px 0 #6b5a86;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+.os-root *::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M3.5 0 7 4H0z' fill='%231e1433'/%3E%3C/svg%3E");
+}
+.os-root *::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%231e1433'/%3E%3C/svg%3E");
+}
+.os-root *::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 3.5 4 0v7z' fill='%231e1433'/%3E%3C/svg%3E");
+}
+.os-root *::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0l4 3.5L0 7z' fill='%231e1433'/%3E%3C/svg%3E");
+}
+.os-root *::-webkit-scrollbar-button:single-button:active {
+    box-shadow:
+        inset -1px -1px 0 #fff,
+        inset 1px 1px 0 #6b5a86;
+}
+
+
+/* ── MateffyOS nav: the site navigation as desktop icons ───────────────── */
+.nav-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 76px;
+    padding: 4px 2px;
+    font-family: "Jetbrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+.nav-icon-img {
+    filter: none;
+    image-rendering: pixelated;
+}
+.nav-icon-label {
+    display: block;
+    max-width: 100%;
+    padding: 0 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #fff;
+    text-shadow:
+        1px 1px 0 #2b1055,
+        -1px 0 0 rgba(43, 16, 85, 0.6),
+        0 -1px 0 rgba(43, 16, 85, 0.6);
+}
+.nav-icon:hover .nav-icon-label,
+.nav-icon:focus-visible .nav-icon-label {
+    background: #2b1f8a;
+    text-shadow: none;
+}
+.nav-icon:hover .nav-icon-img,
+.nav-icon:focus-visible .nav-icon-img {
+    opacity: 0.85;
+}
+.nav-icon:focus-visible {
+    outline: none;
+}
+.nav-icon:focus-visible .nav-icon-label {
+    outline: 1px dotted #fff;
+}
+@media (max-width: 640px) {
+    .nav-icon {
+        width: 70px;
+        font-size: 10.5px;
+    }
+    .nav-icon-img {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+/* ── CRT glass over the home scene (same recipe as the little computer) ── */
+.crt-glass {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    border-radius: 34px / 28px;
+    background:
+        /* soft window reflection, upper left */
+        radial-gradient(55% 32% at 24% 12%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%),
+        /* faint diagonal glare band */
+        linear-gradient(162deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 34%, rgba(255, 255, 255, 0) 35%),
+        /* corner darkening of the curved tube */
+        radial-gradient(140% 130% at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.42) 100%),
+        /* scanlines */
+        repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.13) 0 2px, transparent 2px 5px);
+    box-shadow:
+        /* the dark bezel outside the rounded tube corners */
+        0 0 0 80px #0b080e,
+        inset 0 0 70px rgba(0, 0, 0, 0.35),
+        inset 0 0 10px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Logo as the home hero ─────────────────────────────────────────────────
+   The logo block (name + subtitle) spans ~x 30–255, y 15–148 at its natural
+   size. On home it's scaled by --ls and centered; the transition glides it
+   to/from the top-left corner when navigating. Compositor-only. */
+.logo-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    /* a real box, so the absolutely positioned name/subtitle don't wrap */
+    width: 340px;
+    height: 160px;
+    pointer-events: none;
+    z-index: 30;
+    transform-origin: 0 0;
+    /* duration from the shared timeline (TL.LOGO_GLIDE, set by Logo.tsx) */
+    transition: transform var(--logo-glide, 0.9s) cubic-bezier(0.22, 0.9, 0.25, 1);
+    --ls: 1.3;
+    --ly: 78px;
+}
+.logo-stage.is-hero {
+    transform: translate(calc(50vw - 142px * var(--ls)), var(--ly)) scale(var(--ls));
+}
+/* The hero (tags + buttons) sits right under the big logo */
+.hero {
+    top: calc(var(--ly-hero, 78px) + 150px * var(--ls-hero, 1.3) + 12px);
+    --ls-hero: 1.3;
+    --ly-hero: 78px;
+}
+@media (min-width: 760px) {
+    .logo-stage {
+        --ls: 1.7;
+        --ly: 70px;
+    }
+    .hero {
+        --ls-hero: 1.7;
+        --ly-hero: 70px;
+    }
+}
+@media (min-width: 1200px) {
+    .logo-stage {
+        --ls: 2.1;
+        --ly: 60px;
+    }
+    .hero {
+        --ls-hero: 2.1;
+        --ly-hero: 60px;
+    }
+}
+.logo-stage > * {
+    pointer-events: auto;
+}
+
+/* ── Logo moving between hero and corner ───────────────────────────────────
+   Logo.tsx sets data-phase: "out" while the pieces leave one by one where the
+   logo is, then "in" after the logo jumped to its new place, while the pieces
+   come in from the left one by one. The jump itself is instant. */
+.logo-piece {
+    display: inline-block;
+}
+.logo-stage.is-moving {
+    transition: none;
+}
+.logo-stage[data-phase="out"] .logo-piece {
+    animation: logoPieceOut var(--piece-out) cubic-bezier(0.55, 0, 0.8, 0.2) both;
+    animation-delay: calc(var(--i) * var(--piece-out-stagger));
+}
+/* The subtitle leaves like the name, early (with "te") instead of last */
+.logo-stage[data-phase="out"] .logo-piece-subtitle {
+    animation-name: logoSubtitlePieceOut;
+    animation-delay: calc(2 * var(--piece-out-stagger));
+}
+.logo-stage[data-phase="out"] .logo-lines,
+.logo-stage[data-phase="in"] .logo-lines {
+    animation: none;
+    opacity: 0;
+}
+.logo-stage[data-phase="in"] .logo-piece {
+    animation: logoPieceIn var(--piece-in) cubic-bezier(0.22, 0.9, 0.25, 1) both;
+    animation-delay: calc(var(--i) * var(--piece-in-stagger));
+}
+.logo-stage[data-phase="in"] .logo-piece-subtitle {
+    animation-name: logoSubtitleIn;
+}
+.logo-stage.has-moved[data-phase="idle"] .logo-lines {
+    animation: linesSlide 1s ease-out both;
+}
+
+/* Each piece tips up, skews and blurs away */
+@keyframes logoPieceOut {
+    0% {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(0.5em, -0.45em) skewX(-18deg) rotate(-6deg);
+        filter: blur(6px);
+    }
+}
+/* Each piece slides in from the left, out of a blur */
+@keyframes logoPieceIn {
+    0% {
+        opacity: 0;
+        transform: translateX(-2.5em) skewX(18deg);
+        filter: blur(8px);
+    }
+    65% {
+        opacity: 1;
+        filter: blur(0);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+    }
+}
+/* The name's exit for the small subtitle: the same motion, in larger em steps */
+@keyframes logoSubtitlePieceOut {
+    0% {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(1.6em, -1.4em) skewX(-18deg) rotate(-6deg);
+        filter: blur(6px);
+    }
+}
+@keyframes logoSubtitleIn {
+    0% {
+        opacity: 0;
+        transform: translateX(-2rem);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .logo-stage {
+        transition: none;
+    }
+}
+
+
+/* ── Tiny screens: nav icons go below the logo instead of beside it ────────
+   (logo + five icons don't fit in one row). In the corner the logo block
+   ends at ~148px; as the home hero (scale 1.3 from y 78) at ~270px. */
+@media (max-width: 700px) {
+    .nav-icons {
+        left: 0;
+        right: 0;
+        top: 150px;
+        padding: 0 8px !important;
+        display: flex;
+        justify-content: center;
+        transition: top 0.9s cubic-bezier(0.22, 0.9, 0.25, 1);
+    }
+    .nav-icons ul {
+        justify-content: center;
+    }
+    body:has(.logo-stage.is-hero) .nav-icons {
+        top: 276px;
+    }
+    /* the hero buttons move down below the nav row */
+    .hero {
+        top: 348px;
+    }
+    /* desktop pages: content starts below the nav row and fades under it */
+    .os-scroller {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 200px, #000 218px);
+        mask-image: linear-gradient(to bottom, transparent 0, transparent 200px, #000 218px);
+    }
+    /* the page wrapper carries the top padding (pt-56 = 224px by default) */
+    .os-scroller .os-page > div:first-child {
+        padding-top: 216px !important;
+    }
+}

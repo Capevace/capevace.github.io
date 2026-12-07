@@ -1,0 +1,702 @@
+/* MateffyOS: the bevelled 90s-style desktop shared by /about and /projects
+   (components/os), tinted to the synthwave sunset. Everything here is static
+   (no idle animation); window motion is WAAPI, see components/os/anim.ts. */
+
+.os-root {
+  --os-face: #e6dcee;
+  --os-face-2: #d9cde5;
+  --os-light: #fffaff;
+  --os-hi: #f4eef8;
+  --os-shadow: #9583ad;
+  --os-dark: #1e1433;
+  --os-ink: #1e1433;
+  --os-ink-soft: #5a4870;
+  --os-sel: #7a2fc0;
+  --os-sel-ink: #fffaff;
+  --os-term: #1e1433;
+  --os-term-ink: #ffd7a3;
+  --os-pink: #ff7ae0;
+  --os-title: linear-gradient(90deg, #2b1055 0%, #7a2fc0 45%, #d4418e 80%, #f0486c 100%);
+  --os-title-off: linear-gradient(90deg, #7f6e96 0%, #a693b8 60%, #c2aac0 100%);
+  color: var(--os-ink);
+  isolation: isolate;
+}
+
+/* ── Bevels ─────────────────────────────────────────────────────────────── */
+
+.os-raised {
+  background: var(--os-face);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow),
+    inset 2px 2px 0 var(--os-hi);
+}
+
+.os-sunken {
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 var(--os-dark),
+    inset -2px -2px 0 var(--os-hi);
+}
+
+/* thin 1px sunken (status bar fields) */
+.os-field-thin {
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+}
+
+.os-window {
+  background: var(--os-face);
+  padding: 3px;
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-hi),
+    inset -2px -2px 0 var(--os-shadow),
+    inset 2px 2px 0 var(--os-light),
+    7px 7px 0 rgba(30, 20, 51, 0.28);
+  scroll-margin: 140px 0 140px;
+}
+.os-window:focus {
+  outline: none;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+
+.os-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 3px 10px 3px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--os-ink);
+  background: var(--os-face);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow),
+    inset 2px 2px 0 var(--os-hi);
+}
+.os-btn:hover {
+  background: var(--os-hi);
+}
+.os-btn:active,
+.os-btn[aria-pressed="true"] {
+  box-shadow:
+    inset 1px 1px 0 var(--os-dark),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 var(--os-shadow),
+    inset -2px -2px 0 var(--os-hi);
+  padding: 4px 9px 2px 11px;
+}
+.os-btn[aria-pressed="true"] {
+  background-color: var(--os-hi);
+  background-image: repeating-conic-gradient(var(--os-face) 0 25%, var(--os-light) 0 50%);
+  background-size: 2px 2px;
+  font-weight: 700;
+}
+.os-btn:disabled {
+  color: var(--os-shadow);
+  text-shadow: 1px 1px 0 var(--os-light);
+  cursor: default;
+}
+.os-btn:disabled:active {
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow),
+    inset 2px 2px 0 var(--os-hi);
+  padding: 3px 10px;
+}
+.os-btn:disabled svg {
+  opacity: 0.45;
+}
+
+/* title bar caption buttons */
+.os-cap {
+  width: 20px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--os-face);
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow),
+    inset 2px 2px 0 var(--os-hi);
+}
+.os-cap:active {
+  box-shadow:
+    inset 1px 1px 0 var(--os-dark),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 var(--os-shadow);
+}
+.os-cap:active svg {
+  transform: translate(1px, 1px);
+}
+
+/* ── Focus ──────────────────────────────────────────────────────────────── */
+
+.os-root :focus-visible {
+  outline: 2px dotted var(--os-dark);
+  outline-offset: -5px;
+}
+.os-root .os-btn:focus-visible,
+.os-root .os-cap:focus-visible {
+  outline-offset: -5px;
+}
+.os-root .os-cap:focus-visible {
+  outline-offset: -4px;
+  outline-width: 1px;
+}
+.os-root .os-term :focus-visible,
+.os-root .os-titlebar :focus-visible,
+.os-root .os-sel :focus-visible,
+.os-root .os-taskbar .os-start:focus-visible {
+  outline-color: #fff;
+}
+.os-root .os-titlebar .os-cap:focus-visible {
+  outline-color: var(--os-dark);
+}
+.os-root input:focus-visible,
+.os-root select:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ── Title bar ──────────────────────────────────────────────────────────── */
+
+.os-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 3px 0 5px;
+  background: var(--os-title-off);
+  color: #f6effa;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.os-active .os-titlebar {
+  background: var(--os-title);
+  color: #fff;
+}
+.os-titlebar-text {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+.os-active .os-titlebar-text {
+  text-shadow: 1px 1px 0 rgba(30, 20, 51, 0.55);
+}
+
+/* ── Desktop layout ─────────────────────────────────────────────────────── */
+
+.os-area > .os-window {
+  margin-bottom: 18px;
+}
+
+@media (min-width: 1024px) {
+  .os-area {
+    --w: clamp(330px, 31.6%, 410px);
+    position: relative;
+    height: var(--area-h);
+  }
+  .os-area > .os-window {
+    position: absolute;
+    margin: 0;
+    width: var(--w);
+    left: calc((100% - var(--w)) * var(--fx));
+    top: var(--y);
+  }
+  .os-drag {
+    translate: var(--dx, 0px) var(--dy, 0px);
+  }
+  .os-drag .os-titlebar {
+    cursor: grab;
+    touch-action: none;
+  }
+  .os-dragging .os-titlebar {
+    cursor: grabbing;
+  }
+  .os-dragging {
+    box-shadow:
+      inset -1px -1px 0 var(--os-dark),
+      inset 1px 1px 0 var(--os-hi),
+      inset -2px -2px 0 var(--os-shadow),
+      inset 2px 2px 0 var(--os-light),
+      12px 14px 0 rgba(30, 20, 51, 0.22);
+  }
+}
+
+/* ── Terminal ───────────────────────────────────────────────────────────── */
+
+.os-term {
+  background: var(--os-term);
+  color: var(--os-term-ink);
+  font-size: 12px;
+  line-height: 18px;
+}
+.os-term pre {
+  margin: 0;
+  white-space: pre;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #5b3f7a transparent;
+}
+.os-copy {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 2px 4px;
+  margin: 0 -4px;
+  width: calc(100% + 8px);
+  cursor: copy;
+}
+.os-copy:hover {
+  background: rgba(255, 122, 224, 0.12);
+}
+
+/* ── Explorer ───────────────────────────────────────────────────────────── */
+
+.os-white {
+  background: #fffaff;
+}
+
+.os-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  table-layout: fixed;
+}
+.os-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+}
+.os-th {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--os-face);
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow);
+}
+.os-th:active {
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-shadow);
+}
+.os-table td {
+  padding: 0 6px;
+  height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--os-ink);
+}
+.os-table tbody tr {
+  cursor: default;
+}
+.os-table tbody tr:hover td {
+  background: #f1e6fb;
+}
+.os-table tbody tr.os-sel td {
+  background: var(--os-sel);
+  color: var(--os-sel-ink);
+}
+.os-rowbtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 22px;
+  text-align: left;
+}
+.os-rowbtn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* tree */
+.os-tree ul {
+  margin-left: 11px;
+  padding-left: 8px;
+  border-left: 1px dotted var(--os-shadow);
+}
+.os-tree-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+  padding: 0 4px 0 2px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.os-tree-node[aria-pressed="true"] {
+  background: var(--os-sel);
+  color: var(--os-sel-ink);
+}
+.os-tree-node:hover:not([aria-pressed="true"]) {
+  background: #f1e6fb;
+}
+.os-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--os-shadow);
+  background: #fff;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--os-ink);
+  flex: none;
+}
+
+/* inputs */
+.os-input {
+  background: #fffaff;
+  color: var(--os-ink);
+  font-size: 12px;
+  height: 26px;
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 var(--os-dark),
+    inset -2px -2px 0 var(--os-hi);
+}
+.os-input::placeholder {
+  color: #8d7ca3;
+}
+.os-root input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+select.os-input {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+/* chunky classic scrollbars inside panes */
+.os-scroll {
+  scrollbar-color: var(--os-shadow) var(--os-face-2);
+}
+.os-scroll::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+.os-scroll::-webkit-scrollbar-track {
+  background-color: var(--os-face);
+  background-image: repeating-conic-gradient(var(--os-face-2) 0 25%, var(--os-light) 0 50%);
+  background-size: 2px 2px;
+}
+.os-scroll::-webkit-scrollbar-thumb {
+  background: var(--os-face);
+  box-shadow:
+    inset -1px -1px 0 var(--os-dark),
+    inset 1px 1px 0 var(--os-light),
+    inset -2px -2px 0 var(--os-shadow),
+    inset 2px 2px 0 var(--os-hi);
+}
+.os-scroll::-webkit-scrollbar-corner {
+  background: var(--os-face);
+}
+@supports selector(::-webkit-scrollbar) {
+  .os-scroll {
+    scrollbar-color: auto;
+  }
+}
+
+/* ── Taskbar / start menu ───────────────────────────────────────────────── */
+
+.os-taskbar {
+  background: var(--os-face);
+  box-shadow:
+    inset 0 1px 0 var(--os-light),
+    inset 0 2px 0 var(--os-hi),
+    inset 0 -1px 0 var(--os-dark),
+    inset 1px 0 0 var(--os-light),
+    inset -1px 0 0 var(--os-dark),
+    6px 6px 0 rgba(30, 20, 51, 0.25);
+}
+.os-task {
+  justify-content: flex-start;
+  min-width: 0;
+  font-size: 11px;
+}
+.os-task > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.os-task[data-hidden="true"] {
+  color: var(--os-ink-soft);
+}
+.os-tasks {
+  scrollbar-width: none;
+}
+.os-tasks::-webkit-scrollbar {
+  display: none;
+}
+
+.os-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 14px 0 8px;
+  height: 28px;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+.os-menu-item:hover,
+.os-menu-item:focus-visible {
+  background: var(--os-sel);
+  color: var(--os-sel-ink);
+  outline: none;
+}
+.os-menu-band {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  background: linear-gradient(0deg, #f0486c 0%, #9d4edd 45%, #2b1055 100%);
+}
+
+.os-sep {
+  height: 2px;
+  margin: 4px 2px;
+  border-top: 1px solid var(--os-shadow);
+  border-bottom: 1px solid var(--os-light);
+}
+
+/* desktop shortcut icon */
+.os-icon-label {
+  /* desktop icon labels: always one line, ellipsis if too long */
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+  text-shadow:
+    1px 1px 0 #2b1055,
+    -1px 0 0 rgba(43, 16, 85, 0.6),
+    0 -1px 0 rgba(43, 16, 85, 0.6);
+}
+.os-desk-icon:focus-visible .os-icon-label,
+.os-desk-icon:hover .os-icon-label {
+  background: var(--os-sel);
+  text-shadow: none;
+}
+.os-root .os-desk-icon:focus-visible {
+  outline: none;
+}
+.os-root .os-desk-icon:focus-visible .os-icon-label {
+  outline: 1px dotted #fff;
+  outline-offset: 0;
+}
+
+/* page heading */
+.os-heading {
+  color: #ffd7a3;
+  text-shadow:
+    3px 3px 0 #9d4edd,
+    6px 6px 0 #ff9e6d;
+}
+
+/* The desktop's one taskbar: fixed to the bottom of the screen with a small
+   margin, shared by both OS pages (components/os/Taskbar.tsx). */
+.os-taskbar-fixed {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+/* ── Shared desktop (components/os) ─────────────────────────────────────── */
+
+/* Window animations scale from the top left corner (see os/anim.ts) */
+.os-desktop .os-window {
+  transform-origin: 0 0;
+}
+/* A window flying to / from the taskbar passes over the taskbar */
+.os-desktop .os-window[data-anim] {
+  z-index: 500 !important;
+}
+/* Minimized windows stay mounted and keep their place on the desktop, so
+   nothing reflows; on small screens (stacked windows) they collapse. */
+.os-window[data-min] {
+  visibility: hidden;
+}
+@media (max-width: 1023px) {
+  .os-window[data-min] {
+    display: none;
+  }
+}
+/* Prerendered first paint: windows and taskbar wait for the boot animation */
+.os-desktop[data-phase="boot"] .os-page .os-window,
+.os-desktop[data-phase="boot"] .os-taskbar {
+  opacity: 0;
+}
+.os-desktop[data-phase="switch"] .os-page {
+  pointer-events: none;
+}
+/* On home/contact the (already invisible) desktop stays mounted, inert */
+.os-desktop[data-phase="off"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* The incoming page mounts here, invisible, while the old windows minimize */
+.os-page[data-staged] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Taskbar group buttons */
+.os-btn[data-on="true"] {
+  box-shadow:
+    inset 1px 1px 0 var(--os-dark),
+    inset -1px -1px 0 var(--os-light),
+    inset 2px 2px 0 var(--os-shadow),
+    inset -2px -2px 0 var(--os-hi);
+  padding-top: 4px;
+  padding-bottom: 2px;
+  background-color: var(--os-hi);
+  background-image: repeating-conic-gradient(var(--os-face) 0 25%, var(--os-light) 0 50%);
+  background-size: 2px 2px;
+}
+.os-task[data-on="true"] .os-task-label {
+  font-weight: 700;
+}
+.os-task-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.os-task-count {
+  flex: none;
+  padding: 1px 3px 0;
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--os-ink-soft);
+  box-shadow:
+    inset 1px 1px 0 var(--os-shadow),
+    inset -1px -1px 0 var(--os-light);
+}
+/* one pip per window in the group, along the bottom edge of its button:
+   filled = open, hollow = minimized */
+.os-task {
+  position: relative;
+}
+.os-pips {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 3px;
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
+}
+.os-pips i {
+  width: 6px;
+  height: 2px;
+  background: var(--os-sel);
+}
+.os-pips i[data-min] {
+  background: var(--os-shadow);
+  opacity: 0.6;
+}
+.os-caret {
+  flex: none;
+  color: var(--os-ink);
+}
+.os-task .os-caret {
+  margin-left: auto;
+}
+.os-art-toggle {
+  min-height: 22px;
+  height: 22px;
+  padding: 2px 6px;
+  font-size: 11px;
+  gap: 5px;
+}
+.os-art-toggle[aria-pressed="true"] {
+  padding: 3px 5px 1px 7px;
+}
+
+/* Upward menus */
+.os-menu {
+  padding: 3px;
+}
+.os-menu-list {
+  max-height: min(520px, calc(100vh - 330px));
+  overflow-y: auto;
+}
+.os-menu-title {
+  padding: 4px 10px 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--os-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.os-menu-hint {
+  flex: none;
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--os-ink-soft);
+}
+.os-menu-mark {
+  flex: none;
+  font-size: 11px;
+  color: #c2267a;
+}
+.os-menu-item:hover .os-menu-hint,
+.os-menu-item:focus-visible .os-menu-hint,
+.os-menu-item:hover .os-menu-mark,
+.os-menu-item:focus-visible .os-menu-mark {
+  color: inherit;
+}
+.os-menu .os-menu-item {
+  height: 25px;
+  gap: 8px;
+  padding-right: 10px;
+}
