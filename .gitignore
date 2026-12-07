@@ -25,3 +25,7 @@ dist-ssr
 
 # local screenshots
 /still*.png
+
+# Playwright
+/test-results/
+/playwright-report/

@@ -17,7 +17,7 @@ export const PAGE_INFO: Record<PageId, { label: string; path: string; about: str
   about: {
     label: "About",
     path: "/about",
-    about: "the About page: About Me.txt, a portrait, System Properties, lukas.log (his life timeline), Side Quests (recurring project themes) and a New Message window",
+    about: "the About page: About Me.txt, a portrait, System Properties, history.log (his life timeline), Side Quests (recurring project themes) and a New Message window",
   },
   projects: {
     label: "Projects",

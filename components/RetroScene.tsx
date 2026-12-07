@@ -342,6 +342,34 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
   // Scene Dimensions
   const width = 1200;
   const height = 900;
+
+  // The scene is cropped ("slice") to fill the screen, so on narrower /
+  // taller windows its sides fall off. Keep the Macintosh (scene x 856–1218,
+  // standing on the desk at y≈930) inside the visible area: pin its right
+  // edge to the visible edge and shrink it a little as the crop grows.
+  const sceneSvgRef = useRef<SVGSVGElement>(null);
+  const [visibleW, setVisibleW] = useState(width);
+  useEffect(() => {
+    const el = sceneSvgRef.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const a = r.width / r.height;
+      setVisibleW(Math.round(Math.min(width, height * a)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const macTransform = useMemo(() => {
+    const MAC_RIGHT = 1218, MAC_BASE = 930;
+    const visibleRight = width / 2 + visibleW / 2;
+    const s = Math.min(1, Math.max(0.62, Math.pow(visibleW / width, 0.8)));
+    const right = Math.min(MAC_RIGHT, visibleRight - 14);
+    return `translate(${right} ${MAC_BASE}) scale(${s.toFixed(3)}) translate(${-MAC_RIGHT} ${-MAC_BASE})`;
+  }, [visibleW]);
   const horizonY = 630;
   const sunCenterY = horizonY - 50;
   const sunCenterX = width / 2;
@@ -955,6 +983,7 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
           <GridLines paused={isExiting} />
         </motion.div>
         <svg
+          ref={sceneSvgRef}
           viewBox={`0 0 ${width} ${height}`}
           className="absolute inset-0 w-full h-full block pointer-events-none"
           preserveAspectRatio="xMidYMid slice" style={{ willChange: "transform" }}
@@ -1313,12 +1342,14 @@ export const RetroScene: React.FC<RetroSceneProps> = ({
 
           {/* Retro computer on a desk in the near foreground: pops up after the
               Ferrari has arrived; its screen runs a tiny MateffyOS. */}
-          <RetroMac
-            isExiting={isExiting}
-            isReturning={isReturning}
-            onStartOS={onStartOS}
-            onProjects={onProjects}
-          />
+          <g transform={macTransform}>
+            <RetroMac
+              isExiting={isExiting}
+              isReturning={isReturning}
+              onStartOS={onStartOS}
+              onProjects={onProjects}
+            />
+          </g>
 
         </svg>
         {/* Film grain: same turbulence filter, but rendered once as a tiled image

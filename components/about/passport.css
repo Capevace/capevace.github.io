@@ -693,6 +693,18 @@
   transform: translateX(-50%);
   filter: sepia(0.28) saturate(0.82) contrast(1.06);
 }
+/* full-bleed passport photo (opaque, plain background) */
+.pp-photo img.pp-photo-real {
+  inset: 0;
+  bottom: auto;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: none;
+  filter: sepia(0.18) saturate(0.85) contrast(1.04);
+}
 .pp-photo-dots {
   position: absolute;
   inset: 0;
@@ -806,6 +818,15 @@
   filter: grayscale(1) contrast(0.75) brightness(1.15);
   opacity: 0.32;
   mix-blend-mode: multiply;
+}
+.pp-ghost img.pp-ghost-real {
+  inset: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: none;
 }
 .pp-mrz {
   position: absolute;

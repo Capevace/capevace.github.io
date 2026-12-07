@@ -1,7 +1,7 @@
 // MateffyOS /about: the window set for the shared desktop (components/os).
 // The windows tell the story: About Me.txt (who), portrait.webp (what he
 // looks like), System Properties (what he runs: roles, stack, real stats),
-// Setup Log (where he comes from), Side Quests (what he tinkers with) and a
+// history.log (where he comes from), Side Quests (what he tinkers with) and a
 // mail window (how to reach him). The taskbar groups them by topic, with
 // upward menus that jump straight to a tab, a log entry or a theme.
 // Static by design: no idle animation.
@@ -58,7 +58,7 @@ const WINDOWS: (WinMeta & { id: WinId })[] = [
   { id: "readme", title: "About Me.txt - Notepad", short: "About Me.txt", icon: "doc", group: "me" },
   { id: "portrait", title: "portrait.webp - Image Viewer", short: "portrait.webp", icon: "image", group: "me" },
   { id: "system", title: "System Properties", short: "System Properties", icon: "computer", group: "me" },
-  { id: "history", title: "Setup Log - lukas.log", short: "lukas.log", icon: "hourglass", group: "log" },
+  { id: "history", title: "history.log", short: "history.log", icon: "hourglass", group: "log" },
   { id: "quests", title: "C:\\Lukas\\Side Quests", short: "Side Quests", icon: "folderOpen", group: "quests" },
   { id: "mail", title: "New Message", short: "New Message", icon: "mail", group: "contact" },
 ];
@@ -150,8 +150,8 @@ const Readme: React.FC<{ projects: number; since: number; onOpen: (id: WinId) =>
           <Ext href={LINKS.immocore}>immocore GmbH</Ext>, where we build software for commercial real estate.
         </p>
         <p>
-          Under <Ext href={LINKS.research}>Mátéffy Software Research</Ext> I publish open-source packages, mostly for
-          Laravel and for AI coding agents.
+          Under <Ext href={LINKS.research}>Mátéffy Software Research</Ext> I publish open-source packages and tools for AI
+          agents.
         </p>
         <p>{PERSON.bio[2]}</p>
 
@@ -184,7 +184,7 @@ const Readme: React.FC<{ projects: number; since: number; onOpen: (id: WinId) =>
         </h3>
         <ul className="ao-bullets">
           <li>lead technology at immocore: architecture, development, technical direction</li>
-          <li>publish Laravel packages and tools for AI coding agents</li>
+          <li>publish open-source packages and tools for AI agents</li>
           <li>
             build things: over {Math.floor(projects / 10) * 10} projects since {since}, all in{" "}
             <button type="button" className="ao-inline-link" onClick={onProjects}>
@@ -204,6 +204,9 @@ const Portrait: React.FC = () => {
   const styles = PERSON.portrait.styles;
   const [i, setI] = useState(0);
   const st = styles[i];
+  useEffect(() => {
+    document.documentElement.style.setProperty("--screen-h", `${window.screen.availHeight || window.screen.height}px`);
+  }, []);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const onTabKey = (e: React.KeyboardEvent, n: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -248,7 +251,9 @@ const Portrait: React.FC = () => {
       </div>
       <div role="tabpanel" id="ao-ppanel" aria-labelledby={`ao-ptab-${st.id}`} className="ao-tabpanel flex-1 flex flex-col p-[6px]">
         {/* the picture always fills the frame (cropped, never letterboxed) */}
-        <div className="os-sunken relative flex-1 aspect-[3/4] min-h-[320px] overflow-hidden bg-[#1e1433]">
+        {/* height follows the physical screen (not the browser window), so
+            picture + caption fit on the display without scrolling */}
+        <div className="ao-portrait-frame os-sunken relative aspect-[3/4] overflow-hidden bg-[#1e1433]">
           <img
             key={st.src}
             src={st.src}
@@ -260,7 +265,7 @@ const Portrait: React.FC = () => {
           />
         </div>
         {st.caption && (
-          <p className="mt-[5px] px-2 py-[5px] text-center text-[12.5px] italic text-[#2b1a40] bg-[#fffdf4] os-sunken">
+          <p className="order-first mb-[5px] sm:order-none sm:mb-0 sm:mt-[5px] px-2 py-[5px] text-center text-[12.5px] italic text-[#2b1a40] bg-[#fffdf4] os-sunken">
             “{st.caption}”
           </p>
         )}
@@ -462,7 +467,7 @@ const SystemProps: React.FC<{ stats: ReturnType<typeof useAboutStats>; onClose: 
   );
 };
 
-// ── 4. Setup Log ────────────────────────────────────────────────────────────
+// ── 4. history.log ────────────────────────────────────────────────────────────
 
 const START = TIMELINE[0].from;
 
@@ -479,7 +484,7 @@ const LOG_ENTRIES = [
 
 const SetupLog: React.FC = () => {
   const years = NOW_YEAR - START + 1;
-  // Entry picked from the taskbar's lukas.log menu
+  // Entry picked from the taskbar's history.log menu
   const [hit, setHit] = useState<number | null>(null);
   useWindowMessages("history", (m) => setHit((m as { entry: number }).entry));
   const axis = Array.from({ length: years }, (_, i) => START + i);
@@ -491,20 +496,9 @@ const SetupLog: React.FC = () => {
         <>
           <Field className="flex-1">{TIMELINE.length} entries</Field>
           <Field>{START} → now</Field>
-          <Field className="hidden sm:block">still running</Field>
-        </>
+                  </>
       }
     >
-      <div className="flex items-center gap-3 px-1 pt-1">
-        <Pix name="hourglass" size={32} />
-        <div className="min-w-0">
-          <p className="font-bold text-[13px]">Installing {PERSON.name}…</p>
-          <p className="text-[11px] text-[#5a4870]">
-            Setup has been running since {START}. From {PERSON.places.join(" to ")}, and on from there.
-          </p>
-        </div>
-      </div>
-
       {/* Gantt chart of the timeline (the log below has the same content as text) */}
       <figure className="os-sunken os-white p-[8px]">
         <div className="ao-gantt" style={{ "--years": years } as React.CSSProperties} aria-hidden="true">
@@ -828,12 +822,12 @@ export function useAboutPage(): PageDef {
         },
         {
           id: "log",
-          label: "lukas.log",
+          label: "history.log",
           icon: "hourglass",
           windows: ["history"],
-          title: "Setup Log: where I come from",
+          title: "history.log: where I come from",
           menu: (mgr) => [
-            { kind: "title", label: `Setup Log · since ${START}` },
+            { kind: "title", label: `history.log · since ${START}` },
             ...TIMELINE.map((e, i) =>
               item(SHORT[e.title] ?? e.title, KIND[e.kind].icon, () => {
                 mgr.send("history", { entry: i });

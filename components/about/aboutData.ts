@@ -22,7 +22,7 @@ export const PERSON = {
   places: ["Lübeck", "Lüneburg"],
   bio: [
     "I'm a software researcher from Germany with over 15 years of development experience. I'm CTO and founding engineer at immocore GmbH, where we build software for commercial real estate.",
-    "Under Mátéffy Software Research I publish open-source packages, mostly for Laravel and for AI coding agents.",
+    "Under Mátéffy Software Research I publish open-source packages and tools for AI agents.",
     "I started tinkering with computers around 2012, and simply never stopped. I started out building websites and mobile apps and have since built countless open-source libraries, SaaS apps and plenty of other experiments.",
   ],
   portrait: {
@@ -30,6 +30,8 @@ export const PERSON = {
     full: "/about/portrait.webp",
     /** Head and shoulders crop, transparent, 420×440 */
     head: "/about/portrait-head.webp",
+    /** realistic passport-style photo for the Passport page (AI, from the System Properties portrait) */
+    passport: "/about/passport-photo.webp",
     /** Pixel-art head crop (AI-generated from the photo), 420×420 */
     pixelHead: "/about/ai/pixel-head.webp",
     /** AI-generated scenes (Gemini image editing; only the face is kept), 720×964 */
@@ -134,7 +136,7 @@ export const TIMELINE: LifeEvent[] = [
     kind: "research",
     title: "Mátéffy Software Research",
     url: "https://mateffy.org",
-    text: "Publishing open-source packages for Laravel and for AI coding agents, such as Laravel Introspect, Laraperf, Gesetz, Struktur and Dialekt.",
+    text: "Publishing open-source packages and tools for AI agents, such as Laravel Introspect, Laraperf, Gesetz, Struktur and Dialekt.",
     highlights: [
       { label: "mateffy.org", url: "https://mateffy.org" },
       { label: "github.com/mateffy", url: "https://github.com/mateffy" },

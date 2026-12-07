@@ -161,21 +161,22 @@ type StampSpec = {
 };
 
 const years = (e: LifeEvent) => (e.to ? `${e.from}–${e.to === "now" ? "now" : e.to}` : `${e.from}`);
-const byTitle = (needle: string) => TIMELINE.find((e) => (e.org ?? "").includes(needle) || e.title.includes(needle))!;
+const byTitle = (needle: string) => TIMELINE.find((e) => (e.org ?? "").includes(needle) || e.title.includes(needle));
 
-const STAMP_PAGES: StampSpec[][] = [
+// a stamp whose timeline entry no longer exists is dropped instead of crashing the page
+type StampDraft = Omit<StampSpec, "event"> & { event: LifeEvent | undefined };
+const STAMP_PAGES: StampSpec[][] = ([
   [
     { event: byTitle("Johanneum"), shape: "circle", ink: "#27357e", x: 5, y: 15, rot: -11, w: 50 },
-    { event: byTitle("Freelancing"), shape: "rect", ink: "#d23360", x: 44, y: 33, rot: 7, w: 52 },
+    { event: byTitle("Tinkering"), shape: "rect", ink: "#d23360", x: 44, y: 33, rot: 7, w: 52 },
     { event: byTitle("B.Sc."), shape: "oval", ink: "#6a35a3", x: 3, y: 56, rot: -4, w: 58 },
-    { event: byTitle("AStA"), shape: "octagon", ink: "#b5521b", x: 56, y: 68, rot: 13, w: 40 },
   ],
   [
     { event: byTitle("immocore"), shape: "arrow", ink: "#24163f", x: 6, y: 14, rot: -5, w: 64 },
     { event: byTitle("Thesis"), shape: "postmark", ink: "#d13e8f", x: 30, y: 41, rot: 9, w: 66 },
     { event: byTitle("Research"), shape: "seal", ink: "#245f8c", x: 8, y: 66, rot: -9, w: 46 },
   ],
-];
+] as StampDraft[][]).map((page) => page.filter((s): s is StampSpec => !!s.event));
 
 const ArcText: React.FC<{ id: string; r: number; text: string; bottom?: boolean; size: number; cx?: number; cy?: number }> = ({ id, r, text, bottom, size, cx = 100, cy = 100 }) => (
   <>
@@ -215,7 +216,7 @@ const StampArt: React.FC<{ spec: StampSpec; uid: string }> = ({ spec, uid }) => 
         <svg viewBox="0 0 220 140">
           <rect x="4" y="4" width="212" height="132" rx="4" fill="none" stroke="currentColor" strokeWidth="5" />
           <rect x="13" y="13" width="194" height="114" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <T x="110" y="40" fontSize="13" letterSpacing="3">FREELANCING &amp; OSS</T>
+          <T x="110" y="40" fontSize="13" letterSpacing="3">TINKERING &amp; OSS</T>
           <line x1="22" y1="50" x2="198" y2="50" stroke="currentColor" strokeWidth="1.5" />
           <T x="110" y="82" fontSize="30" letterSpacing="1">WEB DEV</T>
           <line x1="22" y1="94" x2="198" y2="94" stroke="currentColor" strokeWidth="1.5" />
@@ -402,7 +403,7 @@ const DataPage: React.FC<{ copy: string }> = ({ copy }) => (
     <div className="pp-data-grid">
       <div className="pp-photo-col">
         <div className="pp-photo" style={{ backgroundImage: `${PATTERNS.rosette}, linear-gradient(180deg, #fff7e8, #ffd7a3)` }}>
-          <img src={PERSON.portrait.head} alt={`Photo of ${PERSON.name}`} width={420} height={440} />
+          <img src={PERSON.portrait.passport} alt={`Passport photo of ${PERSON.name}`} width={480} height={600} className="pp-photo-real" />
           <div className="pp-photo-dots" aria-hidden="true" />
         </div>
         <div className="pp-holo" aria-hidden="true">
@@ -459,7 +460,7 @@ const DataPage: React.FC<{ copy: string }> = ({ copy }) => (
         </Field>
       </div>
       <div className="pp-ghost" aria-hidden="true" style={{ backgroundImage: PATTERNS.rosetteNight }}>
-        <img src={PERSON.portrait.head} alt="" width={420} height={440} />
+        <img src={PERSON.portrait.passport} alt="" width={480} height={600} className="pp-ghost-real" />
       </div>
     </div>
     <div className="pp-mrz" role="img" aria-label="Machine readable zone (decorative)">

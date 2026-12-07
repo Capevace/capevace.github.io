@@ -209,6 +209,12 @@
     16px 16px;
   min-height: 300px;
 }
+.ao-portrait-frame {
+  width: 100%;
+  min-height: 220px;
+  /* screen height minus browser chrome, page header, window chrome, tabs and caption */
+  max-height: calc(var(--screen-h, 100vh) * 0.85 - 300px);
+}
 .ao-portrait {
   user-select: none;
   -webkit-user-drag: none;
@@ -534,7 +540,7 @@
 .ao-log-entry:nth-child(even) {
   background: #faf6fd;
 }
-/* picked from the taskbar's lukas.log menu */
+/* picked from the taskbar's history.log menu */
 .ao-log-entry[data-hit] {
   background: #f3e6ff;
   box-shadow: inset 3px 0 0 #7a2fc0;

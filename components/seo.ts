@@ -27,7 +27,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     path: "/",
     title: "Lukas Mateffy · Software Researcher",
     description:
-      "Lukas Mateffy is a software developer from Germany: CTO & founding engineer at immocore and author of open-source tools for Laravel and AI coding agents.",
+      "Lukas Mateffy is a software researcher from Germany: CTO & founding engineer at immocore and author of open-source packages and tools for AI agents.",
     image: "/og/home.jpg",
     imageAlt: "MateffyOS desktop with a System Properties window: a pixel-art portrait of Lukas on a little monitor, registered to Lukas Mateffy, CTO at immocore",
     type: "profile",
