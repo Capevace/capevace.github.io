@@ -250,12 +250,12 @@ export const THESIS_META = {
   submitted: "13.03.2025",
 };
 
-/** mateffy.org in its own words (home page, December 2026) */
+/** The lab, after mateffy.org (home page, December 2026); intro rewritten in plain words */
 export const LAB = {
   name: "Mátéffy Software Research",
   headline: "Software Research & Innovative Prototyping",
   intro:
-    "We bring rigor and velocity to software innovation. By merging deep technical expertise with rapid prototyping, we help businesses navigate complexity, validate ideas, and build resilient, high-impact solutions.",
+    "We build working prototypes fast, then take the ones that hold up into production. Most of the work is LLM data extraction, RAG systems and AI agents, and a lot of it ends up as open-source Laravel packages.",
   pillars: [
     {
       title: "Consulting & Commercial Research",

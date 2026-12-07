@@ -465,9 +465,9 @@ const LabNotebook: React.FC<{ onFilter: (f: Filter) => void }> = ({ onFilter }) 
           <p className="rs-nb-date">LAB NOTEBOOK · {LAB.name}</p>
           <h3 className="rs-nb-title">{LAB.headline}</h3>
           <blockquote className="rs-nb-quote">
-            <p>“{LAB.intro}”</p>
+            <p>{LAB.intro}</p>
             <footer>
-              — <Ext href={RESEARCH_SITE}>mateffy.org</Ext>
+              More on <Ext href={RESEARCH_SITE}>mateffy.org</Ext>
             </footer>
           </blockquote>
 
