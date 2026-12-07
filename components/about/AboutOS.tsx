@@ -1,5 +1,5 @@
 // MateffyOS /about: the window set for the shared desktop (components/os).
-// The windows tell the story: About Me.txt (who), portrait.webp (what he
+// The windows tell the story: About Me.txt (who), Image Viewer (what he
 // looks like), System Properties (what he runs: roles, stack, real stats),
 // history.log (where he comes from), Side Quests (what he tinkers with) and a
 // mail window (how to reach him). The taskbar groups them by topic, with
@@ -56,7 +56,7 @@ type WinId = "readme" | "portrait" | "system" | "history" | "quests" | "mail";
 
 const WINDOWS: (WinMeta & { id: WinId })[] = [
   { id: "readme", title: "About Me.txt - Notepad", short: "About Me.txt", icon: "doc", group: "me" },
-  { id: "portrait", title: "portrait.webp - Image Viewer", short: "portrait.webp", icon: "image", group: "me" },
+  { id: "portrait", title: "Image Viewer", short: "Image Viewer", icon: "image", group: "me" },
   { id: "system", title: "System Properties", short: "System Properties", icon: "computer", group: "me" },
   { id: "history", title: "history.log", short: "history.log", icon: "hourglass", group: "log" },
   { id: "quests", title: "C:\\Lukas\\Side Quests", short: "Side Quests", icon: "folderOpen", group: "quests" },
@@ -197,7 +197,7 @@ const Readme: React.FC<{ projects: number; since: number; onOpen: (id: WinId) =>
   );
 };
 
-// ── 2. portrait.webp ────────────────────────────────────────────────────────
+// ── 2. Image Viewer ────────────────────────────────────────────────────────
 
 const Portrait: React.FC = () => {
   // AI-generated scenes of Lukas (see aboutData PERSON.portrait.styles)
@@ -810,7 +810,7 @@ export function useAboutPage(): PageDef {
           title: "About me, portrait and System Properties",
           menu: (mgr) => [
             item("About Me.txt", "doc", () => void mgr.open("readme")),
-            item("portrait.webp", "image", () => void mgr.open("portrait")),
+            item("Image Viewer", "image", () => void mgr.open("portrait")),
             { kind: "sep" },
             { kind: "title", label: "System Properties" },
             ...TABS.map((t) =>
