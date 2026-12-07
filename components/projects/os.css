@@ -568,6 +568,15 @@ select.os-input {
 .os-desktop[data-phase="boot"] .os-page .os-window,
 .os-desktop[data-phase="boot"] .os-taskbar {
   opacity: 0;
+  /* Failsafe: if the app's JS never boots (blocked, failed, very slow), the
+     prerendered windows fade in on their own instead of leaving an empty
+     desktop. The JS boot leaves this phase long before the delay. */
+  animation: os-boot-failsafe 0.3s ease-out 4s forwards;
+}
+@keyframes os-boot-failsafe {
+  to {
+    opacity: 1;
+  }
 }
 .os-desktop[data-phase="switch"] .os-page {
   pointer-events: none;

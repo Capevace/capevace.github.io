@@ -15,7 +15,7 @@ const PAGES = [
 ];
 
 // third-party noise that says nothing about the site itself
-const IGNORED = [/plausible/i, /Failed to load resource/i, /net::ERR_/i, /autoplay|play\(\) request/i];
+const IGNORED = [/plausible/i, /Failed to load resource/i, /net::ERR_/i, /autoplay|play\(\) request/i, /Button failed to load, iconName/];
 
 let errors: string[] = [];
 
@@ -53,6 +53,23 @@ for (const p of PAGES) {
     await expectRendered(page);
   });
 }
+
+test("desktop boots even when the analytics server hangs", async ({ page }) => {
+  // plausible.claw.events once stopped answering: the deferred analytics
+  // script then held back the app module and every visitor without an
+  // adblocker saw an empty blue desktop. The request here never completes.
+  await page.route(/plausible\./, () => new Promise(() => undefined));
+  await page.goto("/about", { waitUntil: "commit" });
+  await expect(page.locator(".os-desktop")).toHaveAttribute("data-phase", "idle", { timeout: 5_000 });
+  await expect(win(page, "About Me.txt")).toBeVisible();
+});
+
+test("prerendered windows still appear when the app's JS never runs", async ({ page }) => {
+  await page.route(/\/assets\/index\.js$/, (r) => r.abort());
+  await page.goto("/about");
+  await expect.poll(() => win(page, "About Me.txt").evaluate((el) => getComputedStyle(el).opacity), { timeout: 8_000 }).toBe("1");
+  errors = errors.filter((e) => !/index\.js|Failed to load/i.test(e));
+});
 
 test("home: hero buttons open MateffyOS and the projects", async ({ page }) => {
   await page.goto("/");

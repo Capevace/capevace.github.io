@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       # every page must render and its main interactions must work before deploying
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npx playwright test
         env:
           E2E_SKIP_BUILD: "1"

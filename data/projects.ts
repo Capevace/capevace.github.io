@@ -414,7 +414,8 @@ export const projectsData: Project[] = [
     stars: 3,
     featured: 13,
     install: "npm install && node server/index.mjs",
-    video: { src: "/beer-robot/demo.mp4", poster: "/beer-robot/poster.webp", label: "Demo video: the UR5e robot arm takes a beer from the crate and opens it" },
+    // /beer-robot/ belongs to the beer-robot repo's own GitHub Pages site (it serves demo.mp4)
+    video: { src: "/beer-robot/demo.mp4", poster: "/projects/beer-robot-poster.webp", label: "Demo video: the UR5e robot arm takes a beer from the crate and opens it" },
   },
   {
     name: "passport-apple-sign-in",

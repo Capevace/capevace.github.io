@@ -240,10 +240,18 @@ export const Desktop: React.FC<{ route: PageId | null; navigate: (path: string) 
     Promise.race([fonts, new Promise((r) => setTimeout(r, 300))]).then(() =>
       setTimeout(() => {
         if (!alive) return;
-        // taskbar slides up, the windows pop out of it as it arrives
-        mgr.pageIn(shown, TL.WIN_POP_AFTER_BAR).then(() => (setSettling(false), prefetch()));
-        slideBar("up");
-        setPhase("idle");
+        // taskbar slides up, the windows pop out of it as it arrives. The
+        // windows are hidden (CSS) until the phase leaves "boot", so leave it
+        // even if an animation call throws on some browser.
+        try {
+          mgr.pageIn(shown, TL.WIN_POP_AFTER_BAR).then(() => (setSettling(false), prefetch()));
+          slideBar("up");
+        } catch (e) {
+          console.warn("MateffyOS boot animation failed", e);
+          setSettling(false);
+        } finally {
+          setPhase("idle");
+        }
       }, TL.DESKTOP_BOOT_DIRECT),
     );
     return () => {

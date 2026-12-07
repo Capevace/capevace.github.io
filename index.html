@@ -7,7 +7,7 @@
         <meta name="theme-color" content="#d98e58" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <!--head-meta-->
-        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" />
@@ -30,7 +30,9 @@
             }
         </script>
         <link rel="stylesheet" href="/index.css" />
-        <script defer data-domain="mateffy.me" src="https://plausible.claw.events/js/script.file-downloads.hash.outbound-links.js"></script>
+        <!-- async, not defer: a deferred script runs in order with the app module, so a slow or
+             unreachable analytics server would hold back the whole app -->
+        <script async data-domain="mateffy.me" src="https://plausible.claw.events/js/script.file-downloads.hash.outbound-links.js"></script>
         <script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
         <script type="module" src="/index.tsx"></script>
     </head>

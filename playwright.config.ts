@@ -18,6 +18,9 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
+    // Safari engines: iPhones and Macs are a big share of visitors
+    { name: "safari", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } },
+    { name: "iphone", use: { ...devices["iPhone 13"] } },
   ],
   webServer: {
     command: `${process.env.E2E_SKIP_BUILD ? "" : "npm run build && "}node scripts/serve-dist.mjs dist ${PORT}`,
