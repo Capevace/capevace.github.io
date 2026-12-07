@@ -46,7 +46,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     title: "Projects · Lukas Mateffy",
     description: `${projectCount} open-source projects since 2016, including ${featured.slice(0, 5).join(", ")}: libraries, tools and experiments for Laravel, TypeScript, Rust and AI coding agents.`,
     image: "/og/projects.jpg",
-    imageAlt: "MateffyOS desktop with one window per featured project, each with its own animated illustration",
+    imageAlt: "MateffyOS desktop with the All Projects explorer listing 74 projects by name, date, type and language",
   },
   "/research": {
     path: "/research",
@@ -54,7 +54,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     description:
       "Articles, project write-ups and a thesis from Mátéffy Software Research, 2021–2026: AI coding agents, agent coordination, LLM-based data extraction (Data Wizard, Struktur) and Laravel tooling.",
     image: "/og/research.jpg",
-    imageAlt: "MateffyOS desktop with a research library of publications, a reader window, a lab notebook and a thesis printed on green-bar paper",
+    imageAlt: "MateffyOS desktop with a print preview of the Data Wizard bachelor's thesis on green-bar printer paper",
   },
   "/contact": {
     path: "/contact",
@@ -62,7 +62,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     description:
       "Get in touch with Lukas Mateffy: write to hello@mateffy.me, find him on GitHub (capevace, mateffy) and Twitter, or save his vCard.",
     image: "/og/contact.jpg",
-    imageAlt: "MateffyOS desktop with a mail client, an address book, a synthwave business card and a dial-up networking window",
+    imageAlt: "MateffyOS desktop with a synthwave business card for Lukas Mateffy in a vCard window",
   },
   "/passport": {
     path: "/passport",
