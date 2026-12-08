@@ -1,5 +1,12 @@
 /* Windows 98 Calculator (components/apps/calc) */
 .calc-root {
+  /* the Snake menu bar's colours (it only sets them inside .sn-root) */
+  --sn-face: #c0c0c0;
+  --sn-light: #fff;
+  --sn-hi: #dfdfdf;
+  --sn-shadow: #808080;
+  --sn-dark: #000;
+  --sn-sel: #000080;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -12,6 +19,12 @@
 }
 .calc-root .sn-menubar {
   background: #c0c0c0;
+  position: relative;
+  z-index: 2;
+}
+.calc-root .sn-menubar button {
+  font: inherit;
+  border: 0;
 }
 .calc-face {
   flex: 1;
