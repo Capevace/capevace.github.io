@@ -160,17 +160,18 @@
   text-align: right !important;
 }
 .tm-procs th:nth-child(2) {
-  width: 72px;
+  width: 76px;
 }
-.tm-procs th:nth-child(3) {
-  width: 84px;
+.tm-procs th:nth-child(3),
+.tm-procs th:nth-child(4) {
+  width: 70px;
 }
-.tm-procs td[data-cached] {
+.tm-procs td[data-from="cache"] {
   font-style: italic;
   opacity: 0.75;
 }
-.tm-procs th:nth-child(4) {
-  width: 72px;
+.tm-procs th:nth-child(5) {
+  width: 62px;
 }
 .tm-task {
   display: flex;
@@ -225,7 +226,12 @@
     inset -2px -2px 0 var(--os-shadow);
 }
 .tm-group legend {
+  /* the group's etched line is drawn with box-shadow, so the caption needs
+     the window colour behind it to cut the line like a real group box */
+  position: relative;
+  margin-left: 4px;
   padding: 0 3px;
+  background: var(--os-face);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

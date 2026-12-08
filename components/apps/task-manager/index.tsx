@@ -1,6 +1,6 @@
 // MateffyOS Task Manager: the site's own numbers in Win2000 Task Manager
 // clothes. Applications lists the open program and page windows, Processes
-// lists what the page actually loaded (Resource Timing + iframes), and
+// lists what is on the page right now (./procs: live DOM + Resource Timing), and
 // Performance graphs frame rate, main-thread busy time, heap and DOM size.
 // Sampling (rAF + a 1 Hz timer) lives in ./probe and only runs while this
 // window is open and the tab is visible.
@@ -10,6 +10,7 @@ import { WMContext } from "../../os/wm";
 import { appById, type AppProps } from "../registry";
 import { blurApps, closeApp, focusApp, useApps } from "../store";
 import { Graph, Meter } from "./Graph";
+import { readProcs, useOpenApps, type Proc } from "./procs";
 import { fmtBytes, fmtUptime, LONGTASKS, useProbe, type History, type Sample } from "./probe";
 import "./task-manager.css";
 
@@ -31,7 +32,12 @@ export default function TaskManager({ close }: AppProps) {
     tick.current++;
   }
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const procCount = sample ? sample.requests + document.getElementsByTagName("iframe").length : 0;
+  // Processes: rebuilt from the live page with every sample (once a second)
+  const openApps = useOpenApps();
+  const openKey = openApps.join("|");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const procs = useMemo(() => (sample ? readProcs(openApps) : []), [sample, openKey]);
+  const procCount = procs.length;
 
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -73,7 +79,7 @@ export default function TaskManager({ close }: AppProps) {
       </div>
       <div role="tabpanel" id={`tm-panel-${tab}`} aria-labelledby={`tm-tab-${tab}`} className="tm-panel">
         {tab === "apps" && <Applications close={close} />}
-        {tab === "procs" && <Processes count={procCount} />}
+        {tab === "procs" && <Processes procs={procs} />}
         {tab === "perf" && <Performance sample={sample} history={history.current} tick={tick.current} />}
       </div>
       <div className="tm-statusbar">
@@ -190,106 +196,26 @@ const Applications: React.FC<{ close: () => void }> = ({ close }) => {
 
 // ── Processes ───────────────────────────────────────────────────────────────
 
-type Proc = {
-  key: string;
-  name: string;
-  url: string;
-  type: string;
-  /** bytes; null = unknown (cross-origin without Timing-Allow-Origin) */
-  size: number | null;
-  cached: boolean;
-  ms: number | null;
-  /** program window that owns this iframe */
-  app?: string;
+const FROM: Record<Proc["from"], string> = {
+  network: "Downloaded over the network (compressed size)",
+  cache: "From the browser cache (compressed size)",
+  inline: "Inline in the page",
+  unknown: "Size hidden by the other site",
 };
 
-const EXT_TYPE: [RegExp, string][] = [
-  [/\.(m?js|tsx?|jsx)$/, "JS"],
-  [/\.css$/, "CSS"],
-  [/\.(woff2?|ttf|otf)$/, "Font"],
-  [/\.(png|jpe?g|webp|avif|gif|svg|ico)$/, "Image"],
-  [/\.(mp4|webm|mp3|ogg|wav)$/, "Media"],
-  [/\.wasm$/, "WASM"],
-  [/\.json$/, "JSON"],
-];
-function typeOf(r: PerformanceResourceTiming, path: string) {
-  for (const [re, t] of EXT_TYPE) if (re.test(path)) return t;
-  if (r.initiatorType === "css") return "CSS asset";
-  return r.initiatorType || "other";
-}
-
-function readProcs(): Proc[] {
-  const out: Proc[] = [];
-  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  if (nav) {
-    out.push({
-      key: "nav",
-      name: location.pathname || "/",
-      url: location.href,
-      type: "Document",
-      size: nav.transferSize || nav.encodedBodySize || null,
-      cached: !nav.transferSize,
-      ms: nav.duration,
-    });
-  }
-  (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).forEach((r, i) => {
-    let path = r.name;
-    let name = r.name;
-    try {
-      const u = new URL(r.name);
-      path = u.pathname;
-      const file = u.pathname.split("/").filter(Boolean).pop() ?? u.host;
-      name = u.origin === location.origin ? file : `${file} (${u.host})`;
-    } catch {
-      /* keep the raw name */
-    }
-    const opaque = !r.transferSize && !r.encodedBodySize && !r.decodedBodySize;
-    out.push({
-      key: `r${i}`,
-      name,
-      url: r.name,
-      type: typeOf(r, path),
-      size: opaque ? null : r.transferSize || r.encodedBodySize,
-      cached: !opaque && !r.transferSize,
-      ms: r.duration,
-    });
-  });
-  document.querySelectorAll("iframe").forEach((f, i) => {
-    let name = f.src || "about:blank";
-    try {
-      const u = new URL(f.src);
-      name = `${u.host === location.host ? "" : u.host}${u.pathname}`;
-    } catch {
-      /* keep */
-    }
-    out.push({
-      key: `f${i}`,
-      name,
-      url: f.src,
-      type: "iframe",
-      size: null,
-      cached: false,
-      ms: null,
-      app: f.closest<HTMLElement>(".app-win")?.dataset.app,
-    });
-  });
-  return out;
-}
-
-type SortKey = "name" | "type" | "size" | "ms";
+type SortKey = "name" | "type" | "size" | "unpacked" | "ms";
 const COLS: { key: SortKey; label: string; num?: boolean }[] = [
   { key: "name", label: "Image Name" },
   { key: "type", label: "Type" },
   { key: "size", label: "Size", num: true },
+  { key: "unpacked", label: "Unpacked", num: true },
   { key: "ms", label: "Time", num: true },
 ];
 
-const Processes: React.FC<{ count: number }> = ({ count }) => {
+const Processes: React.FC<{ procs: Proc[] }> = ({ procs }) => {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "size", dir: -1 });
   const [sel, setSel] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  // re-read only when something new loaded (or an iframe came or went)
-  const procs = useMemo(readProcs, [count]);
   const rows = useMemo(() => {
     const k = sort.key;
     return [...procs].sort((a, b) => {
@@ -299,7 +225,15 @@ const Processes: React.FC<{ count: number }> = ({ count }) => {
     });
   }, [procs, sort]);
   const cur = rows.find((r) => r.key === sel) ?? null;
-  const totals = useMemo(() => procs.reduce((n, p) => n + (p.size ?? 0), 0), [procs]);
+  const totals = useMemo(() => {
+    let net = 0;
+    let cache = 0;
+    for (const p of procs) {
+      if (p.from === "network") net += p.size ?? 0;
+      else if (p.from === "cache") cache += p.size ?? 0;
+    }
+    return { net, cache };
+  }, [procs]);
 
   const end = () => {
     if (!cur) return;
@@ -330,10 +264,11 @@ const Processes: React.FC<{ count: number }> = ({ count }) => {
               <tr key={p.key} aria-selected={sel === p.key} onClick={() => (setSel(p.key), setNote(null))} title={p.url}>
                 <td className="tm-name">{p.name}</td>
                 <td>{p.type}</td>
-                <td className="tm-num" data-cached={p.cached || undefined} title={p.size == null ? "Size hidden (cross-origin)" : p.cached ? "From cache (encoded size)" : "Transferred"}>
+                <td className="tm-num" data-from={p.from} title={FROM[p.from]}>
                   {p.size == null ? "?" : fmtBytes(p.size)}
                 </td>
-                <td className="tm-num">{p.ms == null ? "-" : `${Math.round(p.ms)} ms`}</td>
+                <td className="tm-num">{p.unpacked == null ? "?" : fmtBytes(p.unpacked)}</td>
+                <td className="tm-num">{p.ms == null ? "-" : p.ms < 10 ? `${p.ms.toFixed(1)} ms` : `${Math.round(p.ms)} ms`}</td>
               </tr>
             ))}
           </tbody>
@@ -341,7 +276,7 @@ const Processes: React.FC<{ count: number }> = ({ count }) => {
       </div>
       <div className="tm-buttons">
         <span className="tm-hint truncate" role="status">
-          {note ?? `${procs.length} processes, ${fmtBytes(totals)} (italic: from cache)`}
+          {note ?? `${procs.length} loaded · ${fmtBytes(totals.net)} downloaded · ${fmtBytes(totals.cache)} cached (italic)`}
         </span>
         <button type="button" className="os-btn" disabled={!cur} onClick={end}>
           End Process
