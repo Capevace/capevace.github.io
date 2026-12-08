@@ -255,7 +255,7 @@ export const LAB = {
   name: "Mátéffy Software Research",
   headline: "Software Research & Innovative Prototyping",
   intro:
-    "We build working prototypes fast, then take the ones that hold up into production. Most of the work is LLM data extraction, RAG systems and AI agents, and a lot of it ends up as open-source Laravel packages.",
+    "We build working prototypes fast, then take the ones that hold up into production. Most of the work is LLM data extraction, RAG systems and AI agents, and a lot of it ends up as open-source packages.",
   pillars: [
     {
       title: "Consulting & Commercial Research",
@@ -263,7 +263,7 @@ export const LAB = {
     },
     {
       title: "Open Source Development",
-      text: "We build and maintain robust open-source tools, like the OpenStorage project and multiple Laravel packages.",
+      text: "We build and maintain robust open-source tools, like the OpenStorage project and many smaller packages.",
     },
   ],
   /** research areas with their own pages on mateffy.org */
