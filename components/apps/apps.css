@@ -135,3 +135,13 @@
   inset: 0 0 58px;
   pointer-events: none;
 }
+html[data-winamp-drag],
+html[data-winamp-drag] * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+#webamp {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}

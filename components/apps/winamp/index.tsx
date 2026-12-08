@@ -66,6 +66,34 @@ const Winamp: React.FC<AppProps> = ({ close }) => {
         const f = files && Array.from(files).find(isSkin);
         if (f) void saveSkin(f);
       };
+      // Dragging a Winamp window must not select (and then drag) the page's
+      // text: Webamp doesn't prevent that itself, so no selection anywhere
+      // while the pointer is down on it
+      const html = document.documentElement;
+      const onDown = (e: PointerEvent) => {
+        if (e.button !== 0) return;
+        html.dataset.winampDrag = "";
+        window.getSelection()?.removeAllRanges();
+        const up = () => {
+          delete html.dataset.winampDrag;
+          window.removeEventListener("pointerup", up, true);
+          window.removeEventListener("pointercancel", up, true);
+        };
+        window.addEventListener("pointerup", up, true);
+        window.addEventListener("pointercancel", up, true);
+      };
+      const noSelect = (e: Event) => {
+        if ("winampDrag" in html.dataset) e.preventDefault();
+      };
+      root.addEventListener("pointerdown", onDown, true);
+      document.addEventListener("selectstart", noSelect, true);
+      document.addEventListener("dragstart", noSelect, true);
+      cleanups.push(() => {
+        root.removeEventListener("pointerdown", onDown, true);
+        document.removeEventListener("selectstart", noSelect, true);
+        document.removeEventListener("dragstart", noSelect, true);
+        delete html.dataset.winampDrag;
+      });
       const onDrop = (e: DragEvent) => remember(e.dataTransfer?.files);
       root.addEventListener("drop", onDrop, true);
       // Webamp's file pickers are detached <input type=file> elements it
