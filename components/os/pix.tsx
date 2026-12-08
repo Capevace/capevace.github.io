@@ -317,6 +317,7 @@ const ART = {
   code: [B, "kkkkkkkkkkkkkkkk", "kvvvvvvvvvvvvwvk", "kkkkkkkkkkkkkkkk", "kwwwwwwwwwwwwwwk", "kwwwwkwwwwkwwwwk", "kwwwkwwwwwwkwwwk", "kwwkwwwwkwwwkwwk", "kwkwwwwwkwwwwkwk", "kwwkwwwkwwwwkwwk", "kwwwkwwkwwwkwwwk", "kwwwwkwwwwkwwwwk", "kwwwwwwwwwwwwwwk", "kkkkkkkkkkkkkkkk", B, B],
   // Task Manager: a little monitor with a green graph
   taskmgr: [B, ".kkkkkkkkkkkkkk.", ".kllllllllllllk.", ".klkkkkkkkkkklk.", ".klkkkkkkkkGklk.", ".klkGkkkkkGkklk.", ".klkGGkkkGGkklk.", ".klkGkGkGkkkklk.", ".klkkkkGkkkkklk.", ".kllllllllllgbk.", ".kkkkkkkkkkkkkk.", "......kllk......", "...kkkkkkkkkk...", "...kllllllllk...", "...kkkkkkkkkk...", B],
+  calc: ["..kkkkkkkkkkkk..", "..kllllllllllk..", "..kkkkkkkkkkkk..", "..kkwwwwwwwwkk..", "..kkkkkkkkkkkk..", "..klllllllllgk..", "..klsklsklrklk..", "..klllllllllgk..", "..klsklsklrklk..", "..klllllllllgk..", "..klsklsklrklk..", "..klllllllllgk..", "..klsklsklrklk..", "..klllllllllgk..", "..kkkkkkkkkkkk..", B],
   max: ["kkkkkkkk", "kkkkkkkk", "k......k", "k......k", "k......k", "k......k", "kkkkkkkk"],
   restore: ["..kkkkkk", "..kkkkkk", "..k....k", "kkkkkk.k", "kkkkkkkk", "k....k..", "kkkkkk.."],
   min: ["........", "........", "........", "........", "........", ".kkkkkk.", ".kkkkkk."],

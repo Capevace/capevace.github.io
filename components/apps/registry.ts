@@ -130,6 +130,17 @@ export const APPS: AppDef[] = [
     credit: { label: "JS Paint by Isaiah Odhner (MIT)", href: "https://github.com/1j01/jspaint" },
   },
   {
+    id: "calc",
+    kind: "component",
+    load: () => import("./calc"),
+    title: "Calculator",
+    short: "Calculator",
+    icon: "calc",
+    section: "programs",
+    w: 262,
+    h: 252,
+  },
+  {
     id: "task-manager",
     kind: "component",
     load: () => import("./task-manager"),

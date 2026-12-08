@@ -1,0 +1,176 @@
+/* Windows 98 Calculator (components/apps/calc) */
+.calc-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #c0c0c0;
+  color: #000;
+  font: 11px/1.2 Tahoma, "MS Sans Serif", "Microsoft Sans Serif", Geneva, Verdana, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.calc-root .sn-menubar {
+  background: #c0c0c0;
+}
+.calc-face {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 6px 10px 10px;
+}
+.calc-display {
+  display: block;
+  height: 23px;
+  margin: 2px 1px 0;
+  padding: 3px 5px 0;
+  background: #fff;
+  text-align: right;
+  font: 11px/16px Tahoma, "MS Sans Serif", Geneva, Verdana, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  direction: ltr;
+  /* sunken field */
+  box-shadow:
+    inset 1px 1px 0 #808080,
+    inset -1px -1px 0 #fff,
+    inset 2px 2px 0 #000,
+    inset -2px -2px 0 #dfdfdf;
+}
+.calc-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+}
+.calc-toprow .calc-mem {
+  flex: none;
+  width: 28px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  /* the little sunken box */
+  box-shadow:
+    inset 1px 1px 0 #808080,
+    inset -1px -1px 0 #fff;
+}
+.calc-toprow {
+  padding-left: 1px;
+}
+.calc-toprow .calc-btn {
+  flex: 1;
+  height: 29px;
+}
+.calc-toprow .calc-mem {
+  margin-right: 10px;
+  align-self: center;
+}
+.calc-grid {
+  display: flex;
+  gap: 12px;
+  margin-top: 5px;
+  flex: 1;
+}
+.calc-memcol {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 5px;
+  width: 36px;
+  flex: none;
+}
+.calc-pad {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 5px 6px;
+}
+.calc-btn {
+  min-height: 27px;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  background: #c0c0c0;
+  border: 0;
+  border-radius: 0;
+  cursor: default;
+  /* raised 3D button */
+  box-shadow:
+    inset -1px -1px 0 #000,
+    inset 1px 1px 0 #fff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf;
+}
+.calc-btn:active,
+.calc-btn.is-down {
+  box-shadow:
+    inset 1px 1px 0 #000,
+    inset -1px -1px 0 #fff,
+    inset 2px 2px 0 #808080,
+    inset -2px -2px 0 #dfdfdf;
+  padding: 2px 0 0 2px;
+}
+.calc-btn:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -5px;
+}
+.calc-red {
+  color: #f00;
+}
+.calc-blue {
+  color: #00f;
+}
+.calc-plain {
+  color: #000;
+  min-width: 72px;
+  height: 23px;
+  min-height: 23px;
+  font-size: 11px;
+}
+.calc-wide {
+  font-size: 11px;
+}
+.calc-about-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.08);
+}
+.calc-about {
+  width: min(300px, 92%);
+  background: #c0c0c0;
+  box-shadow:
+    inset -1px -1px 0 #000,
+    inset 1px 1px 0 #dfdfdf,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #fff,
+    3px 3px 0 rgba(0, 0, 0, 0.25);
+  padding: 3px;
+}
+.calc-about-title {
+  padding: 2px 4px;
+  color: #fff;
+  font-weight: bold;
+  background: linear-gradient(90deg, #000080, #1084d0);
+}
+.calc-about-body {
+  padding: 10px 12px 8px;
+}
+.calc-about-body p + p {
+  margin-top: 4px;
+}
+.calc-about-small {
+  margin-top: 10px !important;
+  padding-top: 8px;
+  border-top: 1px solid #808080;
+  box-shadow: 0 -1px 0 #fff inset;
+}
+.calc-about-ok {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+}
