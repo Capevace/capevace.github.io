@@ -105,6 +105,18 @@ export const APPS: AppDef[] = [
     h: 720,
   },
   {
+    id: "laravel-ide",
+    kind: "component",
+    load: () => import("./laravel-ide"),
+    title: "Laravel IDE - PHP in WebAssembly",
+    short: "Laravel IDE",
+    icon: "code",
+    section: "programs",
+    w: 1100,
+    h: 720,
+    credit: { label: "PHP.wasm by WordPress Playground (GPL-2.0)", href: "https://github.com/WordPress/wordpress-playground" },
+  },
+  {
     id: "paint",
     kind: "frame",
     // index.html spelled out: the Vite dev server doesn't serve directory indexes under public/

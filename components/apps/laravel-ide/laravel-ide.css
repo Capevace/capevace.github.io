@@ -1,0 +1,555 @@
+/* Laravel IDE: Win98 chrome in the MateffyOS lavender, a dark synthwave
+   editor and console, and the app's own page in the preview. Tokens fall back
+   to the MateffyOS values (components/projects/os.css). */
+
+.lv-root,
+.lv-root *,
+.lv-root *::before,
+.lv-root *::after {
+  box-sizing: border-box;
+}
+.lv-root :where(button) {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.lv-root [hidden] {
+  display: none !important;
+}
+
+.lv-root {
+  --lv-face: var(--os-face, #e6dcee);
+  --lv-face-2: var(--os-face-2, #d9cde5);
+  --lv-light: var(--os-light, #fffaff);
+  --lv-shadow: var(--os-shadow, #9583ad);
+  --lv-dark: var(--os-dark, #1e1433);
+  --lv-ink: var(--os-ink, #1e1433);
+  --lv-soft: var(--os-ink-soft, #5a4870);
+  --lv-sel: var(--os-sel, #7a2fc0);
+  --lv-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px;
+  overflow: hidden;
+  background: var(--lv-face);
+  color: var(--lv-ink);
+  font-family: var(--lv-mono);
+  font-size: 12px;
+}
+
+/* ── toolbar ─────────────────────────────────────────────────────────── */
+.lv-toolbar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.lv-toolbar .os-btn {
+  min-height: 24px;
+  padding: 2px 9px;
+}
+.lv-toolbar .os-btn[aria-pressed="true"] {
+  box-shadow:
+    inset 1px 1px 0 var(--lv-dark),
+    inset -1px -1px 0 var(--lv-light),
+    inset 2px 2px 0 var(--lv-shadow);
+  background: var(--lv-face-2);
+}
+.lv-spacer {
+  flex: 1;
+}
+.lv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  cursor: pointer;
+  user-select: none;
+}
+.lv-check input {
+  accent-color: var(--lv-sel);
+  margin: 0;
+}
+.lv-root .lv-mini {
+  min-height: 20px;
+  padding: 1px 7px;
+  font-size: 11px;
+}
+
+/* ── tabs ────────────────────────────────────────────────────────────── */
+.lv-panetabs,
+.lv-filetabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lv-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 10px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--lv-soft);
+  background: var(--lv-face-2);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-shadow:
+    inset 1px 1px 0 var(--lv-light),
+    inset -1px 0 0 var(--lv-dark),
+    inset -2px 0 0 var(--lv-shadow);
+}
+.lv-tab[aria-selected="true"] {
+  height: 24px;
+  margin-top: 0;
+  color: var(--lv-ink);
+  font-weight: 700;
+  background: var(--lv-face);
+  z-index: 1;
+}
+.lv-filetab {
+  padding-right: 4px;
+}
+.lv-x {
+  width: 14px;
+  height: 14px;
+  line-height: 12px;
+  text-align: center;
+  color: var(--lv-soft);
+  cursor: pointer;
+}
+.lv-x:hover {
+  color: var(--lv-ink);
+  background: var(--lv-face-2);
+}
+.lv-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lv-sel);
+}
+
+/* ── panes ───────────────────────────────────────────────────────────── */
+.lv-main {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  min-height: 0;
+}
+.lv-root[data-narrow] .lv-main {
+  flex-direction: column;
+}
+.lv-side {
+  flex: 0 0 196px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  background: var(--lv-light);
+}
+.lv-root[data-narrow] .lv-side {
+  flex: 1 1 0;
+}
+.lv-code {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 50%;
+  min-width: 0;
+  min-height: 0;
+}
+.lv-root[data-narrow] .lv-code,
+.lv-root[data-narrow] .lv-out {
+  flex: 1 1 0 !important;
+}
+.lv-out {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  gap: 3px;
+}
+.lv-splitter {
+  flex: none;
+  width: 4px;
+  margin: 0 -2px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.lv-splitter:hover {
+  background: var(--lv-shadow);
+}
+
+/* file tree */
+.lv-tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 0;
+}
+.lv-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 20px;
+  padding-right: 6px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: 11.5px;
+}
+.lv-row:hover {
+  background: var(--lv-face);
+}
+.lv-row:focus-visible {
+  outline: 1px dotted var(--lv-ink);
+  outline-offset: -1px;
+}
+.lv-row-on,
+.lv-row-on:hover {
+  color: #fff;
+  background: var(--lv-sel);
+}
+.lv-row-on .lv-dot {
+  background: #fff;
+}
+.lv-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lv-row-vendor {
+  color: var(--lv-soft);
+}
+.lv-row-note {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--lv-soft);
+}
+.lv-row-pkg {
+  cursor: default;
+  color: var(--lv-soft);
+}
+.lv-row-pkg:hover {
+  background: none;
+}
+.lv-ico {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 1px;
+}
+.lv-ico-dir,
+.lv-ico-open {
+  height: 9px;
+  background: #e8b84a;
+  box-shadow: inset 0 0 0 1px #8a6414;
+  clip-path: polygon(0 0, 40% 0, 50% 18%, 100% 18%, 100% 100%, 0 100%);
+}
+.lv-ico-open {
+  background: #f6d27a;
+}
+.lv-ico-file {
+  background: var(--lv-light);
+  box-shadow: inset 0 0 0 1px var(--lv-shadow);
+}
+.lv-ico-php {
+  background: #8892bf;
+  box-shadow: inset 0 0 0 1px #4f5b93;
+}
+.lv-ico-blade {
+  background: #f9322c;
+  box-shadow: inset 0 0 0 1px #a11612;
+}
+.lv-ico-css {
+  background: #2965f1;
+}
+.lv-ico-db {
+  background: #3fae74;
+  border-radius: 50% / 30%;
+}
+.lv-ico-cfg {
+  background: #e3d26f;
+  box-shadow: inset 0 0 0 1px #8f7f1d;
+}
+.lv-ico-pkg {
+  background: #c9a46a;
+  box-shadow: inset 0 0 0 1px #7a5a24;
+}
+.lv-row-on .lv-ico {
+  box-shadow: inset 0 0 0 1px #fff;
+}
+.lv-newfile {
+  padding: 2px;
+}
+.lv-newfile input {
+  width: 100%;
+  height: 22px;
+  padding: 0 4px;
+  font: 11.5px var(--lv-mono);
+}
+.lv-muted {
+  color: var(--lv-soft);
+}
+
+/* editor */
+.lv-editor-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 2px;
+  background: #1a1030;
+}
+.lv-editor {
+  height: 100%;
+}
+.lv-editor .cm-editor {
+  height: 100%;
+}
+.lv-root .lv-editor .cm-content:focus-visible {
+  outline: none;
+}
+.lv-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 16px;
+  text-align: center;
+  color: #9583ad;
+  font-size: 12px;
+}
+
+/* preview */
+.lv-address {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.lv-host {
+  color: var(--lv-soft);
+  font-size: 11px;
+  padding-left: 3px;
+}
+.lv-url {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  font: 12px var(--lv-mono);
+}
+.lv-spin {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--lv-shadow);
+  border-top-color: var(--lv-sel);
+  border-radius: 50%;
+  animation: lv-spin 0.7s linear infinite;
+}
+@keyframes lv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lv-frame-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 2px;
+  background: #1b1030;
+}
+.lv-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #1b1030;
+}
+.lv-boot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  color: #ece4f5;
+  font-size: 12px;
+}
+.lv-boot p {
+  margin: 0;
+}
+.lv-boot .lv-muted {
+  color: #9583ad;
+}
+.lv-bad {
+  color: #ff6b8b;
+}
+.lv-progress {
+  display: block;
+  width: min(280px, 70%);
+  height: 16px;
+  padding: 2px;
+  background: var(--lv-face);
+  box-shadow:
+    inset 1px 1px 0 var(--lv-shadow),
+    inset -1px -1px 0 var(--lv-light);
+}
+.lv-progress > span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--lv-sel) 0 8px, transparent 8px 10px);
+  transition: width 0.15s linear;
+}
+
+/* ── console ─────────────────────────────────────────────────────────── */
+.lv-bottom {
+  flex: 0 0 28%;
+  max-height: 220px;
+  min-height: 96px;
+  padding: 2px;
+  background: #0c0716;
+}
+.lv-bottom-full {
+  flex: 1 1 0;
+  max-height: none;
+}
+.lv-console {
+  font-variant-ligatures: none;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: #ece4f5;
+  font: 12px/1.4 var(--lv-mono);
+}
+.lv-console-out {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 8px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.lv-console-out pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-variant-ligatures: none;
+}
+.lv-c-cmd {
+  margin-top: 6px;
+  color: #ffd7a3;
+}
+.lv-c-sys {
+  color: #9583ad;
+}
+.lv-console-in {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 2px 8px;
+  border-top: 1px solid #2c1d4a;
+}
+.lv-prompt {
+  color: #ff7ae0;
+  white-space: nowrap;
+}
+.lv-console-in input {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  padding: 0;
+  font: inherit;
+  color: #ece4f5;
+  background: transparent;
+  border: 0;
+  outline: none;
+  caret-color: #ffd36b;
+}
+.lv-console-in input::placeholder {
+  color: #5f4d80;
+}
+.lv-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: #ece4f5;
+  animation: lv-blink 1s steps(1) infinite;
+}
+@keyframes lv-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-cursor,
+  .lv-spin {
+    animation: none;
+  }
+}
+
+/* ── status bar ──────────────────────────────────────────────────────── */
+.lv-status {
+  flex: none;
+  display: flex;
+  gap: 3px;
+  height: 18px;
+  font-size: 11px;
+  color: var(--lv-soft);
+}
+.lv-status-field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lv-status-field:first-child {
+  flex: 1;
+}
+.lv-status-resp {
+  flex: none;
+  min-width: 120px;
+}
+.lv-status-ver {
+  flex: none;
+}
+.lv-root[data-narrow] .lv-status-ver {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .lv-toolbar .os-btn,
+  .lv-root .lv-mini {
+    min-height: 32px;
+  }
+  .lv-row {
+    height: 30px;
+  }
+  /* 16px keeps iOS from zooming into inputs */
+  .lv-url,
+  .lv-console-in input,
+  .lv-newfile input,
+  .lv-editor .cm-editor {
+    font-size: 16px;
+  }
+}

@@ -64,3 +64,11 @@ Save downloads the file; Open uses a file picker. Drawings autosave to localStor
 `jspaint theme`, `jspaint disable seasonal theme`, `jspaint width`, `jspaint height`,
 `jspaint confirmed overwrite capable`. The registry loads `/apps/paint/index.html`
 because the Vite dev server doesn't serve directory indexes from `public/`.
+
+## `laravel-ide/` — PHP and Laravel for the Laravel IDE
+
+`php.js` + `php.wasm.gz` are PHP 8.4 compiled to WebAssembly from `@php-wasm/web-8-4`
+(WordPress Playground, **GPL-2.0-or-later**, source: https://github.com/WordPress/wordpress-playground).
+`laravel.pack.gz` is the demo Laravel app with its `vendor/` (Laravel 13, MIT, and its
+MIT/BSD/Apache dependencies). Built by `components/apps/laravel-ide/build-bundle.mjs`;
+provenance and licences in `laravel-ide/NOTICE.txt`. Loaded only when the Laravel IDE opens.

@@ -1,0 +1,83 @@
+/* Plain CSS, no build step: edit it and reload */
+:root {
+    --bg: #1b1030;
+    --panel: #241640;
+    --ink: #f3e9ff;
+    --muted: #a995c9;
+    --pink: #ff4fa3;
+    --cyan: #5ef2ff;
+    --gold: #ffcc4d;
+    --line: #3d2a63;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    background-image: linear-gradient(180deg, #2a1150 0, var(--bg) 220px);
+    color: var(--ink);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: var(--cyan); }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+code { color: var(--gold); }
+pre { background: #0f0820; border: 1px solid var(--line); padding: 10px 12px; overflow: auto; }
+
+.top {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 24px;
+    border-bottom: 2px solid var(--pink);
+}
+.brand { color: var(--ink); font-weight: 800; letter-spacing: 0.04em; text-decoration: none; }
+.top nav { display: flex; gap: 14px; flex-wrap: wrap; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover, .top nav a.on { color: var(--pink); }
+
+main { max-width: 760px; margin: 0 auto; padding: 24px; }
+h1 { margin: 0 0 12px; font-size: 28px; line-height: 1.2; }
+h1, h2 { color: #fff; }
+h2 { font-size: 18px; margin: 24px 0 8px; }
+.muted, .meta { color: var(--muted); }
+.meta { font-size: 13px; }
+
+.flash { padding: 8px 12px; background: #13402f; border-left: 3px solid #5dffa8; }
+.errors { padding: 8px 12px 8px 30px; background: #4a1230; border-left: 3px solid var(--pink); }
+
+.facts { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; list-style: none; }
+.facts li { flex: 1 1 160px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); }
+.facts b { display: block; font-size: 24px; color: var(--gold); }
+.steps li { margin: 4px 0; }
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card, .entry { margin: 10px 0; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); }
+.card h2 { margin: 0 0 4px; }
+.card h2 a { color: #fff; text-decoration: none; }
+.card h2 a:hover { color: var(--pink); }
+.card p, .entry p { margin: 4px 0; }
+.tag { display: inline-block; padding: 0 6px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; font-size: 12px; }
+a.tag:hover { color: var(--cyan); border-color: var(--cyan); }
+.stars { color: var(--gold); }
+
+form label { display: block; margin: 10px 0; color: var(--muted); font-size: 13px; }
+input, select, textarea, button, .btn {
+    font: inherit;
+    color: var(--ink);
+    background: #0f0820;
+    border: 1px solid var(--line);
+    padding: 6px 8px;
+}
+form label input, form label select, form label textarea, .sign input, .sign textarea { display: block; width: 100%; margin-top: 4px; }
+.sign { display: grid; gap: 8px; margin: 16px 0 24px; }
+button, .btn { cursor: pointer; background: var(--pink); border-color: var(--pink); color: #1b0b2e; font-weight: 700; text-decoration: none; display: inline-block; }
+button:hover, .btn:hover { background: #ff7cbc; }
+button.danger { background: transparent; color: var(--pink); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.filters input { flex: 1 1 200px; }
+.actions { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
+.empty { color: var(--muted); }
+
+footer { max-width: 760px; margin: 0 auto; padding: 16px 24px 32px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }

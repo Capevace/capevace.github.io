@@ -1,0 +1,31 @@
+Laravel IDE (MateffyOS) - third-party files in this folder
+
+Regenerate everything here with:  node components/apps/laravel-ide/build-bundle.mjs
+
+php.js, php.wasm.gz
+    PHP 8.4.28 compiled to WebAssembly (asyncify build): the unmodified files
+    asyncify/php_8_4.js and asyncify/8_4_28/php_8_4.wasm (gzipped here) from the
+    npm package @php-wasm/web-8-4 3.1.68, part of WordPress Playground
+    (https://github.com/WordPress/wordpress-playground), by the WordPress
+    contributors. License: GPL-2.0-or-later (LICENSE-php-wasm.txt).
+    Complete corresponding source: https://github.com/WordPress/wordpress-playground
+    at commit 5a816ff19c73305fcb917c56abdb7d048440a825 (packages/php-wasm/compile).
+    The IDE's worker also bundles @php-wasm/universal, util, logger, progress
+    and stream-compression 3.1.68 (same repository and license).
+
+    The binary contains PHP (PHP License v3.01: "This product includes PHP
+    software, freely available from <http://www.php.net/software/>"), SQLite
+    (public domain), OpenSSL (Apache-2.0), libxml2 (MIT), zlib (zlib license),
+    Oniguruma (BSD-2-Clause), libzip (BSD-3-Clause) and the other libraries
+    WordPress Playground links into its PHP build.
+
+laravel.pack.gz
+    The IDE's demo app (components/apps/laravel-ide/template, MIT) with its
+    Composer dependencies installed (--no-dev): Laravel 13.45.0
+    (https://github.com/laravel/framework, MIT, LICENSE-laravel.txt) and 73
+    other packages - 66 MIT, 4 BSD-3-Clause (league/commonmark, league/config,
+    tijsverkoyen/css-to-inline-styles, vlucas/phpdotenv), 2 BSD-3-Clause / GPL
+    (nette/schema, nette/utils) and 1 Apache-2.0 (phpoption/phpoption). Each
+    package's own LICENSE file is kept inside the bundle (vendor/<name>/);
+    tests, docs and PHP comments were stripped to save space.
+    The demo's package list is taken from data/projects.ts.

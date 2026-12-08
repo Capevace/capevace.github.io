@@ -4,6 +4,9 @@
 /* The JSX IDE's example programs are text for its editor, not site markup */
 @source not "./components/apps/jsx-ide/examples";
 @source not "./public/apps";
+/* The Laravel IDE's demo app (PHP/Blade) is text for its editor, not site markup */
+@source not "./components/apps/laravel-ide/template";
+@source not "./components/apps/laravel-ide/php";
 
 @theme {
   --color-clifford: #da373d;
