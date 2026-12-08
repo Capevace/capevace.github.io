@@ -208,6 +208,7 @@ export const projectsData: Project[] = [
   {
     name: "Laravel Job Progress",
     githubUrl: "https://github.com/mateffy/laravel-job-progress",
+    publicUrl: "https://laravel-job-progress.mateffy.org",
     date: "2025-11",
     type: "Library",
     technology: "PHP, Laravel",
