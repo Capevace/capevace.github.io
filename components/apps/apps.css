@@ -128,3 +128,10 @@
   top: 50%;
   overflow: hidden;
 }
+
+/* Winamp (Webamp) centres its own windows over this box */
+.winamp-anchor {
+  position: absolute;
+  inset: 0 0 58px;
+  pointer-events: none;
+}

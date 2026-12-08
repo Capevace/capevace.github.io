@@ -318,6 +318,7 @@ const ART = {
   // Task Manager: a little monitor with a green graph
   taskmgr: [B, ".kkkkkkkkkkkkkk.", ".kllllllllllllk.", ".klkkkkkkkkkklk.", ".klkkkkkkkkGklk.", ".klkGkkkkkGkklk.", ".klkGGkkkGGkklk.", ".klkGkGkGkkkklk.", ".klkkkkGkkkkklk.", ".kllllllllllgbk.", ".kkkkkkkkkkkkkk.", "......kllk......", "...kkkkkkkkkk...", "...kllllllllk...", "...kkkkkkkkkk...", B],
   calc: ["..kkkkkkkkkkkk..", "..kllllllllllk..", "..kkkkkkkkkkkk..", "..kkwwwwwwwwkk..", "..kkkkkkkkkkkk..", "..klllllllllgk..", "..klsklsklrklk..", "..klllllllllgk..", "..klsklsklrklk..", "..klllllllllgk..", "..klsklsklrklk..", "..klllllllllgk..", "..klsklsklrklk..", "..klllllllllgk..", "..kkkkkkkkkkkk..", B],
+  winamp: [B, "....kkkkkkkk....", "..kkyyyyyyyykk..", ".kyyoooooooooyk.", ".kyowwooooowoyk.", "kyoowwoooowwoyk.", "kyooowwooowwooyk", "kyoooowwowwoooyk", "kyoooowwwwooooyk", "kyooooowwoooooyk", ".kyooooooooooyk.", ".kyyoooooooooyk.", "..kkyyyyyyyykk..", "....kkkkkkkk....", B, B],
   max: ["kkkkkkkk", "kkkkkkkk", "k......k", "k......k", "k......k", "k......k", "kkkkkkkk"],
   restore: ["..kkkkkk", "..kkkkkk", "..k....k", "kkkkkk.k", "kkkkkkkk", "k....k..", "kkkkkk.."],
   min: ["........", "........", "........", "........", "........", ".kkkkkk.", ".kkkkkk."],

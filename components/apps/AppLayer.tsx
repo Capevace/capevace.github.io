@@ -82,7 +82,9 @@ export const AppLayer: React.FC = () => {
     <div ref={layerRef} className="app-layer" data-has-wins={wins.length > 0 || undefined}>
       {wins.map((w, i) => {
         const def = appById(w.id);
-        return def ? <AppWindow key={w.id} win={w} def={def} z={i} active={active === w.id} phone={phone} /> : null;
+        if (!def) return null;
+        if (def.bare && def.kind === "component") return <BareApp key={w.id} def={def} />;
+        return <AppWindow key={w.id} win={w} def={def} z={i} active={active === w.id} phone={phone} />;
       })}
     </div>
   );
@@ -206,6 +208,19 @@ const AppWindow: React.FC<{ win: AppWin; def: AppDef; z: number; active: boolean
         {!max && <span className="app-grip" onPointerDown={gesture("size")} aria-hidden="true" />}
       </div>
     </section>
+  );
+};
+
+/** A program that draws its own windows (Webamp): just the component */
+const BareApp: React.FC<{ def: AppDef & { kind: "component" } }> = ({ def }) => {
+  const C = lazyOf(def);
+  const close = () => closeApp(def.id);
+  return (
+    <AppErrorBoundary name={def.short}>
+      <Suspense fallback={null}>
+        <C active close={close} />
+      </Suspense>
+    </AppErrorBoundary>
   );
 };
 

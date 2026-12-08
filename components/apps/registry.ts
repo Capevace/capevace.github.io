@@ -23,6 +23,8 @@ type Base = {
   /** preferred body size on desktop (px) */
   w: number;
   h: number;
+  /** draws its own windows (e.g. Webamp): no MateffyOS window around it */
+  bare?: boolean;
   /** who made it (shown in the remote notice / status line) */
   credit?: { label: string; href: string };
 };
@@ -139,6 +141,19 @@ export const APPS: AppDef[] = [
     section: "programs",
     w: 262,
     h: 252,
+  },
+  {
+    id: "winamp",
+    kind: "component",
+    load: () => import("./winamp"),
+    bare: true,
+    title: "Winamp",
+    short: "Winamp",
+    icon: "winamp",
+    section: "programs",
+    w: 275,
+    h: 348,
+    credit: { label: "Webamp by Jordan Eldredge (MIT)", href: "https://github.com/captbaritone/webamp" },
   },
   {
     id: "task-manager",

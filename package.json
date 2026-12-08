@@ -44,6 +44,7 @@
     "react-dom": "^19.2.4",
     "sucrase": "^3.35.1",
     "three": "^0.182.0",
+    "webamp": "^2.3.1",
     "wouter": "^3.9.0"
   },
   "devDependencies": {
